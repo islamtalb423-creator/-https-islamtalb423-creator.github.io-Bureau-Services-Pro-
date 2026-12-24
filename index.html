@@ -1,0 +1,420 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10243e">
+<title>Bureau Services Pro V6</title>
+<style>
+:root{--navy:#10243e;--blue:#2563eb;--bg:#f3f6fb;--white:#fff;--text:#17243a;--muted:#718096;--line:#e5eaf1;--green:#15966a;--red:#dc4545;--orange:#d97706}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Tahoma,sans-serif;padding-bottom:95px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:linear-gradient(130deg,#10243e,#1e4776);color:white;padding:20px 17px 24px;border-radius:0 0 23px 23px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:19px;font-weight:bold}
+.brand small{display:block;font-size:11px;color:#cbd8eb;margin-top:5px}
+.avatar{background:#ffffff20;border:1px solid #ffffff55;border-radius:50%;width:40px;height:40px;display:grid;place-items:center}
+.welcome{margin-top:24px;font-size:22px;font-weight:bold}
+.welcome p{font-size:12px;font-weight:normal;color:#d5e2f3;margin:8px 0 0}
+main{padding:15px;max-width:1000px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.section-title{font-size:17px;font-weight:bold;margin:15px 0}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.stat{background:white;padding:15px;border-radius:15px;border:1px solid var(--line)}
+.stat .ico{font-size:22px}
+.stat strong{display:block;font-size:25px;margin:9px 0 4px}
+.stat span{font-size:12px;color:var(--muted)}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.muted{color:var(--muted);font-size:12px}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--blue);color:white;font-weight:bold}
+.btn.secondary{background:#eaf1ff;color:var(--blue)}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.green{background:#e8f8f0;color:var(--green)}
+.btn.small{padding:8px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.field{margin:12px 0}
+.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
+.field input,.field select,.field textarea,.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px;outline:none;color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:var(--blue)}
+.field textarea{min-height:80px;resize:vertical}
+.search{margin:8px 0 12px}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item strong{font-size:14px}
+.tag{font-size:11px;padding:5px 9px;border-radius:20px;background:#eaf1ff;color:var(--blue);white-space:nowrap}
+.tag.red{background:#fff0f0;color:var(--red)}
+.tag.green{background:#e8f8f0;color:var(--green)}
+.tag.orange{background:#fff5df;color:var(--orange)}
+.empty{text-align:center;color:var(--muted);padding:25px 10px;font-size:13px}
+.bottom-nav{position:fixed;z-index:10;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -5px 20px #10243e10}
+.nav-btn{border:0;background:none;color:#8490a2;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:16%}
+.nav-btn b{font-size:20px;font-weight:normal}
+.nav-btn.active{color:var(--blue);font-weight:bold}
+.nav-btn.active b{transform:translateY(-2px)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.toolbar>*{flex:1}
+hr{border:0;border-top:1px solid var(--line);margin:13px 0}
+video{width:100%;border-radius:12px;background:#111;max-height:350px}
+#cameraPreview{display:none}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#17243a;color:white;padding:12px 18px;border-radius:12px;z-index:30;display:none;font-size:13px}
+#invoicePrint{display:none}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}main{padding:24px}.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(700px,100%);border-radius:17px 17px 0 0}.welcome{font-size:27px}}
+@media print{
+body{background:white;padding:0}
+body *{visibility:hidden}
+#invoicePrint,#invoicePrint *{visibility:visible}
+#invoicePrint{display:block;position:absolute;top:0;right:0;width:100%;padding:25px;color:#111}
+.no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand">Bureau Services Pro <small>الإدارة الذكية للخدمات المكتبية · V6</small></div>
+  <div class="avatar">🏢</div>
+ </div>
+ <div class="welcome">مرحباً بك 👋<p id="todayText">إدارة مكتبك أصبحت أسهل</p></div>
+</header>
+
+<main>
+<section class="page active" id="home">
+ <div class="section-title">لوحة التحكم</div>
+ <div class="stats">
+  <div class="stat"><div class="ico">📁</div><strong id="statFiles">0</strong><span>إجمالي الملفات</span></div>
+  <div class="stat"><div class="ico">⏳</div><strong id="statPending">0</strong><span>طلبات قيد الانتظار</span></div>
+  <div class="stat"><div class="ico">📅</div><strong id="statAppointments">0</strong><span>المواعيد القادمة</span></div>
+  <div class="stat"><div class="ico">🧾</div><strong id="statInvoices">0</strong><span>الفواتير المسجلة</span></div>
+ </div>
+ <div class="section-title">الوصول السريع</div>
+ <div class="card">
+  <div class="actions">
+   <button class="btn" onclick="showPage('files')">＋ ملف جديد</button>
+   <button class="btn secondary" onclick="showPage('invoices')">＋ فاتورة</button>
+   <button class="btn secondary" onclick="showPage('scanner')">📷 سكانار</button>
+   <button class="btn secondary" onclick="showPage('appointments')">📅 موعد</button>
+  </div>
+ </div>
+ <div class="section-title">التنبيهات</div>
+ <div class="card" id="alerts"><div class="empty">لا توجد تنبيهات حالياً</div></div>
+ <div class="section-title">آخر الملفات</div>
+ <div class="card" id="recentFiles"><div class="empty">لا توجد ملفات بعد</div></div>
+</section>
+
+<section class="page" id="files">
+ <div class="section-title">📁 إدارة الملفات والطلبات</div>
+ <div class="card">
+  <div class="field"><label>اسم صاحب الملف</label><input id="fileName" placeholder="الاسم واللقب"></div>
+  <div class="field"><label>نوع الطلب</label><select id="fileType"><option>طلب إداري</option><option>شهادة عمل</option><option>ملف توظيف</option><option>وثائق شخصية</option><option>خدمات مكتبية</option><option>أخرى</option></select></div>
+  <div class="field"><label>رقم الهاتف</label><input id="filePhone" type="tel" placeholder="05..."></div>
+  <div class="field"><label>تاريخ الاستحقاق</label><input id="fileDue" type="date"></div>
+  <div class="field"><label>ملاحظات</label><textarea id="fileNotes" placeholder="تفاصيل الملف..."></textarea></div>
+  <button class="btn" onclick="addFile()">حفظ الملف</button>
+ </div>
+ <input class="search" id="fileSearch" placeholder="🔎 البحث عن ملف..." oninput="renderFiles()">
+ <div id="fileList" class="card"></div>
+</section>
+
+<section class="page" id="invoices">
+ <div class="section-title">🧾 الفواتير والوصولات</div>
+ <div class="card">
+  <div class="field"><label>اسم الزبون</label><input id="invClient" placeholder="اسم الزبون"></div>
+  <div class="field"><label>الخدمة</label><input id="invService" placeholder="وصف الخدمة"></div>
+  <div class="field"><label>المبلغ (دج)</label><input id="invAmount" type="number" min="0" placeholder="0"></div>
+  <div class="field"><label>طريقة الدفع</label><select id="invPayment"><option>نقداً</option><option>تحويل</option><option>غير مدفوع</option></select></div>
+  <button class="btn" onclick="addInvoice()">إنشاء الفاتورة</button>
+ </div>
+ <div class="section-title">سجل الفواتير</div>
+ <div id="invoiceList" class="card"></div>
+</section>
+
+<section class="page" id="archive">
+ <div class="section-title">🗂️ الأرشيف الاحترافي</div>
+ <input class="search" id="archiveSearch" placeholder="بحث في الوثائق..." oninput="renderArchive()">
+ <div class="toolbar">
+  <select class="search" id="archiveType" onchange="renderArchive()"><option value="">كل الأنواع</option><option>ملف</option><option>صورة سكانار</option></select>
+  <input class="search" id="archiveDate" type="date" onchange="renderArchive()">
+ </div>
+ <div class="card" id="archiveList"></div>
+</section>
+
+<section class="page" id="scanner">
+ <div class="section-title">📷 سكانار الوثائق</div>
+ <div class="card">
+  <p class="muted">التقط صورة للوثيقة واحفظها في أرشيفك. اسمح للمتصفح باستعمال الكاميرا.</p>
+  <video id="cameraPreview" autoplay playsinline></video>
+  <canvas id="cameraCanvas" hidden></canvas>
+  <div class="actions">
+   <button class="btn" onclick="startCamera()">فتح الكاميرا</button>
+   <button class="btn secondary" onclick="capturePhoto()">التقاط صورة</button>
+   <button class="btn danger" onclick="stopCamera()">إغلاق</button>
+  </div>
+  <hr>
+  <div class="field"><label>اسم الوثيقة</label><input id="scanName" placeholder="مثلاً: بطاقة التعريف"></div>
+  <div id="scanResult"></div>
+  <div class="field"><label>أو اختر صورة من الهاتف</label><input id="scanUpload" type="file" accept="image/*" capture="environment" onchange="uploadScan(event)"></div>
+  <button class="btn green" onclick="saveScan()">حفظ في الأرشيف</button>
+ </div>
+</section>
+
+<section class="page" id="appointments">
+ <div class="section-title">📅 المواعيد والتنبيهات</div>
+ <div class="card">
+  <div class="field"><label>عنوان الموعد</label><input id="apptTitle" placeholder="مثلاً: استلام ملف"></div>
+  <div class="field"><label>اسم الشخص</label><input id="apptPerson" placeholder="الاسم"></div>
+  <div class="field"><label>التاريخ</label><input id="apptDate" type="date"></div>
+  <div class="field"><label>الساعة</label><input id="apptTime" type="time"></div>
+  <button class="btn" onclick="addAppointment()">حفظ الموعد</button>
+ </div>
+ <div class="section-title">قائمة المواعيد</div>
+ <div class="card" id="appointmentList"></div>
+</section>
+
+<section class="page" id="settings">
+ <div class="section-title">⚙️ الإعدادات</div>
+ <div class="card">
+  <div class="field"><label>اسم المكتب</label><input id="officeName" placeholder="Bureau Services Pro"></div>
+  <div class="field"><label>اسم المسؤول</label><input id="managerName" placeholder="اسم المسؤول"></div>
+  <div class="field"><label>رقم الهاتف</label><input id="officePhone" placeholder="رقم المكتب"></div>
+  <button class="btn" onclick="saveSettings()">حفظ الإعدادات</button>
+ </div>
+ <div class="card">
+  <div class="section-title">المستخدم الحالي</div>
+  <div class="field"><label>الدور</label><select id="userRole"><option value="admin">مدير</option><option value="employee">موظف</option><option value="viewer">مشاهدة فقط</option></select></div>
+  <button class="btn secondary" onclick="setRole()">تطبيق الدور محلياً</button>
+  <p class="muted">تنبيه: الأدوار هنا لتنظيم الواجهة على هذا الجهاز فقط، وليست نظام حماية حقيقياً متعدد المستخدمين.</p>
+ </div>
+ <div class="card">
+  <div class="section-title">النسخ الاحتياطي</div>
+  <p class="muted">صدّر بياناتك إلى ملف JSON للاحتفاظ بنسخة احتياطية.</p>
+  <div class="actions">
+   <button class="btn green" onclick="exportData()">تصدير البيانات</button>
+   <button class="btn secondary" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
+   <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
+  </div>
+  <hr>
+  <button class="btn danger" onclick="clearData()">مسح جميع البيانات</button>
+ </div>
+ <div class="muted" style="text-align:center;padding:20px">Bureau Services Pro V6 · إصدار تجريبي</div>
+</section>
+</main>
+
+<nav class="bottom-nav no-print">
+ <button class="nav-btn active" data-page="home" onclick="showPage('home')"><b>⌂</b>الرئيسية</button>
+ <button class="nav-btn" data-page="files" onclick="showPage('files')"><b>📁</b>الملفات</button>
+ <button class="nav-btn" data-page="invoices" onclick="showPage('invoices')"><b>🧾</b>الفواتير</button>
+ <button class="nav-btn" data-page="archive" onclick="showPage('archive')"><b>🗂️</b>الأرشيف</button>
+ <button class="nav-btn" data-page="settings" onclick="showPage('settings')"><b>⚙️</b>الإعدادات</button>
+</nav>
+
+<div id="toast"></div>
+<div id="invoicePrint"></div>
+
+<script>
+const KEY="BSP_V6_DATA";
+let data={files:[],invoices:[],appointments:[],scans:[],settings:{},role:"admin"};
+let cameraStream=null;
+let pendingScan="";
+
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(saved)data={...data,...saved};
+ }catch(e){notify("تعذر قراءة البيانات المحفوظة");}
+}
+function saveData(){localStorage.setItem(KEY,JSON.stringify(data));renderAll();}
+function notify(msg){
+ const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";
+ clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.style.display="none",2600);
+}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ window.scrollTo(0,0);
+ renderAll();
+}
+function dateToday(){return new Date().toISOString().slice(0,10)}
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function addFile(){
+ const name=document.getElementById("fileName").value.trim();
+ if(!name)return notify("أدخل اسم صاحب الملف");
+ data.files.unshift({id:Date.now(),name,type:fileType.value,phone:filePhone.value,due:fileDue.value,notes:fileNotes.value,status:"قيد الانتظار",date:dateToday()});
+ ["fileName","filePhone","fileDue","fileNotes"].forEach(id=>document.getElementById(id).value="");
+ saveData();notify("تم حفظ الملف");
+}
+function renderFiles(){
+ const q=(fileSearch.value||"").toLowerCase();
+ const list=data.files.filter(f=>(f.name+" "+f.type).toLowerCase().includes(q));
+ fileList.innerHTML=list.length?list.map(f=>`
+ <div class="item">
+ <div class="row"><strong>${escapeHTML(f.name)}</strong><span class="tag ${f.status==="مكتمل"?"green":"orange"}">${escapeHTML(f.status)}</span></div>
+ <p class="muted">${escapeHTML(f.type)} · ${escapeHTML(f.date)} ${f.due?"· الاستحقاق: "+escapeHTML(f.due):""}</p>
+ <p class="muted">${escapeHTML(f.notes||"")}</p>
+ <div class="actions">
+ <button class="btn small green" onclick="completeFile(${f.id})">إتمام</button>
+ <button class="btn small secondary" onclick="archiveFile(${f.id})">أرشفة</button>
+ <button class="btn small danger" onclick="deleteFile(${f.id})">حذف</button>
+ </div></div>`).join(""):'<div class="empty">لا توجد ملفات مطابقة</div>';
+}
+function completeFile(id){const f=data.files.find(x=>x.id===id);if(f){f.status="مكتمل";saveData();}}
+function archiveFile(id){
+ const f=data.files.find(x=>x.id===id);if(!f)return;
+ data.scans.unshift({id:Date.now(),name:f.name,type:"ملف",date:dateToday(),notes:f.type});
+ data.files=data.files.filter(x=>x.id!==id);saveData();notify("تم نقل الملف إلى الأرشيف");
+}
+function deleteFile(id){if(confirm("حذف هذا الملف؟")){data.files=data.files.filter(x=>x.id!==id);saveData();}}
+function addInvoice(){
+ const client=invClient.value.trim(),service=invService.value.trim(),amount=Number(invAmount.value);
+ if(!client||!service||!amount||amount<0)return notify("أكمل معلومات الفاتورة والمبلغ");
+ const number="BSP-"+String(data.invoices.length+1).padStart(5,"0");
+ data.invoices.unshift({id:Date.now(),number,client,service,amount,payment:invPayment.value,date:dateToday()});
+ ["invClient","invService","invAmount"].forEach(id=>document.getElementById(id).value="");
+ saveData();notify("تم إنشاء الفاتورة");
+}
+function renderInvoices(){
+ invoiceList.innerHTML=data.invoices.length?data.invoices.map(i=>`
+ <div class="item"><div class="row"><strong>${escapeHTML(i.number)}</strong><span class="tag">${Number(i.amount).toLocaleString("fr-FR")} دج</span></div>
+ <p class="muted">${escapeHTML(i.client)} · ${escapeHTML(i.service)}</p>
+ <p class="muted">${escapeHTML(i.date)} · ${escapeHTML(i.payment)}</p>
+ <button class="btn small" onclick="printInvoice(${i.id})">طباعة / PDF</button>
+ <button class="btn small danger" onclick="deleteInvoice(${i.id})">حذف</button></div>`).join(""):'<div class="empty">لا توجد فواتير</div>';
+}
+function printInvoice(id){
+ const i=data.invoices.find(x=>x.id===id);if(!i)return;
+ const s=data.settings;
+ invoicePrint.innerHTML=`
+ <div style="font-family:Arial;text-align:right;direction:rtl">
+ <h1>${escapeHTML(s.officeName||"Bureau Services Pro")}</h1>
+ <p>${escapeHTML(s.managerName||"")} · ${escapeHTML(s.officePhone||"")}</p><hr>
+ <h2>فاتورة / وصل دفع</h2>
+ <h3>رقم: ${escapeHTML(i.number)}</h3>
+ <p>التاريخ: ${escapeHTML(i.date)}</p>
+ <p>الزبون: ${escapeHTML(i.client)}</p>
+ <table style="width:100%;border-collapse:collapse" border="1" cellpadding="12">
+ <tr><th>الخدمة</th><th>المبلغ</th></tr>
+ <tr><td>${escapeHTML(i.service)}</td><td>${Number(i.amount).toLocaleString("fr-FR")} دج</td></tr>
+ </table>
+ <h2>المجموع: ${Number(i.amount).toLocaleString("fr-FR")} دج</h2>
+ <p>طريقة الدفع: ${escapeHTML(i.payment)}</p><br><br>
+ <p>إمضاء وختم المكتب: __________________</p>
+ </div>`;
+ window.print();
+}
+function deleteInvoice(id){if(confirm("حذف الفاتورة؟")){data.invoices=data.invoices.filter(x=>x.id!==id);saveData();}}
+function renderArchive(){
+ const q=(archiveSearch.value||"").toLowerCase(),type=archiveType.value,date=archiveDate.value;
+ const all=[...data.scans];
+ const list=all.filter(x=>(!q||x.name.toLowerCase().includes(q))&&(!type||x.type===type)&&(!date||x.date===date));
+ archiveList.innerHTML=list.length?list.map(x=>`
+ <div class="item"><div class="row"><strong>${escapeHTML(x.name)}</strong><span class="tag">${escapeHTML(x.type)}</span></div>
+ <p class="muted">${escapeHTML(x.date)}</p>
+ ${x.image?`<img src="${x.image}" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px">`:""}
+ <button class="btn small danger" onclick="deleteScan(${x.id})">حذف الوثيقة</button></div>`).join(""):'<div class="empty">الأرشيف فارغ</div>';
+}
+function deleteScan(id){if(confirm("حذف الوثيقة؟")){data.scans=data.scans.filter(x=>x.id!==id);saveData();}}
+async function startCamera(){
+ try{
+  cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+  cameraPreview.srcObject=cameraStream;cameraPreview.style.display="block";
+ }catch(e){notify("تعذر فتح الكاميرا. تحقق من الإذن واستعمل HTTPS.");}
+}
+function stopCamera(){
+ if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+ cameraStream=null;cameraPreview.srcObject=null;cameraPreview.style.display="none";
+}
+function capturePhoto(){
+ if(!cameraStream)return notify("افتح الكاميرا أولاً");
+ const c=cameraCanvas;c.width=cameraPreview.videoWidth;c.height=cameraPreview.videoHeight;
+ c.getContext("2d").drawImage(cameraPreview,0,0);
+ pendingScan=c.toDataURL("image/jpeg",0.78);
+ scanResult.innerHTML=`<img src="${pendingScan}" style="width:100%;border-radius:12px;margin-top:12px">`;
+ notify("تم التقاط الصورة");
+}
+function uploadScan(e){
+ const file=e.target.files[0];if(!file)return;
+ if(file.size>3*1024*1024)return notify("الصورة كبيرة؛ اختر صورة أقل من 3 ميغابايت");
+ const reader=new FileReader();
+ reader.onload=()=>{pendingScan=reader.result;scanResult.innerHTML=`<img src="${pendingScan}" style="width:100%;border-radius:12px;margin-top:12px">`;};
+ reader.readAsDataURL(file);
+}
+function saveScan(){
+ if(!pendingScan)return notify("التقط صورة أو اختر صورة أولاً");
+ const name=scanName.value.trim()||"وثيقة ممسوحة";
+ data.scans.unshift({id:Date.now(),name,type:"صورة سكانار",date:dateToday(),image:pendingScan});
+ pendingScan="";scanName.value="";scanResult.innerHTML="";scanUpload.value="";
+ saveData();notify("تم حفظ الوثيقة في الأرشيف");
+}
+function addAppointment(){
+ const title=apptTitle.value.trim(),date=apptDate.value;
+ if(!title||!date)return notify("أدخل عنوان الموعد والتاريخ");
+ data.appointments.push({id:Date.now(),title,person:apptPerson.value,date,time:apptTime.value,done:false});
+ ["apptTitle","apptPerson","apptDate","apptTime"].forEach(id=>document.getElementById(id).value="");
+ saveData();notify("تم حفظ الموعد");
+}
+function renderAppointments(){
+ const list=[...data.appointments].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ appointmentList.innerHTML=list.length?list.map(a=>`
+ <div class="item"><div class="row"><strong>${escapeHTML(a.title)}</strong><span class="tag ${a.done?"green":"orange"}">${a.done?"منجز":"قادم"}</span></div>
+ <p class="muted">${escapeHTML(a.person)} · ${escapeHTML(a.date)} · ${escapeHTML(a.time||"")}</p>
+ <div class="actions"><button class="btn small green" onclick="finishAppointment(${a.id})">تم</button><button class="btn small danger" onclick="deleteAppointment(${a.id})">حذف</button></div></div>`).join(""):'<div class="empty">لا توجد مواعيد</div>';
+}
+function finishAppointment(id){const a=data.appointments.find(x=>x.id===id);if(a){a.done=true;saveData();}}
+function deleteAppointment(id){data.appointments=data.appointments.filter(x=>x.id!==id);saveData();}
+function saveSettings(){
+ data.settings={officeName:officeName.value,managerName:managerName.value,officePhone:officePhone.value};
+ saveData();notify("تم حفظ الإعدادات");
+}
+function setRole(){data.role=userRole.value;saveData();notify("تم تغيير الدور المحلي");}
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="BSP-backup-"+dateToday()+".json";a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const imported=JSON.parse(reader.result);
+   if(!imported||!Array.isArray(imported.files)||!Array.isArray(imported.invoices))throw Error();
+   data={...data,...imported};saveData();notify("تم استيراد النسخة الاحتياطية");
+  }catch(err){notify("ملف النسخة الاحتياطية غير صالح");}
+ };
+ reader.readAsText(file);
+}
+function clearData(){
+ if(confirm("تحذير: سيتم حذف كل البيانات المحفوظة على هذا الجهاز. هل أنت متأكد؟")){
+  localStorage.removeItem(KEY);data={files:[],invoices:[],appointments:[],scans:[],settings:{},role:"admin"};renderAll();notify("تم مسح البيانات");
+ }
+}
+function renderHome(){
+ statFiles.textContent=data.files.length;
+ statPending.textContent=data.files.filter(f=>f.status!=="مكتمل").length;
+ statAppointments.textContent=data.appointments.filter(a=>!a.done&&a.date>=dateToday()).length;
+ statInvoices.textContent=data.invoices.length;
+ const alerts=[];
+ data.files.filter(f=>f.due&&f.due<dateToday()&&f.status!=="مكتمل").forEach(f=>alerts.push("ملف متأخر: "+f.name));
+ data.appointments.filter(a=>!a.done&&a.date>=dateToday()&&a.date<=new Date(Date.now()+3*86400000).toISOString().slice(0,10)).forEach(a=>alerts.push("موعد قريب: "+a.title+" · "+a.date));
+ document.getElementById("alerts").innerHTML=alerts.length?alerts.map(x=>`<div class="item">🔔 ${escapeHTML(x)}</div>`).join(""):'<div class="empty">لا توجد تنبيهات حالياً</div>';
+ recentFiles.innerHTML=data.files.slice(0,4).map(f=>`<div class="item"><strong>${escapeHTML(f.name)}</strong><p class="muted">${escapeHTML(f.type)} · ${escapeHTML(f.status)}</p></div>`).join("")||'<div class="empty">لا توجد ملفات بعد</div>';
+}
+function renderAll(){
+ renderHome();renderFiles();renderInvoices();renderArchive();renderAppointments();
+ officeName.value=data.settings.officeName||"";
+ managerName.value=data.settings.managerName||"";
+ officePhone.value=data.settings.officePhone||"";
+ userRole.value=data.role||"admin";
+}
+loadData();
+todayText.textContent=new Date().toLocaleDateString("ar-DZ",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+renderAll();
+</script>
+</body>
+</html>
