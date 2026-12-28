@@ -1,0 +1,22 @@
+{
+  "id": "/office-requests.html",
+  "name": "Bureau Services Pro - مكتب الاستقبال",
+  "short_name": "BSP استقبال",
+  "description": "استقبال وإدارة طلبات الزبائن وملفات الخدمات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/office-requests.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6fb",
+  "theme_color": "#10243e",
+  "icons": [
+    {
+      "src": "/office-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
