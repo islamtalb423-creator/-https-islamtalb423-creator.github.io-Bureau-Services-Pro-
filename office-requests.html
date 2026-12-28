@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10243e">
 <title>طلبات الزبائن وملفات الخدمات | BSP</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <style>
 :root{--navy:#10243e;--blue:#2457d6;--bg:#f3f6fb;--line:#e4eaf2;--muted:#718096;--green:#16835f;--red:#b42332;--orange:#a86408;--white:#fff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#18263b;font-family:Arial,Tahoma,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 13px;font-weight:bold}
@@ -297,6 +297,6 @@ document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",(
 sb.auth.onAuthStateChange((_event,s)=>{currentSession=s||null;if(s&&$("app").classList.contains("hidden"))setSession(s);if(!s&&!$("login").classList.contains("hidden"))currentSession=null;});
 sb.auth.getSession().then(({data})=>{if(data&&data.session)setSession(data.session);}).catch(()=>{});
 })();
-<\/script>
+</script>
 </body>
 </html>
