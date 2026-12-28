@@ -471,9 +471,24 @@ main{max-width:1120px;padding:17px 15px 28px}
   <div class="row"><strong>🏷️ كتالوج التسعير السريع للمكتب</strong><span class="tag green">7.55</span></div>
   <p class="muted">اضغط على أي خدمة لإضافتها مباشرة إلى الفاتورة أو عرض السعر، أو أضف خدمة جديدة لزبائنك.</p>
   <div class="catalog-grid" id="catalogGrid"></div>
+  <div class="card" id="bspCatalogSyncPanel" style="margin-top:12px;background:#f8fbff">
+   <strong>☁️ ربط الأسعار بواجهة الزبون</strong>
+   <p class="muted">سجّل الدخول بحساب المكتب لمزامنة الأسعار. أي تعديل هنا يظهر تلقائياً للزبون قبل إرسال الطلب.</p>
+   <div class="toolbar" style="margin:8px 0">
+    <input id="bspCatalogEmail" type="email" class="search" style="margin:0" autocomplete="username" placeholder="البريد الإلكتروني للمكتب">
+    <input id="bspCatalogPassword" type="password" class="search" style="margin:0" autocomplete="current-password" placeholder="كلمة مرور حساب المكتب">
+   </div>
+   <div class="actions">
+    <button class="btn small" id="bspCatalogLogin" type="button">دخول ومزامنة الأسعار</button>
+    <button class="btn small secondary" id="bspCatalogSync" type="button" style="display:none">مزامنة الآن</button>
+    <button class="btn small secondary" id="bspCatalogLogout" type="button" style="display:none">خروج</button>
+   </div>
+   <div class="muted" id="bspCatalogSyncStatus" role="status" style="margin-top:8px">غير متصل — الأسعار المحلية لا تظهر للزبون حتى تسجيل الدخول والمزامنة.</div>
+  </div>
   <div class="toolbar">
    <input id="catTitle" class="search" style="margin:0" placeholder="اسم الخدمة (مثال: استخراج شهادة)">
    <input id="catPrice" type="number" min="0" class="search" style="margin:0" placeholder="السعر (دج)">
+   <input id="catUrl" type="url" class="search" style="margin:0" placeholder="رابط رسمي https://...">
    <button class="btn small secondary" style="flex:none" onclick="addCatalogItem()">＋ حفظ في الكتالوج</button>
   </div>
  </div>
@@ -1002,6 +1017,7 @@ main{max-width:1120px;padding:17px 15px 28px}
   <button onclick="openBspPage('appointments')"><b>📅</b><span>المواعيد</span></button>
   <button onclick="openBspPage('activity')"><b>🕘</b><span>السجل وسلة المحذوفات</span></button>
   <button onclick="openBspPage('settings')"><b>⚙️</b><span>الإعدادات والنسخ</span></button>
+  <button onclick="location.href='office-requests.html'"><b>📨</b><span>طلبات الزبائن</span></button>
  </div>
 </div>
 
@@ -4605,13 +4621,17 @@ const DEFAULT_CATALOG=[
  {id:"c6",title:"تغليف حراري (Plastification)",price:100,unit:"وثيقة"}
 ];
 
+const OFFICIAL_SERVICE_CATALOG=[{"id":"portal_bawabatic","title":"بوابة الخدمات العمومية – بوابتك","url":"https://bawabatic.dz/","category":"خدمات عمومية","price":0,"unit":"خدمة"},{"id":"portal_interieur","title":"وزارة الداخلية – الخدمات الرقمية","url":"https://services.interieur.gov.dz/ar/","category":"وثائق إدارية","price":0,"unit":"خدمة"},{"id":"portal_guichet","title":"الشباك عن بُعد – الداخلية","url":"https://prestations.interieur.gov.dz/guichet/","category":"وثائق إدارية","price":0,"unit":"خدمة"},{"id":"portal_anem","title":"وسيط أونلاين – ANEM","url":"https://wassitonline.anem.dz/","category":"تشغيل","price":0,"unit":"خدمة"},{"id":"portal_cnas_elhanaa","title":"فضاء الهناء – CNAS","url":"https://elhanaa.cnas.dz/","category":"ضمان اجتماعي","price":0,"unit":"خدمة"},{"id":"portal_cnas_tele","title":"التصريح عن بعد – CNAS","url":"https://teledeclaration.cnas.dz/","category":"ضمان اجتماعي","price":0,"unit":"خدمة"},{"id":"portal_casnos_damancom","title":"ضمانكم – CASNOS","url":"https://damancom.casnos.dz/","category":"ضمان اجتماعي","price":0,"unit":"خدمة"},{"id":"portal_casnos_eservices","title":"خدمات CASNOS الإلكترونية","url":"https://eservices.casnos.com.dz/","category":"ضمان اجتماعي","price":0,"unit":"خدمة"},{"id":"portal_cnac","title":"الصندوق الوطني للتأمين عن البطالة – CNAC","url":"https://www.cnac.dz/","category":"تشغيل ومشاريع","price":0,"unit":"خدمة"},{"id":"portal_cnr","title":"الصندوق الوطني للتقاعد – CNR","url":"https://www.cnr.dz/","category":"تقاعد","price":0,"unit":"خدمة"},{"id":"portal_jibayatic","title":"جبايتك – الخدمات الجبائية","url":"https://jibayatic.mf.gov.dz/","category":"ضرائب","price":0,"unit":"خدمة"},{"id":"portal_nif","title":"استخراج رقم التعريف الجبائي NIF","url":"https://nifenligne.mf.gov.dz/","category":"ضرائب","price":0,"unit":"خدمة"},{"id":"portal_cnrc","title":"سجل كوم – CNRC","url":"https://sidjilcom.cnrc.dz/ar/","category":"سجل تجاري","price":0,"unit":"خدمة"},{"id":"portal_aapi","title":"إنشاء مؤسسة – AAPI","url":"https://aapi.dz/ar/creation-dentreprise-ar/","category":"إنشاء مؤسسة","price":0,"unit":"خدمة"},{"id":"portal_onec","title":"وزارة التربية – ONEC و ONEFD","url":"https://www.education.gov.dz/هيئات-تحت-الوصاية/الدواوين-تحت-الوصاية/","category":"تعليم","price":0,"unit":"خدمة"},{"id":"portal_takwin","title":"منصة تكوين – التسجيل في التكوين المهني","url":"https://takwin.dz/","category":"تكوين مهني","price":0,"unit":"خدمة"},{"id":"portal_mvet","title":"وزارة التكوين والتعليم المهنيين","url":"https://mvet.dz/","category":"تكوين مهني","price":0,"unit":"خدمة"},{"id":"portal_aadl","title":"وكالة عدل – AADL","url":"https://www.aadl.com.dz/","category":"سكن","price":0,"unit":"خدمة"},{"id":"portal_housing","title":"وزارة السكن والعمران","url":"https://www.mhuv.gov.dz/","category":"سكن","price":0,"unit":"خدمة"},{"id":"portal_joradp","title":"الجريدة الرسمية الجزائرية","url":"https://www.joradp.dz/","category":"نصوص قانونية","price":0,"unit":"خدمة"},{"id":"portal_awlya","title":"فضاء الأولياء – التسجيلات المدرسية","url":"https://awlya.education.dz","category":"تعليم","price":0,"unit":"خدمة"}];
+
 function ensurePhase755State(){
  data.queue=data.queue||{date:dateToday(),seq:0,current:0,tickets:[]};
- if(data.queue.date!==dateToday()){
-  data.queue={date:dateToday(),seq:0,current:0,tickets:[]};
- }
- if(!Array.isArray(data.pricingCatalog)||!data.pricingCatalog.length){
-  data.pricingCatalog=JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+ if(data.queue.date!==dateToday())data.queue={date:dateToday(),seq:0,current:0,tickets:[]};
+ if(!Array.isArray(data.pricingCatalog)||!data.pricingCatalog.length)data.pricingCatalog=JSON.parse(JSON.stringify(DEFAULT_CATALOG));
+ data.settings=data.settings||{};
+ if(!data.settings.portalCatalogSeeded){
+  const ids=new Set(data.pricingCatalog.map(x=>x.id));
+  OFFICIAL_SERVICE_CATALOG.forEach(x=>{if(!ids.has(x.id))data.pricingCatalog.push({...x});});
+  data.settings.portalCatalogSeeded=true;
  }
 }
 
@@ -4666,14 +4686,18 @@ function renderQueueCard(){
 
 function renderCatalog(){
  ensurePhase755State();
- const grid=document.getElementById("catalogGrid");
- if(!grid)return;
+ const grid=document.getElementById("catalogGrid");if(!grid)return;
  grid.innerHTML=data.pricingCatalog.map(c=>`
-  <button type="button" class="cat-card" onclick="applyCatalogToInvoice('${escapeHTML(c.id)}')">
+  <div class="cat-card">
    <strong>${escapeHTML(c.title)}</strong>
-   <span>${Number(c.price||0).toLocaleString("fr-FR")} دج</span>
-   <small>${escapeHTML(c.unit||"خدمة")} · اضغط للتطبيق</small>
-  </button>`).join("");
+   <span>${Number(c.price||0)>0?Number(c.price).toLocaleString("fr-FR")+" دج":"السعر غير محدد"}</span>
+   <small>${escapeHTML(c.category||c.unit||"خدمة")}</small>
+   <div class="toolbar" style="margin-top:8px;gap:5px">
+    <button type="button" class="btn small secondary" onclick="applyCatalogToInvoice('${escapeHTML(c.id)}')">إضافة للفاتورة</button>
+    ${/^https:\/\//i.test(c.url||"")?`<a class="btn small secondary" href="${escapeHTML(c.url)}" target="_blank" rel="noopener noreferrer">فتح الموقع الرسمي ↗</a>`:""}
+    <button type="button" class="btn small secondary" onclick="xEdit('${escapeHTML(c.id)}')">تعديل</button>
+   </div>
+  </div>`).join("");
 }
 
 function applyCatalogToInvoice(id){
@@ -4687,14 +4711,14 @@ function addCatalogItem(){
  if(guardWriteAction())return;
  const title=(document.getElementById("catTitle")?.value||"").trim();
  const price=Number(document.getElementById("catPrice")?.value||0);
+ const url=(document.getElementById("catUrl")?.value||"").trim();
  if(!title||!Number.isFinite(price)||price<0)return notify("أدخل اسم الخدمة وسعراً صحيحاً");
+ if(url&&!url.startsWith("https://"))return notify("الرابط يجب أن يبدأ بـ https://");
  ensurePhase755State();
- data.pricingCatalog.push({id:uid("cat"),title,price,unit:"خدمة"});
- document.getElementById("catTitle").value="";
- document.getElementById("catPrice").value="";
+ data.pricingCatalog.push({id:uid("cat"),title,price,unit:"خدمة",url,updatedAt:new Date().toISOString()});
+ ["catTitle","catPrice","catUrl"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
  logActivity("settings","system",null,title,`إضافة خدمة للكتالوج: ${title} (${price} دج)`);
- saveData();
- notify("تمت الإضافة إلى الكتالوج");
+ saveData();notify("تمت الإضافة إلى الكتالوج");
 }
 
 function renderClientDebts(){
@@ -5701,7 +5725,7 @@ $("xSell").onclick=()=>{if(guardWriteAction())return;
  ["xName","xPrice","xGot","xClient","xPhone","xCat"].forEach(i=>$(i).value="");$("xQty").value=1;calc();notify("تم تسجيل البيع "+inv.number);};
 $("xFilter").onchange=()=>draw();
 window.xStatus=(id,v)=>{if(guardWriteAction())return draw();const i=data.invoices.find(i=>String(i.id)===id);if(i){i.work=v;logActivity("update","invoice",i.id,i.number,"حالة الخدمة: "+v);saveData();}};
-window.xEdit=id=>{if(guardWriteAction())return;const c=data.pricingCatalog.find(c=>c.id===id);const t=prompt("اسم الخدمة",c.title);if(t===null)return;const p=prompt("السعر",c.price);if(p===null)return;const g=prompt("التصنيف",c.category||"");if(g===null)return;if(!t.trim()||!(N(p)>=0))return notify("قيمة غير صحيحة");Object.assign(c,{title:t.trim(),price:N(p),category:g.trim()});saveData();};
+window.xEdit=id=>{if(guardWriteAction())return;const c=data.pricingCatalog.find(c=>c.id===id);if(!c)return;const t=prompt("اسم الخدمة",c.title);if(t===null)return;const p=prompt("السعر بالدينار الجزائري (0 = غير محدد)",c.price);if(p===null)return;const g=prompt("التصنيف",c.category||"");if(g===null)return;const u=prompt("رابط الخدمة الرسمي (اتركه فارغاً إن لم يوجد)",c.url||"");if(u===null)return;if(!t.trim()||!(N(p)>=0)||(u.trim()&&!u.trim().startsWith("https://")))return notify("تحقق من الاسم والسعر والرابط");Object.assign(c,{title:t.trim(),price:N(p),category:g.trim(),url:u.trim(),updatedAt:new Date().toISOString()});saveData();};
 window.xDel=(key,id)=>{if(guardWriteAction()||!confirm("تأكيد الحذف؟"))return;data[key]=data[key].filter(x=>x.id!==id);saveData();};
 $("gSave").onclick=()=>{if(guardWriteAction())return;const v=i=>$(i).value.trim(),url=v("gUrl");
  if(!v("gName"))return notify("أدخل اسم التسجيل");
@@ -5714,7 +5738,7 @@ function draw(){
  ensurePhase755State();const cat=data.pricingCatalog||[],today=dateToday(),ago=n=>dzDate(new Date(Date.now()+n*86400000));
  const sel=$("xCat").value;$("xCat").innerHTML=`<option value="">— خدمة أخرى —</option>`+cat.map(c=>`<option value="${E(c.id)}">${E((c.category?c.category+" / ":"")+c.title)}</option>`).join("");$("xCat").value=sel;
  const f=$("xFilter").value;$("xOrders").innerHTML=data.invoices.filter(i=>i.work&&(f?i.work===f:i.work!==ST[3])).map(i=>`<p>${E(i.client)}: ${E(i.service)} (${E(i.date)}، ${E(i.number)}) <select onchange="xStatus('${E(i.id)}',this.value)">${ST.map(s=>`<option ${s===i.work?"selected":""}>${s}</option>`).join("")}</select> <button class="btn small secondary" onclick="printInvoice(${N(i.id)})">إيصال</button></p>`).join("")||"<p class='muted'>لا توجد خدمات في هذه القائمة.</p>";
- $("xPrices").innerHTML=cat.map(c=>`<p>${E(c.title)}: ${M(c.price)} ${E(c.category||"")} <button class="btn small secondary" onclick="xEdit('${E(c.id)}')">تعديل</button> <button class="btn small secondary" onclick="xDel('pricingCatalog','${E(c.id)}')">حذف</button></p>`).join("");
+ $("xPrices").innerHTML=cat.map(c=>`<p>${E(c.title)}: ${N(c.price)>0?M(c.price):"السعر غير محدد"} ${E(c.category||"")} ${/^https:\/\//i.test(c.url||"")?`· <a href="${E(c.url)}" target="_blank" rel="noopener">الرابط الرسمي</a>`:""} <button class="btn small secondary" onclick="xEdit('${E(c.id)}')">تعديل</button> <button class="btn small secondary" onclick="xDel('pricingCatalog','${E(c.id)}')">حذف</button></p>`).join("");
  const guides=data.regGuides||[];
  $("gList").innerHTML=guides.map(g=>`<details><summary>${E(g.name)} — ${E(g.sector)} ${E(g.agency)}</summary><p style="white-space:pre-line">الشروط: ${E(g.cond)}\nالوثائق: ${E(g.docs)}\nملاحظات: ${E(g.note)}\nالفتح: ${E(g.open)} | الغلق: ${E(g.close)}</p>${/^https?:/i.test(g.url)?`<a href="${E(g.url)}" target="_blank" rel="noopener">الرابط الرسمي</a> `:""}<button class="btn small secondary" onclick="xDel('regGuides','${E(g.id)}')">حذف</button></details>`).join("");
  const pays=allPayments(),sum=a=>a.reduce((s,x)=>s+N(x.amount),0);
@@ -6238,6 +6262,40 @@ window.bsp69WhatsApp=function(id){const c=data.clients.find(x=>same(x.id,id));if
 window.bsp69PrintCustomer=function(id){const c=data.clients.find(x=>same(x.id,id));if(!c)return;const jobs=(data.printJobs||[]).filter(x=>belongs(x,c,['clientName'],['clientPhone','phone'])),invs=(data.invoices||[]).filter(x=>belongs(x,c,['client'],['phone'])),regs=(data.registrations||[]).filter(x=>belongs(x,c,['name'],['phone']));const rows=[...invs.map(x=>['فاتورة',x.number,x.date,x.amount,typeof invoicePaid759==='function'?invoicePaid759(x):(x.payment==='غير مدفوع'?0:x.amount),typeof invoiceDue759==='function'?invoiceDue759(x):(x.payment==='غير مدفوع'?x.amount:0)]),...jobs.map(x=>['طباعة',x.number,x.date,x.total,num(x.paid),Math.max(0,num(x.balance??(num(x.total)-num(x.paid))))]),...regs.map(x=>['تسجيل',x.type,x.date,x.fee,num(x.paid),Math.max(0,num(x.fee)-num(x.paid))])];const totals=rows.reduce((a,r)=>{a.total+=num(r[3]);a.paid+=num(r[4]);a.due+=num(r[5]);return a;},{total:0,paid:0,due:0});const w=window.open('','_blank');if(!w){if(typeof notify==='function')notify('اسمح بفتح نافذة الطباعة');return;}w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كشف الزبون</title><style>body{font-family:Arial,Tahoma;padding:24px}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #ccc;padding:8px;text-align:right}.totals{display:flex;gap:24px;margin-top:18px;font-weight:bold}</style><h2>كشف حساب الزبون</h2><p>الاسم: '+esc(c.name)+' · الهاتف: '+esc(c.phone||'—')+'</p><table><tr><th>النوع</th><th>المرجع</th><th>التاريخ</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th></tr>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v??'')+'</td>').join('')+'</tr>').join('')+'</table><div class="totals"><span>الإجمالي: '+esc(money(totals.total))+'</span><span>المدفوع: '+esc(money(totals.paid))+'</span><span>المتبقي: '+esc(money(totals.due))+'</span></div><script>window.onload=function(){window.print()}<\/script></html>');w.document.close();};
 if(typeof data.meta==='object'&&data.meta)data.meta.phase='7.70-UI-REFRESH';
 if(typeof saveData==='function')saveData(false);
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+'use strict';
+const CFG={url:"https://ldzkzsgvsxxnwmehirxh.supabase.co",key:"sb_publishable_MmVxrlPtidzqXNGbXFaaig_IcRWOTIz",endpoint:"https://ldzkzsgvsxxnwmehirxh.supabase.co/functions/v1/bsp-office-requests"};
+if(!window.supabase||typeof data==="undefined")return;
+const authDb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
+let session=null,syncing=false;
+const $=id=>document.getElementById(id),status=s=>{const e=$("bspCatalogSyncStatus");if(e)e.textContent=s;};
+async function api(action,extra={}){if(!session)throw new Error("سجّل الدخول أولاً");const res=await fetch(CFG.endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":CFG.key,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});let body={};try{body=await res.json()}catch(_){}if(!res.ok||!body.ok)throw new Error(body.error||"تعذر مزامنة الأسعار");return body;}
+function toRemote(x,i){return {id:String(x.id),title:String(x.title||"").trim(),price:Number(x.price)||0,unit:x.unit||"خدمة",category:x.category||"",url:x.url||"",active:x.active!==false,sort_order:i};}
+function fromRemote(x){return {id:x.id,title:x.title,price:Number(x.price)||0,unit:x.unit||"خدمة",category:x.category||"",url:x.url||"",active:x.active!==false,updatedAt:x.updated_at};}
+async function syncCatalog(){if(syncing)return;syncing=true;try{
+ if(typeof ensurePhase755State==="function")ensurePhase755State();
+ const local=Array.isArray(data.pricingCatalog)?data.pricingCatalog:[];
+ const first=await api("catalog-list"),remote=first.catalog||[];
+ if(!remote.length){if(local.length)await api("catalog-save",{items:local.map(toRemote)});}
+ else{const map=new Map(remote.map(x=>[String(x.id),x]));const pending=local.filter(x=>{const r=map.get(String(x.id));return !r||(Number(x.price)>0&&Number(r.price)===0)||(x.updatedAt&&new Date(x.updatedAt)>new Date(r.updated_at));});if(pending.length)await api("catalog-save",{items:pending.map(x=>toRemote(x,local.indexOf(x)))});}
+ const latest=await api("catalog-list");data.pricingCatalog=(latest.catalog||[]).map(fromRemote);
+ if(typeof saveData==="function")saveData();if(typeof renderCatalog==="function")renderCatalog();if(typeof draw==="function")draw();
+ status("متصل — تمت مزامنة "+data.pricingCatalog.length+" خدمة. الأسعار تُحدّث تلقائياً.");
+ $("bspCatalogSync").style.display="";$("bspCatalogLogout").style.display="";
+ }catch(e){status("تعذر المزامنة: "+e.message);}finally{syncing=false;}}
+async function syncOne(item){if(!session)return;try{await api("catalog-save",{items:[toRemote(item)]});status("تم حفظ السعر ومزامنته مع واجهة الزبون.");}catch(e){status("حُفظ محلياً لكن تعذرت المزامنة: "+e.message);}}
+$("bspCatalogLogin").onclick=async()=>{const b=$("bspCatalogLogin");b.disabled=true;b.textContent="جارٍ تسجيل الدخول...";try{const {data:a,error}=await authDb.auth.signInWithPassword({email:$("bspCatalogEmail").value.trim(),password:$("bspCatalogPassword").value});if(error||!a.session)throw new Error("تعذر الدخول. تحقق من البريد وكلمة المرور.");session=a.session;$("bspCatalogPassword").value="";b.style.display="none";$("bspCatalogEmail").readOnly=true;await syncCatalog();}catch(e){status(e.message);}finally{b.disabled=false;b.textContent="دخول ومزامنة الأسعار";}};
+$("bspCatalogSync").onclick=syncCatalog;
+$("bspCatalogLogout").onclick=async()=>{await authDb.auth.signOut();session=null;$("bspCatalogLogin").style.display="";$("bspCatalogEmail").readOnly=false;$("bspCatalogSync").style.display="none";$("bspCatalogLogout").style.display="none";status("تم تسجيل الخروج. التعديلات لن تتزامن حتى تسجيل الدخول.");};
+const oldAdd=window.addCatalogItem;window.addCatalogItem=function(){if(!session)return notify("سجّل الدخول بحساب المكتب قبل تعديل كتالوج الأسعار");oldAdd();const item=(data.pricingCatalog||[]).slice(-1)[0];if(item){item.updatedAt=new Date().toISOString();syncOne(item);}};
+const oldEdit=window.xEdit;window.xEdit=function(id){if(!session)return notify("سجّل الدخول بحساب المكتب قبل تعديل الأسعار");oldEdit(id);const item=(data.pricingCatalog||[]).find(x=>String(x.id)===String(id));if(item){item.updatedAt=new Date().toISOString();if(typeof saveData==="function")saveData(false);syncOne(item);}};
+const oldDelete=window.xDel;window.xDel=function(key,id){if(key==="pricingCatalog"&&!session)return notify("سجّل الدخول بحساب المكتب قبل حذف خدمة");oldDelete(key,id);if(key==="pricingCatalog"&&session)api("catalog-delete",{id:String(id)}).then(()=>status("تم حذف الخدمة من كتالوج المكتب وواجهة الزبون.")).catch(e=>status("تعذر حذف الخدمة من الخادم: "+e.message));};
+authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bspCatalogLogin").style.display="none";$("bspCatalogEmail").readOnly=true;syncCatalog();}});
 })();
 </script>
 </body>
