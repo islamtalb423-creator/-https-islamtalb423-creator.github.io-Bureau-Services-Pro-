@@ -118,7 +118,7 @@ const ENDPOINT=SUPABASE_URL+"/functions/v1/bsp-office-requests";
 const WORKSPACE_ID="03df11d7-5f18-4f32-b04c-8ddcabdeb60b";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
-let rows=[],files=[],catalogRows=[],currentSession=null,selectedRequestCode="",selectedFileId="";
+let rows=[],files=[],catalogRows=[],currentSession=null,selectedRequestCode="",selectedFileId="",lastLoadedToken="";
 const states=[["new","جديد"],["reviewing","قيد المراجعة"],["waiting_documents","انتظار الوثائق"],["accepted","مقبول"],["in_progress","قيد المعالجة"],["completed","مكتمل"],["rejected","مرفوض"]];
 const statusName=s=>(states.find(x=>x[0]===s)||[s,s])[1];
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -126,16 +126,20 @@ const money=v=>Number(v||0).toLocaleString("fr-FR")+" دج";
 function showNotice(message,kind){$("msg").textContent=message;$("msg").className="notice "+(kind||"");$("msg").classList.remove("hidden");}
 function catalogMessage(message,error){$("catalogMsg").textContent=message;$("catalogMsg").style.color=error?"#b42332":"#16835f";}
 async function api(body){
- let authState;
- try{authState=await sb.auth.getSession();}catch(e){throw new Error("تعذر استرجاع جلسة الدخول. أعد تسجيل الدخول.");}
- currentSession=authState&&authState.data?authState.data.session:null;
- if(currentSession&&currentSession.expires_at&&currentSession.expires_at*1000<Date.now()+45000){
-  try{const refreshed=await sb.auth.refreshSession();if(refreshed.data&&refreshed.data.session)currentSession=refreshed.data.session;}catch(e){}
+ let session=currentSession;
+ if(!session||!session.access_token)throw new Error("Authentication required — سجّل الدخول بحساب المكتب ثم أعد المحاولة.");
+ if(session.expires_at&&session.expires_at*1000<Date.now()+45000){
+  try{
+   const refreshed=await sb.auth.refreshSession();
+   if(refreshed.error||!refreshed.data||!refreshed.data.session)throw refreshed.error||new Error("تعذر تجديد الجلسة");
+   session=refreshed.data.session;
+   currentSession=session;
+   lastLoadedToken=session.access_token;
+  }catch(e){throw new Error("انتهت جلسة المكتب. أعد تسجيل الدخول ثم حاول مجدداً.");}
  }
- if(!currentSession||!currentSession.access_token)throw new Error("Authentication required — سجّل الدخول بحساب المكتب ثم أعد المحاولة.");
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
  try{
-  const response=await fetch(ENDPOINT,{method:"POST",mode:"cors",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+currentSession.access_token},body:JSON.stringify(body),signal:controller.signal});
+  const response=await fetch(ENDPOINT,{method:"POST",mode:"cors",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify(body),signal:controller.signal});
   const raw=await response.text();let data={};try{data=JSON.parse(raw);}catch(e){throw new Error("استجابة غير صالحة من الخادم (HTTP "+response.status+").");}
   if(!response.ok||data.error)throw new Error(data.error||("فشل الخادم: HTTP "+response.status));
   return data;
@@ -272,8 +276,10 @@ async function saveCatalog(){
 function setSession(s){
  currentSession=s||null;const yes=!!currentSession;
  $("login").classList.toggle("hidden",yes);$("app").classList.toggle("hidden",!yes);$("logout").classList.toggle("hidden",!yes);
- if(yes)loadAll();
- else{rows=[];files=[];catalogRows=[];}
+ if(yes){
+  const token=currentSession.access_token;
+  setTimeout(()=>{if(currentSession&&currentSession.access_token===token&&lastLoadedToken!==token){lastLoadedToken=token;loadAll();}},0);
+ }else{lastLoadedToken="";rows=[];files=[];catalogRows=[];}
 }
 async function loadAll(){await Promise.all([loadRequests(),loadFiles(false)]);await loadCatalog();}
 $("loginForm").addEventListener("submit",async e=>{
