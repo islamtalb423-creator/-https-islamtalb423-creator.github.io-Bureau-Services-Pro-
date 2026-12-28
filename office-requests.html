@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="BSP استقبال">
 <title>طلبات الزبائن وملفات الخدمات | BSP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
 :root{--navy:#10243e;--blue:#2457d6;--bg:#f3f6fb;--line:#e4eaf2;--muted:#718096;--green:#16835f;--red:#b42332;--orange:#a86408;--white:#fff;--page-text:#18263b;--card-bg:#fff;--input-bg:#fff;--soft-bg:#edf3ff;--tab-bg:#e8eef7;--detail-bg:#f8fafc}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--page-text);font-family:Arial,Tahoma,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 13px;font-weight:bold}
@@ -24,7 +25,7 @@ label{display:block;font-size:13px;font-weight:bold;margin:10px 0 6px}input,sele
 .tabs{display:flex;gap:7px;overflow:auto;padding:5px;background:var(--tab-bg);border-radius:13px;margin:12px 0}.tab{background:transparent;color:#526176;white-space:nowrap;flex:1;min-width:max-content}.tab.active{background:var(--card-bg);color:var(--blue);box-shadow:0 1px 4px #10243e14}
 .panel{display:none}.panel.active{display:block}.filters{display:grid;grid-template-columns:1fr 190px;gap:8px}.list{display:grid;gap:10px;margin-top:12px}.req{background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:13px}.tag{font-size:11px;padding:5px 9px;border-radius:20px;background:#edf3ff;color:var(--blue);white-space:nowrap}.tag.green{background:#eaf8f1;color:var(--green)}.tag.red{background:#fff0f0;color:var(--red)}.tag.orange{background:#fff6e5;color:var(--orange)}
 .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail-cell{background:var(--detail-bg);border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}.detail-cell.wide{grid-column:1/-1}.detail-cell small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.detail-cell strong{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
-.catalog-list{display:grid;gap:8px;margin-top:12px}.catalog-row{display:grid;grid-template-columns:1.5fr .75fr .75fr .9fr 1.3fr auto auto;gap:7px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px}.catalog-row input{padding:9px;font-size:12px}.catalog-row .active-cell{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}.catalog-row .active-cell input{width:auto}
+.catalog-list{display:grid;gap:8px;margin-top:12px}.catalog-row{display:grid;grid-template-columns:1.3fr .65fr .65fr .8fr 1fr 1.4fr auto auto;gap:7px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px}.catalog-row input{padding:9px;font-size:12px}.catalog-row .active-cell{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}.catalog-row .active-cell input{width:auto}
 .timeline{border-right:2px solid #dbe4f0;margin:12px 8px 8px 0;padding-right:15px}.event{position:relative;padding:0 0 15px}.event:before{content:"";position:absolute;right:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px #b9c9e0}.event strong{font-size:13px}.event p{margin:4px 0}
 @media(max-width:700px){main{padding:10px}.stats{grid-template-columns:repeat(2,1fr)}.filters,.detail-grid{grid-template-columns:1fr}.detail-cell.wide{grid-column:auto}.catalog-row{grid-template-columns:1fr 1fr}.catalog-row .cat-title,.catalog-row .cat-url{grid-column:1/-1}.catalog-row .active-cell{grid-column:auto}.head{align-items:flex-start}}
 
@@ -233,9 +234,43 @@ function openDecision(){setTab("decision");}
 function renderRequest(){
  const r=currentRequest(),root=$("requestDetail");
  if(!r){root.innerHTML='<div class="empty">اختر طلباً من صندوق الوارد.</div>';return;}
- root.innerHTML='<div class="detail-grid"><div class="detail-cell"><small>اسم الزبون</small><strong>'+esc(r.customer_name)+'</strong></div><div class="detail-cell"><small>رقم الهاتف</small><strong><a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a></strong></div><div class="detail-cell"><small>رقم التتبع</small><strong>'+esc(r.tracking_code)+'</strong></div><div class="detail-cell"><small>الخدمة المطلوبة</small><strong>'+esc(r.service_title)+'</strong></div><div class="detail-cell"><small>الحالة الحالية</small><strong>'+esc(statusName(r.status))+'</strong></div><div class="detail-cell"><small>السعر المقترح</small><strong>'+esc(r.quoted_price==null?"غير محدد":money(r.quoted_price))+'</strong></div><div class="detail-cell"><small>تاريخ الإنجاز المتوقع</small><strong>'+esc(r.expected_completion_at||"غير محدد")+'</strong></div><div class="detail-cell"><small>سبب الرفض</small><strong>'+esc(r.rejection_reason||"—")+'</strong></div><div class="detail-cell wide"><small>تفاصيل الطلب المرسلة من الزبون</small><strong>'+esc(r.details||"لم يرسل الزبون تفاصيل إضافية.")+'</strong></div><div class="detail-cell wide"><small>رسالة الزبون / الملاحظة الإدارية</small><strong>'+esc(r.admin_note||"لا توجد ملاحظة.")+'</strong></div><div class="detail-cell wide"><small>ملاحظة داخلية</small><strong>'+esc(r.internal_note||"لا توجد ملاحظة داخلية.")+'</strong></div></div><div class="actions"><button class="primary" id="toDecision" type="button">تحديث القرار والموعد</button><button class="soft" id="openCustomer" type="button">ملف الزبون وسجل طلباته</button><button class="soft" type="button" data-goto="inbox">رجوع للوارد</button></div>';
+ root.innerHTML='<div class="detail-grid"><div class="detail-cell"><small>اسم الزبون</small><strong>'+esc(r.customer_name)+'</strong></div><div class="detail-cell"><small>رقم الهاتف</small><strong><a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a></strong></div><div class="detail-cell"><small>رقم التتبع</small><strong>'+esc(r.tracking_code)+'</strong></div><div class="detail-cell"><small>الخدمة المطلوبة</small><strong>'+esc(r.service_title)+'</strong></div><div class="detail-cell"><small>الحالة الحالية</small><strong>'+esc(statusName(r.status))+'</strong></div><div class="detail-cell"><small>السعر المقترح</small><strong>'+esc(r.quoted_price==null?"غير محدد":money(r.quoted_price))+'</strong></div><div class="detail-cell"><small>تاريخ الإنجاز المتوقع</small><strong>'+esc(r.expected_completion_at||"غير محدد")+'</strong></div><div class="detail-cell"><small>سبب الرفض</small><strong>'+esc(r.rejection_reason||"—")+'</strong></div><div class="detail-cell wide"><small>تفاصيل الطلب المرسلة من الزبون</small><strong>'+esc(r.details||"لم يرسل الزبون تفاصيل إضافية.")+'</strong></div><div class="detail-cell wide"><small>رسالة الزبون / الملاحظة الإدارية</small><strong>'+esc(r.admin_note||"لا توجد ملاحظة.")+'</strong></div><div class="detail-cell wide"><small>ملاحظة داخلية</small><strong>'+esc(r.internal_note||"لا توجد ملاحظة داخلية.")+'</strong></div><div class="detail-cell wide"><small>وثائق الطلب ومعرفة النواقص</small><div id="requestDocuments" class="muted">جارٍ تحميل الوثائق...</div></div></div><div class="actions"><button class="primary" id="toDecision" type="button">تحديث القرار والموعد</button><button class="soft" id="openCustomer" type="button">ملف الزبون وسجل طلباته</button><button class="soft" type="button" data-goto="inbox">رجوع للوارد</button></div>';
  $("toDecision").onclick=openDecision;
  $("openCustomer").onclick=()=>{if(!r.customer_id)return showNotice("ملف الزبون غير مربوط بعد بهذا الطلب.","err");selectedCustomerId=r.customer_id;setTab("customer");};
+ loadRequestDocuments(r.tracking_code);
+}
+async function loadRequestDocuments(code){
+ const root=$("requestDocuments");if(!root)return;
+ root.innerHTML='<span class="muted">جارٍ تحميل الوثائق...</span>';
+ try{
+  const data=await api({action:"documents-list",tracking_code:code});
+  if(selectedRequestCode!==code)return;
+  const docs=Array.isArray(data.documents)?data.documents:[];
+  const missing=Array.isArray(data.missing_documents)?data.missing_documents:[];
+  const uploaded=docs.filter(d=>d.upload_status==="uploaded"&&d.signed_url);
+  const missingHtml=missing.length?'<div class="notice err"><strong>وثائق ناقصة حسب قائمة الخدمة:</strong><ul>'+missing.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>':'<div class="notice ok">كل الوثائق المطلوبة في كتالوج الخدمة مرفوعة.</div>';
+  const docsHtml=docs.length?docs.map((d,i)=>{
+   const preview=d.upload_status==="uploaded"&&d.signed_url?(d.mime_type.startsWith("image/")?'<img src="'+esc(d.signed_url)+'" alt="'+esc(d.file_name)+'" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px">':d.mime_type==="application/pdf"?'<iframe src="'+esc(d.signed_url)+'" title="'+esc(d.file_name)+'" style="width:100%;height:230px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></iframe>':''):'';
+   return '<article class="req"><div class="row"><strong>'+esc(d.file_name)+'</strong><span class="'+(d.upload_status==="uploaded"?"tag green":"tag orange")+'">'+(d.upload_status==="uploaded"?"مرفوع":"في انتظار الرفع")+'</span></div><p class="muted">'+esc(d.document_type)+' · '+esc((Number(d.file_size)/1024/1024).toFixed(2))+' MB · '+esc(d.mime_type)+'</p>'+preview+(d.signed_url?'<div class="actions"><a class="soft small" href="'+esc(d.signed_url)+'" target="_blank" rel="noopener">فتح / تنزيل</a></div>':'')+'</article>';
+  }).join(""):'<div class="empty">لا توجد وثائق مرفقة بهذا الطلب.</div>';
+  root.innerHTML=missingHtml+'<div class="row"><strong>المرفقات ('+uploaded.length+')</strong>'+(uploaded.length?'<button id="downloadAllDocs" class="soft small" type="button">⬇ تحميل جميع الوثائق ZIP</button>':'')+'</div><div class="list">'+docsHtml+'</div>';
+  const zipButton=$("downloadAllDocs");
+  if(zipButton)zipButton.onclick=async()=>{
+   zipButton.disabled=true;zipButton.textContent="جارٍ تجهيز ZIP...";
+   try{
+    if(!window.JSZip)throw new Error("مكتبة ضغط الملفات غير متاحة حالياً.");
+    const zip=new JSZip();
+    for(let i=0;i<uploaded.length;i++){
+     const response=await fetch(uploaded[i].signed_url);if(!response.ok)throw new Error("تعذر تنزيل "+uploaded[i].file_name);
+     zip.file(String(i+1).padStart(2,"0")+"-"+uploaded[i].file_name,await response.blob());
+    }
+    const blob=await zip.generateAsync({type:"blob"});
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=code+"-documents.zip";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+   }catch(e){showNotice("تعذر تحميل الوثائق: "+e.message,"err");}
+   finally{zipButton.disabled=false;zipButton.textContent="⬇ تحميل جميع الوثائق ZIP";}
+  };
+ }catch(e){root.innerHTML='<div class="notice err">تعذر تحميل الوثائق: '+esc(e.message)+'</div>';}
 }
 async function loadCustomerDetails(){
  const root=$("customerDetail");
@@ -312,7 +347,7 @@ async function saveFileUpdate(){
 }
 function renderCatalog(){
  const root=$("catalogList");
- root.innerHTML=catalogRows.length?catalogRows.map(x=>'<div class="catalog-row" data-id="'+esc(x.id)+'"><input class="cat-title" aria-label="اسم الخدمة" placeholder="اسم الخدمة" value="'+esc(x.title)+'"><input class="cat-price" type="number" min="0" step="1" aria-label="السعر" placeholder="السعر دج" value="'+(x.price==null?"":esc(x.price))+'"><input class="cat-unit" aria-label="الوحدة" placeholder="الوحدة" value="'+esc(x.unit||"خدمة")+'"><input class="cat-category" aria-label="التصنيف" placeholder="التصنيف" value="'+esc(x.category||"")+'"><input class="cat-url" type="url" aria-label="الرابط الرسمي" placeholder="الرابط https://" value="'+esc(x.url||"")+'"><label class="active-cell"><input class="cat-active" type="checkbox" '+(x.active?"checked":"")+'> ظاهرة</label><button class="danger small remove-cat" type="button">حذف</button></div>').join(""):'<div class="empty">لا توجد خدمات في الكتالوج.</div>';
+ root.innerHTML=catalogRows.length?catalogRows.map(x=>'<div class="catalog-row" data-id="'+esc(x.id)+'"><input class="cat-title" aria-label="اسم الخدمة" placeholder="اسم الخدمة" value="'+esc(x.title)+'"><input class="cat-price" type="number" min="0" step="1" aria-label="السعر" placeholder="السعر دج" value="'+(x.price==null?"":esc(x.price))+'"><input class="cat-unit" aria-label="الوحدة" placeholder="الوحدة" value="'+esc(x.unit||"خدمة")+'"><input class="cat-category" aria-label="التصنيف" placeholder="التصنيف" value="'+esc(x.category||"")+'"><input class="cat-url" type="url" aria-label="الرابط الرسمي" placeholder="الرابط https://" value="'+esc(x.url||"")+'"><input class="cat-required" aria-label="الوثائق المطلوبة" placeholder="الوثائق المطلوبة، افصل بينها بفاصلة" value="'+esc(Array.isArray(x.required_documents)?x.required_documents.join("، "):"")+'"><label class="active-cell"><input class="cat-active" type="checkbox" '+(x.active?"checked":"")+'> ظاهرة</label><button class="danger small remove-cat" type="button">حذف</button></div>').join(""):'<div class="empty">لا توجد خدمات في الكتالوج.</div>';
  document.querySelectorAll(".remove-cat").forEach(b=>b.addEventListener("click",removeCatalogItem));
 }
 async function loadCatalog(){
@@ -334,7 +369,7 @@ async function removeCatalogItem(e){
  catch(err){catalogMessage("تعذر حذف الخدمة: "+err.message,true);e.currentTarget.disabled=false;}
 }
 async function saveCatalog(){
- const items=Array.from(document.querySelectorAll(".catalog-row")).map((el,i)=>({id:el.dataset.id,title:el.querySelector(".cat-title").value.trim(),price:Number(el.querySelector(".cat-price").value||0),unit:el.querySelector(".cat-unit").value.trim()||"خدمة",category:el.querySelector(".cat-category").value.trim(),url:el.querySelector(".cat-url").value.trim(),active:el.querySelector(".cat-active").checked,sort_order:i}));
+ const items=Array.from(document.querySelectorAll(".catalog-row")).map((el,i)=>({id:el.dataset.id,title:el.querySelector(".cat-title").value.trim(),price:Number(el.querySelector(".cat-price").value||0),unit:el.querySelector(".cat-unit").value.trim()||"خدمة",category:el.querySelector(".cat-category").value.trim(),url:el.querySelector(".cat-url").value.trim(),required_documents:el.querySelector(".cat-required").value.split(/[,،;\n]+/).map(x=>x.trim()).filter(x=>x.length>=2).slice(0,30),active:el.querySelector(".cat-active").checked,sort_order:i}));
  if(items.some(x=>x.title.length<2||!Number.isFinite(x.price)||x.price<0||(x.url&&!/^https:\/\//i.test(x.url))))return catalogMessage("تحقق من اسم كل خدمة والسعر والرابط الرسمي (https://).",true);
  const b=$("saveCatalog");b.disabled=true;b.textContent="جارٍ الحفظ...";
  try{const d=await api({action:"catalog-save",items:items});await loadCatalog();catalogMessage("تم حفظ "+(d.saved??items.length)+" خدمة. الأسعار مشتركة مع واجهة الزبون.");}
