@@ -90,6 +90,13 @@ body.dark-mode hr{border-color:var(--line)}
   </div>
  </section>
 
+ <section id="panel-customer" class="panel">
+  <div class="card">
+   <div class="row"><strong>👤 ملف الزبون وسجل التعاملات</strong><button class="soft small" type="button" data-goto="request">رجوع للطلب</button></div>
+   <div id="customerDetail" class="empty">جارٍ تحميل ملف الزبون...</div>
+  </div>
+ </section>
+
  <section id="panel-decision" class="panel">
   <div class="card">
    <div class="row"><strong>قرار صاحب المكتب</strong><span id="decisionStatus" class="tag">لم يتم اختيار طلب</span></div>
@@ -158,7 +165,7 @@ $("themeToggle").addEventListener("click",()=>{
  applyTheme(next);
  try{localStorage.setItem("bsp-office-theme",next);}catch(e){}
 });
-let rows=[],files=[],catalogRows=[],currentSession=null,selectedRequestCode="",selectedFileId="",lastLoadedToken="",lastSyncAt=0,knownRequestCodes=new Set(),installPrompt=null,swRegistration=null;
+let rows=[],files=[],catalogRows=[],currentSession=null,selectedRequestCode="",selectedFileId="",selectedCustomerId="",lastLoadedToken="",lastSyncAt=0,knownRequestCodes=new Set(),installPrompt=null,swRegistration=null;
 const states=[["new","جديد"],["reviewing","قيد المراجعة"],["waiting_documents","انتظار الوثائق"],["accepted","مقبول"],["in_progress","قيد المعالجة"],["ready","جاهز"],["completed","مكتمل"],["rejected","مرفوض"]];
 const statusName=s=>(states.find(x=>x[0]===s)||[s,s])[1];
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -195,6 +202,7 @@ function setTab(name){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
  window.scrollTo(0,0);
  if(name==="request")renderRequest();
+ if(name==="customer")loadCustomerDetails();
  if(name==="decision")renderDecision();
  if(name==="files")loadFiles();
  if(name==="activity")renderActivity();
@@ -225,8 +233,20 @@ function openDecision(){setTab("decision");}
 function renderRequest(){
  const r=currentRequest(),root=$("requestDetail");
  if(!r){root.innerHTML='<div class="empty">اختر طلباً من صندوق الوارد.</div>';return;}
- root.innerHTML='<div class="detail-grid"><div class="detail-cell"><small>اسم الزبون</small><strong>'+esc(r.customer_name)+'</strong></div><div class="detail-cell"><small>رقم الهاتف</small><strong><a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a></strong></div><div class="detail-cell"><small>رقم التتبع</small><strong>'+esc(r.tracking_code)+'</strong></div><div class="detail-cell"><small>الخدمة المطلوبة</small><strong>'+esc(r.service_title)+'</strong></div><div class="detail-cell"><small>الحالة الحالية</small><strong>'+esc(statusName(r.status))+'</strong></div><div class="detail-cell"><small>السعر المقترح</small><strong>'+esc(r.quoted_price==null?"غير محدد":money(r.quoted_price))+'</strong></div><div class="detail-cell"><small>تاريخ الإنجاز المتوقع</small><strong>'+esc(r.expected_completion_at||"غير محدد")+'</strong></div><div class="detail-cell"><small>سبب الرفض</small><strong>'+esc(r.rejection_reason||"—")+'</strong></div><div class="detail-cell wide"><small>تفاصيل الطلب المرسلة من الزبون</small><strong>'+esc(r.details||"لم يرسل الزبون تفاصيل إضافية.")+'</strong></div><div class="detail-cell wide"><small>رسالة الزبون / الملاحظة الإدارية</small><strong>'+esc(r.admin_note||"لا توجد ملاحظة.")+'</strong></div><div class="detail-cell wide"><small>ملاحظة داخلية</small><strong>'+esc(r.internal_note||"لا توجد ملاحظة داخلية.")+'</strong></div></div><div class="actions"><button class="primary" id="toDecision" type="button">تحديث القرار والموعد</button><button class="soft" type="button" data-goto="inbox">رجوع للوارد</button></div>';
+ root.innerHTML='<div class="detail-grid"><div class="detail-cell"><small>اسم الزبون</small><strong>'+esc(r.customer_name)+'</strong></div><div class="detail-cell"><small>رقم الهاتف</small><strong><a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a></strong></div><div class="detail-cell"><small>رقم التتبع</small><strong>'+esc(r.tracking_code)+'</strong></div><div class="detail-cell"><small>الخدمة المطلوبة</small><strong>'+esc(r.service_title)+'</strong></div><div class="detail-cell"><small>الحالة الحالية</small><strong>'+esc(statusName(r.status))+'</strong></div><div class="detail-cell"><small>السعر المقترح</small><strong>'+esc(r.quoted_price==null?"غير محدد":money(r.quoted_price))+'</strong></div><div class="detail-cell"><small>تاريخ الإنجاز المتوقع</small><strong>'+esc(r.expected_completion_at||"غير محدد")+'</strong></div><div class="detail-cell"><small>سبب الرفض</small><strong>'+esc(r.rejection_reason||"—")+'</strong></div><div class="detail-cell wide"><small>تفاصيل الطلب المرسلة من الزبون</small><strong>'+esc(r.details||"لم يرسل الزبون تفاصيل إضافية.")+'</strong></div><div class="detail-cell wide"><small>رسالة الزبون / الملاحظة الإدارية</small><strong>'+esc(r.admin_note||"لا توجد ملاحظة.")+'</strong></div><div class="detail-cell wide"><small>ملاحظة داخلية</small><strong>'+esc(r.internal_note||"لا توجد ملاحظة داخلية.")+'</strong></div></div><div class="actions"><button class="primary" id="toDecision" type="button">تحديث القرار والموعد</button><button class="soft" id="openCustomer" type="button">ملف الزبون وسجل طلباته</button><button class="soft" type="button" data-goto="inbox">رجوع للوارد</button></div>';
  $("toDecision").onclick=openDecision;
+ $("openCustomer").onclick=()=>{if(!r.customer_id)return showNotice("ملف الزبون غير مربوط بعد بهذا الطلب.","err");selectedCustomerId=r.customer_id;setTab("customer");};
+}
+async function loadCustomerDetails(){
+ const root=$("customerDetail");
+ if(!selectedCustomerId){root.innerHTML='<div class="empty">لا يوجد ملف زبون محدد.</div>';return;}
+ root.innerHTML='<div class="empty">جارٍ تحميل بيانات الزبون والطلبات السابقة...</div>';
+ try{
+  const data=await api({action:"customer-details",customer_id:selectedCustomerId});
+  const c=data.customer||{},history=Array.isArray(data.requests)?data.requests:[];
+  root.innerHTML='<div class="detail-grid"><div class="detail-cell"><small>اسم الزبون</small><strong>'+esc(c.full_name||"—")+'</strong></div><div class="detail-cell"><small>الهاتف</small><strong><a href="tel:'+esc(c.phone||"")+'">'+esc(c.phone||"—")+'</a></strong></div><div class="detail-cell"><small>عدد الطلبات</small><strong>'+history.length+'</strong></div><div class="detail-cell"><small>تاريخ إنشاء الملف</small><strong>'+esc(c.created_at?new Date(c.created_at).toLocaleDateString("ar-DZ"):"—")+'</strong></div><div class="detail-cell wide"><small>ملاحظات ملف الزبون</small><strong>'+esc(c.notes||"لا توجد ملاحظات.")+'</strong></div></div><hr><strong>سجل طلبات الزبون</strong><div class="list">'+(history.length?history.map(r=>'<article class="req" data-code="'+esc(r.tracking_code)+'"><div class="row"><strong>'+esc(r.service_title||"خدمة")+'</strong><span class="'+badgeClass(r.status)+'">'+esc(statusName(r.status))+'</span></div><p class="muted">🔖 '+esc(r.tracking_code)+' · '+esc(r.created_at?new Date(r.created_at).toLocaleString("ar-DZ"):"—")+'<br>السعر: '+esc(r.quoted_price==null?"غير محدد":money(r.quoted_price))+' · الإنجاز المتوقع: '+esc(r.expected_completion_at||"—")+'</p><details><summary class="muted">عرض سجل تغييرات الحالة</summary><div class="timeline">'+(Array.isArray(r.status_history)&&r.status_history.length?r.status_history.slice(0,8).map(e=>'<div class="event"><strong>'+esc(statusName(e.to||""))+'</strong><p class="muted">'+esc(e.from?"من "+statusName(e.from):"")+' · '+esc(e.at?new Date(e.at).toLocaleString("ar-DZ"):"")+'</p><p class="muted">'+esc(e.note||"")+'</p></div>').join(""):'<p class="muted">لا يوجد سجل بعد.</p>')+'</div></details><div class="actions"><button class="soft small open-customer-request" type="button">فتح تفاصيل الطلب</button></div></article>').join(""):'<div class="empty">لا توجد طلبات مسجلة لهذا الزبون.</div>')+'</div>';
+  document.querySelectorAll(".open-customer-request").forEach(b=>b.addEventListener("click",e=>{selectedRequestCode=e.currentTarget.closest(".req").dataset.code;setTab("request");}));
+ }catch(e){root.innerHTML='<div class="empty">تعذر تحميل ملف الزبون: '+esc(e.message)+'</div>';}
 }
 function renderDecision(){
  const r=currentRequest();
