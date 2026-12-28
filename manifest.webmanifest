@@ -1,0 +1,23 @@
+{
+  "id": "./office-requests.html",
+  "name": "BSP Office - مكتب طلبات الزبائن",
+  "short_name": "BSP Office",
+  "description": "تطبيق مكتب استقبال طلبات الزبائن وإدارة ملفات الخدمات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./office-requests.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#f3f6fb",
+  "theme_color": "#10243e",
+  "icons": [
+    {
+      "src": "./bsp-office-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
