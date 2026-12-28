@@ -78,7 +78,7 @@ body.dark-mode hr{border-color:var(--line)}
   <div class="card">
    <div class="row"><strong>صندوق الطلبات الواردة</strong><div class="actions" style="margin:0"><button id="exportRequests" class="soft small" type="button">⬇ تصدير CSV</button><button id="refresh" class="soft small" type="button">↻ تحديث</button></div></div>
    <p class="muted">راجع الطلب، افتح تفاصيله، ثم اتخذ قرار القبول أو طلب الاستكمال أو الرفض.</p>
-   <div class="filters"><input id="search" placeholder="بحث برقم التتبع أو الاسم أو الخدمة"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="waiting_documents">انتظار الوثائق</option><option value="accepted">مقبول</option><option value="in_progress">قيد المعالجة</option><option value="completed">مكتمل</option><option value="rejected">مرفوض</option></select></div>
+   <div class="filters"><input id="search" placeholder="بحث برقم التتبع أو الاسم أو الخدمة"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="waiting_documents">انتظار الوثائق</option><option value="accepted">مقبول</option><option value="in_progress">قيد المعالجة</option><option value="ready">جاهز</option><option value="completed">مكتمل</option><option value="rejected">مرفوض</option></select></div>
    <div id="list" class="list"><div class="empty">جارٍ تحميل الطلبات...</div></div>
   </div>
  </section>
@@ -96,7 +96,7 @@ body.dark-mode hr{border-color:var(--line)}
    <div id="decisionSummary" class="muted">اختر طلباً أولاً من صندوق الوارد.</div>
    <div class="detail-grid" style="margin-top:12px">
     <div><label for="decisionPrice">السعر المقترح (دج)</label><input id="decisionPrice" type="number" min="0" step="1" placeholder="اختياري"></div>
-    <div><label for="decisionNote">ملاحظة / الوثائق المطلوبة / سبب الرفض</label><textarea id="decisionNote" maxlength="1200" placeholder="اكتب توضيحاً للزبون أو ملاحظة داخلية..."></textarea></div>
+    <div><label for="decisionNote">رسالة للزبون / سبب الرفض</label><textarea id="decisionNote" maxlength="1200" placeholder="اكتب توضيحاً للزبون. سبب الرفض إجباري عند الرفض."></textarea></div><div><label for="decisionDueDate">تاريخ الإنجاز المتوقع</label><input id="decisionDueDate" type="date"></div><div class="wide"><label for="decisionInternalNote">ملاحظة داخلية (لا تظهر للزبون)</label><textarea id="decisionInternalNote" maxlength="1200" placeholder="ملاحظات المكتب والمتابعة الداخلية..."></textarea></div>
    </div>
    <div class="actions">
     <button id="acceptBtn" class="success" type="button">✓ قبول وإنشاء ملف خدمة</button>
@@ -159,7 +159,7 @@ $("themeToggle").addEventListener("click",()=>{
  try{localStorage.setItem("bsp-office-theme",next);}catch(e){}
 });
 let rows=[],files=[],catalogRows=[],currentSession=null,selectedRequestCode="",selectedFileId="",lastLoadedToken="",lastSyncAt=0,knownRequestCodes=new Set(),installPrompt=null,swRegistration=null;
-const states=[["new","جديد"],["reviewing","قيد المراجعة"],["waiting_documents","انتظار الوثائق"],["accepted","مقبول"],["in_progress","قيد المعالجة"],["completed","مكتمل"],["rejected","مرفوض"]];
+const states=[["new","جديد"],["reviewing","قيد المراجعة"],["waiting_documents","انتظار الوثائق"],["accepted","مقبول"],["in_progress","قيد المعالجة"],["ready","جاهز"],["completed","مكتمل"],["rejected","مرفوض"]];
 const statusName=s=>(states.find(x=>x[0]===s)||[s,s])[1];
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>Number(v||0).toLocaleString("fr-FR")+" دج";
@@ -202,7 +202,7 @@ function setTab(name){
 }
 function currentRequest(){return rows.find(x=>x.tracking_code===selectedRequestCode)||null;}
 function currentFile(){return files.find(x=>x.id===selectedFileId)||null;}
-function badgeClass(status){if(status==="completed"||status==="accepted"||status==="مكتمل"||status==="جاهز للتسليم")return "tag green";if(status==="rejected")return "tag red";if(status==="waiting_documents"||status==="بانتظار وثائق")return "tag orange";return "tag";}
+function badgeClass(status){if(status==="completed"||status==="ready"||status==="accepted"||status==="مكتمل"||status==="جاهز للتسليم")return "tag green";if(status==="rejected")return "tag red";if(status==="waiting_documents"||status==="بانتظار وثائق")return "tag orange";return "tag";}
 function renderStats(){
  $("all").textContent=rows.length;
  $("fresh").textContent=rows.filter(x=>x.status==="new").length;
@@ -225,7 +225,7 @@ function openDecision(){setTab("decision");}
 function renderRequest(){
  const r=currentRequest(),root=$("requestDetail");
  if(!r){root.innerHTML='<div class="empty">اختر طلباً من صندوق الوارد.</div>';return;}
- root.innerHTML='<div class="detail-grid"><div class="detail-cell"><small>اسم الزبون</small><strong>'+esc(r.customer_name)+'</strong></div><div class="detail-cell"><small>رقم الهاتف</small><strong>'+esc(r.phone)+'</strong></div><div class="detail-cell"><small>رقم التتبع</small><strong>'+esc(r.tracking_code)+'</strong></div><div class="detail-cell"><small>الخدمة المطلوبة</small><strong>'+esc(r.service_title)+'</strong></div><div class="detail-cell"><small>الحالة الحالية</small><strong>'+esc(statusName(r.status))+'</strong></div><div class="detail-cell"><small>السعر المقترح</small><strong>'+esc(r.quoted_price==null?"غير محدد":money(r.quoted_price))+'</strong></div><div class="detail-cell wide"><small>تفاصيل الطلب المرسلة من الزبون</small><strong>'+esc(r.details||"لم يرسل الزبون تفاصيل إضافية.")+'</strong></div><div class="detail-cell wide"><small>ملاحظة المكتب السابقة</small><strong>'+esc(r.admin_note||"لا توجد ملاحظة.")+'</strong></div><div class="detail-cell wide"><small>الوثائق</small><strong>البيانات الحالية لا تحتوي على مرفقات منفصلة لهذا الطلب.</strong></div></div><div class="actions"><button class="primary" id="toDecision" type="button">اتخاذ القرار</button><button class="soft" type="button" data-goto="inbox">رجوع للوارد</button></div>';
+ root.innerHTML='<div class="detail-grid"><div class="detail-cell"><small>اسم الزبون</small><strong>'+esc(r.customer_name)+'</strong></div><div class="detail-cell"><small>رقم الهاتف</small><strong><a href="tel:'+esc(r.phone)+'">'+esc(r.phone)+'</a></strong></div><div class="detail-cell"><small>رقم التتبع</small><strong>'+esc(r.tracking_code)+'</strong></div><div class="detail-cell"><small>الخدمة المطلوبة</small><strong>'+esc(r.service_title)+'</strong></div><div class="detail-cell"><small>الحالة الحالية</small><strong>'+esc(statusName(r.status))+'</strong></div><div class="detail-cell"><small>السعر المقترح</small><strong>'+esc(r.quoted_price==null?"غير محدد":money(r.quoted_price))+'</strong></div><div class="detail-cell"><small>تاريخ الإنجاز المتوقع</small><strong>'+esc(r.expected_completion_at||"غير محدد")+'</strong></div><div class="detail-cell"><small>سبب الرفض</small><strong>'+esc(r.rejection_reason||"—")+'</strong></div><div class="detail-cell wide"><small>تفاصيل الطلب المرسلة من الزبون</small><strong>'+esc(r.details||"لم يرسل الزبون تفاصيل إضافية.")+'</strong></div><div class="detail-cell wide"><small>رسالة الزبون / الملاحظة الإدارية</small><strong>'+esc(r.admin_note||"لا توجد ملاحظة.")+'</strong></div><div class="detail-cell wide"><small>ملاحظة داخلية</small><strong>'+esc(r.internal_note||"لا توجد ملاحظة داخلية.")+'</strong></div></div><div class="actions"><button class="primary" id="toDecision" type="button">تحديث القرار والموعد</button><button class="soft" type="button" data-goto="inbox">رجوع للوارد</button></div>';
  $("toDecision").onclick=openDecision;
 }
 function renderDecision(){
@@ -235,22 +235,26 @@ function renderDecision(){
  $("decisionSummary").innerHTML='<div class="detail-grid"><div class="detail-cell"><small>الزبون</small><strong>'+esc(r.customer_name)+'</strong></div><div class="detail-cell"><small>الخدمة</small><strong>'+esc(r.service_title)+'</strong></div><div class="detail-cell"><small>رقم التتبع</small><strong>'+esc(r.tracking_code)+'</strong></div><div class="detail-cell"><small>الحالة</small><strong>'+esc(statusName(r.status))+'</strong></div></div>';
  $("decisionPrice").value=r.quoted_price==null?"":String(r.quoted_price);
  $("decisionNote").value=r.admin_note||"";
+ $("decisionInternalNote").value=r.internal_note||"";
+ $("decisionDueDate").value=r.expected_completion_at||"";
 }
 async function submitDecision(kind){
  const r=currentRequest();if(!r)return showNotice("اختر طلباً أولاً.","err");
  if(r.status==="rejected"&&kind==="accept")return showNotice("لا يمكن قبول طلب مرفوض. راجع الحالة أولاً.","err");
  const raw=$("decisionPrice").value,price=raw===""?null:Number(raw),note=$("decisionNote").value.trim();
+ const internalNote=$("decisionInternalNote").value.trim(),dueDate=$("decisionDueDate").value||null;
+ if(kind==="reject"&&!note)return showNotice("اكتب سبب الرفض قبل تأكيد القرار.","err");
  if(raw!==""&&(!Number.isFinite(price)||price<0||price>100000000))return showNotice("تحقق من السعر المقترح.","err");
  const buttons=[$("acceptBtn"),$("needDocsBtn"),$("rejectBtn"),$("reviewBtn")];buttons.forEach(b=>b.disabled=true);
  try{
   let result;
   if(kind==="accept"){
-   result=await api({action:"accept-and-create-file",tracking_code:r.tracking_code,admin_note:note,quoted_price:price});
+   result=await api({action:"accept-and-create-file",tracking_code:r.tracking_code,admin_note:note,internal_note:internalNote,expected_completion_at:dueDate,quoted_price:price});
    showNotice(result.already_created?"الطلب مقبول وملف الخدمة موجود مسبقاً؛ لم يتم إنشاء نسخة مكررة.":"تم قبول الطلب وإنشاء ملف الخدمة الداخلي بنجاح.","ok");
   }else{
    const status=kind==="needDocs"?"waiting_documents":kind==="reject"?"rejected":"reviewing";
-   result=await api({action:"update",tracking_code:r.tracking_code,status:status,admin_note:note,quoted_price:price});
-   showNotice(kind==="needDocs"?"تم إرسال طلب استكمال الوثائق وتسجيل الملاحظة.":kind==="reject"?"تم تسجيل رفض الطلب.":"تم إرجاع الطلب إلى قيد المراجعة.","ok");
+   result=await api({action:"update",tracking_code:r.tracking_code,status:status,admin_note:note,internal_note:internalNote,rejection_reason:kind==="reject"?note:"",expected_completion_at:dueDate,quoted_price:price});
+   showNotice(kind==="needDocs"?"تم تسجيل طلب استكمال الوثائق.":kind==="reject"?"تم تسجيل رفض الطلب مع السبب.":"تم إرجاع الطلب إلى قيد المراجعة.","ok");
   }
   await loadRequests();await loadFiles(false);
   const updated=currentRequest();
