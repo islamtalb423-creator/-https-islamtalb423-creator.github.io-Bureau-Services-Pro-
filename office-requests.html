@@ -7,26 +7,45 @@
 <title>طلبات الزبائن وملفات الخدمات | BSP</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4"></script>
 <style>
-:root{--navy:#10243e;--blue:#2457d6;--bg:#f3f6fb;--line:#e4eaf2;--muted:#718096;--green:#16835f;--red:#b42332;--orange:#a86408;--white:#fff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#18263b;font-family:Arial,Tahoma,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 13px;font-weight:bold}
+:root{--navy:#10243e;--blue:#2457d6;--bg:#f3f6fb;--line:#e4eaf2;--muted:#718096;--green:#16835f;--red:#b42332;--orange:#a86408;--white:#fff;--page-text:#18263b;--card-bg:#fff;--input-bg:#fff;--soft-bg:#edf3ff;--tab-bg:#e8eef7;--detail-bg:#f8fafc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--page-text);font-family:Arial,Tahoma,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 13px;font-weight:bold}
 header{background:linear-gradient(130deg,#10243e,#245184);color:#fff;padding:20px 16px;border-radius:0 0 23px 23px}
 .head{max-width:1100px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:20px;margin:0}header p{font-size:12px;color:#d8e5f5;margin:6px 0 0}
-main{max-width:1100px;margin:auto;padding:14px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 5px 18px #10243e08}
+main{max-width:1100px;margin:auto;padding:14px}.card{background:var(--card-bg);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:12px;box-shadow:0 5px 18px #10243e08}
 .row{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}.muted{font-size:12px;color:var(--muted);line-height:1.7}.hidden{display:none!important}
-label{display:block;font-size:13px;font-weight:bold;margin:10px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid #dce4ef;border-radius:10px;background:#fff;color:#18263b;outline:none}textarea{min-height:90px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--blue)}
-.primary{background:var(--blue);color:#fff}.soft{background:#edf3ff;color:var(--blue)}.success{background:#eaf8f1;color:var(--green)}.danger{background:#fff0f0;color:var(--red)}.warning{background:#fff6e5;color:var(--orange)}.small{font-size:12px;padding:8px 10px}
+label{display:block;font-size:13px;font-weight:bold;margin:10px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--input-bg);color:var(--page-text);outline:none}textarea{min-height:90px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.primary{background:var(--blue);color:#fff}.soft{background:var(--soft-bg);color:var(--blue)}.success{background:#eaf8f1;color:var(--green)}.danger{background:#fff0f0;color:var(--red)}.warning{background:#fff6e5;color:var(--orange)}.small{font-size:12px;padding:8px 10px}
 .notice{padding:11px 13px;border-radius:11px;background:#eff6ff;color:#1e40af;font-size:12px;line-height:1.7;margin:10px 0}.notice.ok{background:#eaf8f1;color:#116b4c}.notice.err{background:#fff0f0;color:#b42332}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:24px;color:var(--navy);margin-top:5px}
-.tabs{display:flex;gap:7px;overflow:auto;padding:5px;background:#e8eef7;border-radius:13px;margin:12px 0}.tab{background:transparent;color:#526176;white-space:nowrap;flex:1;min-width:max-content}.tab.active{background:#fff;color:var(--blue);box-shadow:0 1px 4px #10243e14}
-.panel{display:none}.panel.active{display:block}.filters{display:grid;grid-template-columns:1fr 190px;gap:8px}.list{display:grid;gap:10px;margin-top:12px}.req{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}.tag{font-size:11px;padding:5px 9px;border-radius:20px;background:#edf3ff;color:var(--blue);white-space:nowrap}.tag.green{background:#eaf8f1;color:var(--green)}.tag.red{background:#fff0f0;color:var(--red)}.tag.orange{background:#fff6e5;color:var(--orange)}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail-cell{background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}.detail-cell.wide{grid-column:1/-1}.detail-cell small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.detail-cell strong{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:12px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:24px;color:var(--navy);margin-top:5px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:5px;background:var(--tab-bg);border-radius:13px;margin:12px 0}.tab{background:transparent;color:#526176;white-space:nowrap;flex:1;min-width:max-content}.tab.active{background:var(--card-bg);color:var(--blue);box-shadow:0 1px 4px #10243e14}
+.panel{display:none}.panel.active{display:block}.filters{display:grid;grid-template-columns:1fr 190px;gap:8px}.list{display:grid;gap:10px;margin-top:12px}.req{background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:13px}.tag{font-size:11px;padding:5px 9px;border-radius:20px;background:#edf3ff;color:var(--blue);white-space:nowrap}.tag.green{background:#eaf8f1;color:var(--green)}.tag.red{background:#fff0f0;color:var(--red)}.tag.orange{background:#fff6e5;color:var(--orange)}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.empty{text-align:center;padding:25px 10px;color:var(--muted);font-size:13px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.detail-cell{background:var(--detail-bg);border:1px solid var(--line);border-radius:11px;padding:11px;min-width:0}.detail-cell.wide{grid-column:1/-1}.detail-cell small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.detail-cell strong{font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
 .catalog-list{display:grid;gap:8px;margin-top:12px}.catalog-row{display:grid;grid-template-columns:1.5fr .75fr .75fr .9fr 1.3fr auto auto;gap:7px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:9px}.catalog-row input{padding:9px;font-size:12px}.catalog-row .active-cell{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}.catalog-row .active-cell input{width:auto}
 .timeline{border-right:2px solid #dbe4f0;margin:12px 8px 8px 0;padding-right:15px}.event{position:relative;padding:0 0 15px}.event:before{content:"";position:absolute;right:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--blue);border:2px solid #fff;box-shadow:0 0 0 1px #b9c9e0}.event strong{font-size:13px}.event p{margin:4px 0}
 @media(max-width:700px){main{padding:10px}.stats{grid-template-columns:repeat(2,1fr)}.filters,.detail-grid{grid-template-columns:1fr}.detail-cell.wide{grid-column:auto}.catalog-row{grid-template-columns:1fr 1fr}.catalog-row .cat-title,.catalog-row .cat-url{grid-column:1/-1}.catalog-row .active-cell{grid-column:auto}.head{align-items:flex-start}}
+
+/* Dark mode: user preference is stored locally on this device */
+body.dark-mode{--navy:#dce8fa;--blue:#8baaff;--bg:#0b1220;--line:#263449;--muted:#9aabc2;--green:#55c99a;--red:#ff858c;--orange:#f0bd68;--white:#111c2d;--page-text:#e6edf7;--card-bg:#131f31;--input-bg:#0d1727;--soft-bg:#1d2b43;--tab-bg:#101b2b;--detail-bg:#101b2b}
+body.dark-mode header{background:linear-gradient(130deg,#0b1424,#172b49)}
+body.dark-mode .notice{background:#172b49;color:#b8d0ff}
+body.dark-mode .notice.ok{background:#12352e;color:#8ce0bd}
+body.dark-mode .notice.err{background:#3b2028;color:#ffb2b6}
+body.dark-mode .success{background:#12352e;color:#8ce0bd}
+body.dark-mode .danger{background:#3b2028;color:#ffb2b6}
+body.dark-mode .warning{background:#3b3020;color:#f0c987}
+body.dark-mode .tag{background:#1d2b43;color:#b8ccff}
+body.dark-mode .tag.green{background:#12352e;color:#8ce0bd}
+body.dark-mode .tag.red{background:#3b2028;color:#ffb2b6}
+body.dark-mode .tag.orange{background:#3b3020;color:#f0c987}
+body.dark-mode .tabs .tab{color:#a8b7cc}
+body.dark-mode .tabs .tab.active{color:#a9c0ff}
+body.dark-mode input:focus,body.dark-mode select:focus,body.dark-mode textarea:focus{border-color:#8baaff}
+body.dark-mode .event:before{border-color:#131f31;box-shadow:0 0 0 1px #526987}
+body.dark-mode hr{border-color:var(--line)}
 </style>
 </head>
 <body>
-<header><div class="head"><div><h1>📨 مكتب طلبات الزبائن</h1><p>Bureau Services Pro · استقبال الطلبات وتحويل المقبول إلى ملف خدمة داخلي</p></div><button id="logout" class="soft hidden" type="button">خروج</button></div></header>
+<header><div class="head"><div><h1>📨 مكتب طلبات الزبائن</h1><p>Bureau Services Pro · استقبال الطلبات وتحويل المقبول إلى ملف خدمة داخلي</p></div><div class="actions" style="margin:0"><button id="themeToggle" class="soft small" type="button" aria-label="تفعيل الوضع المظلم" aria-pressed="false">🌙 الوضع المظلم</button><button id="logout" class="soft hidden" type="button">خروج</button></div></header>
 <main>
 <section id="login" class="card">
  <strong>دخول صاحب المكتب</strong><p class="muted">استعمل حساب المكتب المسجّل. لا يمكن إنشاء حساب جديد من هذه الصفحة.</p>
@@ -118,6 +137,22 @@ const ENDPOINT=SUPABASE_URL+"/functions/v1/bsp-office-requests";
 const WORKSPACE_ID="03df11d7-5f18-4f32-b04c-8ddcabdeb60b";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
+function applyTheme(theme){
+ const dark=theme==="dark";
+ document.body.classList.toggle("dark-mode",dark);
+ const button=$("themeToggle");
+ if(button){button.textContent=dark?"☀️ الوضع المضيء":"🌙 الوضع المظلم";button.setAttribute("aria-pressed",String(dark));button.setAttribute("aria-label",dark?"تفعيل الوضع المضيء":"تفعيل الوضع المظلم");}
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute("content",dark?"#0b1220":"#10243e");
+}
+let savedTheme="light";
+try{savedTheme=localStorage.getItem("bsp-office-theme")==="dark"?"dark":"light";}catch(e){}
+applyTheme(savedTheme);
+$("themeToggle").addEventListener("click",()=>{
+ const next=document.body.classList.contains("dark-mode")?"light":"dark";
+ applyTheme(next);
+ try{localStorage.setItem("bsp-office-theme",next);}catch(e){}
+});
 let rows=[],files=[],catalogRows=[],currentSession=null,selectedRequestCode="",selectedFileId="",lastLoadedToken="";
 const states=[["new","جديد"],["reviewing","قيد المراجعة"],["waiting_documents","انتظار الوثائق"],["accepted","مقبول"],["in_progress","قيد المعالجة"],["completed","مكتمل"],["rejected","مرفوض"]];
 const statusName=s=>(states.find(x=>x[0]===s)||[s,s])[1];
