@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "Bureau Services Pro",
+  "short_name": "BSP",
+  "description": "تطبيق إدارة مكتب الخدمات الإدارية والرقمية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#f3f6fb",
+  "theme_color": "#10243e",
+  "icons": [
+    {
+      "src": "./app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
