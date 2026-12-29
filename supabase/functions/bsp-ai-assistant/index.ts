@@ -60,8 +60,8 @@ Deno.serve(async (req: Request) => {
     const message = String(body?.message ?? "").trim().slice(0, 4000);
     if (message.length < 2) return json({ error: "MESSAGE_REQUIRED" }, 400, origin);
     const context = body?.context && typeof body.context === "object" ? body.context : {};
-    const contextService = String(context.service ?? "").replace(/[^\\p{L}\\p{N}\\s-]/gu, "").slice(0, 120);
-    const contextProcedure = String(context.procedure ?? "").replace(/[^\\p{L}\\p{N}\\s-]/gu, "").slice(0, 80);
+    const contextService = String(context.service ?? "").replace(/[^\p{L}\p{N}\s-]/gu, "").slice(0, 120);
+    const contextProcedure = String(context.procedure ?? "").replace(/[^\p{L}\p{N}\s-]/gu, "").slice(0, 80);
     const history = Array.isArray(body?.history) ? body.history.slice(-8) : [];
     const safeHistory = history.map((item: any) => ({
       role: item?.role === "model" ? "model" : "user",
