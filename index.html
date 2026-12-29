@@ -328,6 +328,34 @@ main{max-width:1120px;padding:17px 15px 28px}
   <div class="section-title">📁 إدارة الملفات والطلبات</div>
   <button class="btn small secondary" onclick="showPage('checklists')">📋 قوائم الوثائق</button>
  </div>
+ <div class="card" id="fnposRural2027FileCard" style="border:1px solid #b9d4fb;background:linear-gradient(145deg,#f8fbff,#eef5ff)">
+  <div class="row" style="align-items:flex-start;gap:10px">
+   <div><strong style="font-size:15px">🏡 ملف إعانة السكن الريفي – FNPOS 2027</strong><p class="muted" style="margin:6px 0 0">خدمة إعداد ومرافقة ملف الإعانة والتسجيل عبر المنصة الرسمية عند فتح الدورة.</p></div>
+   <span class="tag orange">تحقق من الشروط</span>
+  </div>
+  <div class="notice-banner info" style="margin-top:12px">
+   <strong>معلومات أولية من المنشور المتداول:</strong>
+   <ul style="padding-right:20px;margin:6px 0;line-height:1.8">
+    <li>بداية التسجيل المذكورة: الأسبوع الثاني من جانفي 2027.</li>
+    <li>قيمة الإعانة المذكورة: قد تصل إلى 50 مليون سنتيم.</li>
+    <li>الشروط الواردة تشمل الاستفادة من الشطر الأول من إعانة الدولة للسكن الريفي، وعدم بلوغ الأشغال 100%، وشروطاً تتعلق بالدخل والانتساب الاجتماعي وعدم الاستفادة السابقة.</li>
+   </ul>
+  </div>
+  <strong style="font-size:13px">الوثائق المذكورة في المنشور – قائمة أولية:</strong>
+  <ul style="padding-right:20px;font-size:12px;line-height:1.85;margin:7px 0 12px">
+   <li>استمارة طلب الإعانة الخاصة بالصندوق.</li>
+   <li>بطاقة التعريف الوطنية وشهادة ميلاد رقم 12 للمعني والزوج/الزوجة.</li>
+   <li>شهادة عائلية أو فردية حسب الحالة.</li>
+   <li>للأجراء: شهادة عمل حديثة وكشف راتب الشهر الأخير؛ وللمتقاعدين: شهادة تقاعد.</li>
+   <li>بطاقة الشفاء أو وثيقة إثبات الانتساب.</li>
+   <li>مقرر الاستفادة من إعانة الدولة، ودفتر الشروط المكتتب لدى CNL، ورخصة البناء.</li>
+  </ul>
+  <div class="notice-banner" style="margin-bottom:10px">تنبيه: هذه تفاصيل منشور متداول وليست قائمة نهائية مؤكدة لدورة 2027. لا تستعملها لقبول أو رفض ملف الزبون قبل صدور الإعلان الرسمي. المكتب يساعد في التحضير والتسجيل ولا يضمن الاستفادة.</div>
+  <div class="actions">
+   <a class="btn" href="https://aide-rurale.fnpos.dz/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;display:inline-flex;align-items:center">🌐 فتح منصة التسجيل FNPOS</a>
+   <button class="btn secondary" type="button" onclick="document.getElementById('fileType').value='ملف إعانة السكن الريفي FNPOS 2027';document.getElementById('fileNotes').value='ملف إعانة السكن الريفي FNPOS 2027 — مراجعة الشروط الرسمية والوثائق قبل الإيداع.';document.getElementById('fileName').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('fileName').focus();">＋ إنشاء ملف زبون</button>
+  </div>
+ </div>
  <details open class="card" id="officialPortalsDirectory" style="margin-bottom:14px">
   <summary style="font-weight:bold;cursor:pointer;padding:4px 0">🌐 دليل المواقع الرسمية لخدمة المواطن الجزائري <span class="tag green">دليل 7.62</span></summary>
   <p class="muted" style="font-size:12px">روابط مباشرة للبوابات الحكومية والرسمية. ابحث باسم الخدمة، وافتح الموقع الرسمي مع الزبون.</p>
@@ -352,6 +380,7 @@ main{max-width:1120px;padding:17px 15px 28px}
    <a class="item official-portal" data-search="وزارة التكوين والتعليم المهنيين خدمات إلكترونية تمهين RNFC" href="https://mvet.dz/" target="_blank" rel="noopener noreferrer"><strong>🏫 وزارة التكوين والتعليم المهنيين – الخدمات الإلكترونية</strong><p class="muted">بوابة الوزارة وروابط تكوين وتمهين والمرجع الوطني للتكوينات والكفاءات.</p></a>
    <a class="item official-portal" data-search="السكن عدل AADL بيع بالإيجار" href="https://www.aadl.com.dz/" target="_blank" rel="noopener noreferrer"><strong>🏠 وكالة عدل – AADL</strong><p class="muted">الموقع الرسمي للوكالة؛ تحقق من فتح المنصات والإعلانات.</p></a>
    <a class="item official-portal" data-search="السكن وزارة السكن LPA LPL سكن اجتماعي" href="https://www.mhuv.gov.dz/" target="_blank" rel="noopener noreferrer"><strong>🏘️ وزارة السكن والعمران</strong><p class="muted">المعلومات الرسمية حول صيغ وبرامج السكن.</p></a>
+   <a class="item official-portal" data-search="FNPOS إعانة السكن الريفي 2027 ملف ريفي مساعدة مالية تسجيل وثائق سكن ريفي" href="https://aide-rurale.fnpos.dz/" target="_blank" rel="noopener noreferrer"><strong>🏡 إعانة السكن الريفي – FNPOS 2027</strong><p class="muted">منصة التسجيل الرسمية؛ راجع إعلان الصندوق للتأكد من فتح الدورة والشروط والوثائق النهائية.</p></a>
    <a class="item official-portal" data-search="الجريدة الرسمية قوانين مراسيم قرارات الجزائر" href="https://www.joradp.dz/" target="_blank" rel="noopener noreferrer"><strong>⚖️ الجريدة الرسمية الجزائرية</strong><p class="muted">التحقق من النصوص القانونية والمراسيم.</p></a>
    <a class="item official-portal" data-search="فضاء الأولياء awlya تسجيلات مدرسية تسجيل التلاميذ السنة الأولى ابتدائي أولى ابتدائي تحضيري قسم تحضيري إعفاء السن" href="https://awlya.education.dz" target="_blank" rel="noopener noreferrer"><strong>👨‍👩‍👧‍👦 فضاء الأولياء – تسجيلات التحضيري والسنة الأولى ابتدائي</strong><p class="muted">الدخول إلى فضاء الأولياء لمتابعة خدمات التمدرس والتسجيلات المدرسية؛ تحقق من فتح التسجيلات وشروطها عبر الإعلانات الرسمية.</p></a>
   </div>
