@@ -288,7 +288,7 @@ function receptionHandleReply(q){
  if(receptionState.selected&&receptionIsUnemploymentService(receptionState.selected)){
   const docs=Array.isArray(receptionState.selected.required_documents)?receptionState.selected.required_documents.filter(Boolean):[];
   if(/وثائق|ملف|اوراق|documents|pieces/.test(normalized)){
-   return docs.length?"الوثائق المسجلة في كتالوج المكتب:\\n"+docs.map((d,i)=>(i+1)+". "+d).join("\\n"):"ما كاش قائمة وثائق موثقة في كتالوج المكتب حالياً. ما نعطيكش قائمة بالتخمين؛ لازم نتحقق من المصدر الرسمي.";
+   return docs.length?"الوثائق المسجلة في كتالوج المكتب:\n"+docs.map((d,i)=>(i+1)+". "+d).join("\n"):"ما كاش قائمة وثائق موثقة في كتالوج المكتب حالياً. ما نعطيكش قائمة بالتخمين؛ لازم نتحقق من المصدر الرسمي.";
   }
   if(/شروط|اهليه|مؤهل|condition|eligibil/.test(normalized)){
    return "نقدر نعاونك نفهم شروط الاستفادة، لكن الشروط الحالية لازم تكون مؤكدة من مصدر رسمي. ما عندناش حالياً شروط موثقة لهذه الخدمة داخل الكتالوج، لذلك ما نأكدلكش الأهلية بالتخمين.";
