@@ -225,8 +225,8 @@ function receptionFindServices(query){
 }
 function receptionProcedureFromText(q){
  const s=receptionNormalize(q);
- if(/اول مره|اول طلب|جديد/.test(s))return "أول مرة";
  if(/تجديد|renouvellement/.test(s))return "تجديد";
+ if(/اول مره|اول طلب|اصدار جديد|اصدار لاول مره/.test(s))return "أول مرة";
  if(/ضايع|ضاع|مفقود|perdu/.test(s))return "بدل ضائع";
  if(/تالف|ممزق|خاسر|abime/.test(s))return "بدل تالف";
  return "";
