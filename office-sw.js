@@ -1,6 +1,6 @@
 "use strict";
 const CACHE_PREFIX = "bsp-office-shell-";
-const CACHE_NAME = CACHE_PREFIX + "v10";
+const CACHE_NAME = CACHE_PREFIX + "v11";
 const APP_URL = new URL("office-requests.html", self.registration.scope).href;
 
 self.addEventListener("install", event => {
