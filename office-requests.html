@@ -85,12 +85,12 @@ body.dark-mode hr{border-color:var(--line)}
    <p class="muted">راجع الطلب، افتح تفاصيله، ثم اتخذ قرار القبول أو طلب الاستكمال أو الرفض.</p>
    <div class="ai-panel" role="status" aria-live="polite"><div class="row"><strong>🤖 مساعد الفرز الذكي</strong><span class="tag green">التفعيل آلي</span></div><p class="muted">يعمل حالياً بمحرك تحقق آلي قائم على القواعد: يفحص بيانات الزبون وقائمة الوثائق المضبوطة لكل خدمة. يقبل الطلب فقط عند اكتمالها؛ أما صحة الوثائق والأهلية القانونية فلا تُحسم آلياً دون شروط موثقة قابلة للفحص. الطلبات التي لا توجد لها قائمة موثقة أو يتعذر فحصها تبقى للمراجعة اليدوية.</p><div id="autoAiStatus" class="ai-state">بانتظار أول فحص آلي…</div></div>
    <section class="reception-assistant" aria-label="مساعد الاستقبال الذكي">
-    <div class="assistant-head"><strong>🧠 مساعد الاستقبال الذكي</strong><span class="tag">نسخة مطوّرة · محادثة إرشادية</span></div>
-    <p class="muted">يفهم وصف الزبون، يضيّق الاحتمالات بأسئلة متابعة، ويحضّر ملخص استقبال. يعتمد على كتالوج المكتب ولا يرسل رسائل أو يغيّر الملفات وحده.</p>
+    <div class="assistant-head"><strong>🧠 مساعد الاستقبال الذكي</strong><span class="tag">محادثة ذكية + كتالوج المكتب</span></div>
+    <p class="muted">يستعمل الذكاء الاصطناعي للأسئلة العامة والشرح، والمطابقة المحلية لتحديد الخدمات والوثائق المسجلة. لا يقرر قبول الملفات ولا يغيّر السجلات. لا تكتب بيانات شخصية أو أرقام تعريف في المحادثة.</p>
     <div id="receptionChat" class="assistant-chat" aria-live="polite"><div class="assistant-msg bot">مرحبا! نقدر نعاونك نحدد الخدمة، نعرض الوثائق المسجلة في الكتالوج، ونحضّر ردّاً مقترحاً للزبون. جرّب: «نحب نخرج جواز سفر».</div></div>
     <div class="assistant-compose"><input id="receptionQuestion" type="text" maxlength="500" placeholder="اكتب طلب الزبون أو سؤالك هنا…"><button id="receptionAsk" class="primary" type="button">تحليل الطلب</button></div>
     <div class="assistant-actions"><button id="receptionAnalyzeCurrent" class="soft small" type="button">تحليل الطلب المفتوح</button><button id="receptionDraftReply" class="soft small" type="button">اقتراح رد للزبون</button><button id="receptionCopySummary" class="soft small" type="button">نسخ ملخص الاستقبال</button><button id="receptionClear" class="soft small" type="button">محادثة جديدة</button></div>
-    <p class="muted" id="receptionDisclaimer">تنبيه: هذه النسخة تستخدم حواراً موجهاً ومطابقة محلية للكتالوج، وليست بعد نموذجاً لغوياً خارجياً. لا تعتبر اقتراحاتها قراراً إدارياً أو تحققاً قانونياً.</p>
+    <p class="muted" id="receptionDisclaimer">تنبيه: إجابات النموذج اللغوي إرشادية وليست تحققاً رسمياً. الوثائق المعروضة مصدرها كتالوج المكتب فقط، وأي نقص أو شك يتطلب مراجعة بشرية.</p><p class="muted ai-status" id="receptionAiStatus">المساعد اللغوي: لم يتم اختبار الاتصال بعد. يلزم تفعيل النشر الخلفي.</p>
    </section>
    <div class="filters"><input id="search" placeholder="بحث برقم التتبع أو الاسم أو الخدمة"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="waiting_documents">انتظار الوثائق</option><option value="accepted">مقبول</option><option value="in_progress">قيد المعالجة</option><option value="ready">جاهز</option><option value="completed">مكتمل</option><option value="rejected">مرفوض</option></select></div>
    <div id="list" class="list"><div class="empty">جارٍ تحميل الطلبات...</div></div>
@@ -301,11 +301,40 @@ function receptionHandleReply(q){
  }
  return receptionExplain(q);
 }
-function receptionAsk(){
+async function receptionCallAI(message){
+ const session=currentSession;
+ if(!session||!session.access_token)throw new Error("يلزم تسجيل الدخول بحساب المكتب.");
+ if(/(?:0[567]\\d{8}|\\+213\\d{9}|\\b\\d{10,18}\\b)/.test(message))throw new Error("حماية الخصوصية: احذف رقم الهاتف أو رقم التعريف من السؤال قبل استعمال المساعد.");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/bsp-ai-assistant",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+  body:JSON.stringify({message:message,context:{
+   service:receptionState.selected?.title||"",
+   procedure:receptionState.procedure||""
+  }}),
+  signal:AbortSignal.timeout(27000)
+ });
+ let data={};try{data=await response.json();}catch(e){throw new Error("استجابة غير مفهومة من خدمة الذكاء الاصطناعي.");}
+ if(!response.ok||!data.ok)throw new Error(data.message||data.error||("HTTP "+response.status));
+ return data.answer;
+}
+async function receptionAsk(){
  const input=$("receptionQuestion"),q=String(input.value||"").trim();if(!q)return;
  receptionAddMessage(q,"user");input.value="";
- if(!receptionState.selected&&!receptionState.matches.length)receptionState.query=q;
- receptionAddMessage(receptionHandleReply(q),"bot");
+ const localReply=receptionHandleReply(q);
+ const localIsAuthoritative=!!receptionState.selected&&!/^(ما لقيتش|الكتالوج مازال)/.test(localReply);
+ if(localIsAuthoritative){receptionAddMessage(localReply,"bot");return;}
+ const button=$("receptionAsk");button.disabled=true;button.textContent="يفكر...";
+ try{
+  const answer=await receptionCallAI(q);
+  receptionAddMessage(answer,"bot");
+  $("receptionAiStatus").textContent="المساعد اللغوي: متصل";
+  $("receptionAiStatus").className="muted ai-status online";
+ }catch(error){
+  receptionAddMessage(localReply+"\\n\\nالمساعد اللغوي غير متاح حالياً: "+error.message,"bot");
+  $("receptionAiStatus").textContent="المساعد اللغوي: غير متاح — استعمل المطابقة المحلية";
+  $("receptionAiStatus").className="muted ai-status offline";
+ }finally{button.disabled=false;button.textContent="تحليل الطلب";}
 }
 
 function receptionAnalyzeCurrent(){
@@ -321,12 +350,7 @@ function receptionDraftReply(){
  const draft="مرحباً "+(r.customer_name||"بكم")+"،\nاستلمنا طلبكم بخصوص: "+(r.service_title||"الخدمة المطلوبة")+".\n"+(analysis.includes("الوثائق المسجلة")?analysis.split("الوثائق المسجلة في كتالوج المكتب:")[1]?.split("\n\n")[0]||"سنراجع الوثائق المطلوبة ونوافيكم بالتفاصيل.":"سنراجع تفاصيل طلبكم ونتأكد من قائمة الوثائق المطلوبة قبل تأكيد الملف.")+"\nإذا كان الإجراء يخص أول طلب أو تجديد أو بدل ضائع، يرجى توضيح ذلك.\nشكراً لثقتكم بمكتبنا.";
  receptionAddMessage("مسودة رد مقترحة (راجعها قبل إرسالها):\n"+draft,"bot");
 }
-function receptionAsk(){
- const input=$("receptionQuestion"),q=String(input.value||"").trim();
- if(!q)return;
- receptionAddMessage(q,"user");input.value="";
- receptionAddMessage(receptionExplain(q),"bot");
-}
+
 
 async function api(body){
  let session=currentSession;
