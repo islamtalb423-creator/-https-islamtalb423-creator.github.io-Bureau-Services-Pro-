@@ -1093,8 +1093,8 @@ main{max-width:1120px;padding:17px 15px 28px}
     <div class="field"><label for="bspAiDocText">محتوى الوثيقة — قابل للتعديل</label><textarea id="bspAiDocText" rows="12" style="min-height:240px;line-height:1.9"></textarea><small id="bspAiDocCount" class="muted">0 كلمة · 0 حرف</small></div>
     <div class="actions"><button type="button" class="btn secondary" id="bspAiDocDate">إدراج تاريخ اليوم</button><button type="button" class="btn secondary" id="bspAiDocCopy">نسخ النص</button><button type="button" class="btn secondary" id="bspAiDocPreviewToggle">معاينة مباشرة</button></div>
     <div id="bspAiDocPreview" hidden style="white-space:pre-wrap;background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:16px;line-height:2;margin-top:10px;color:#17243a"></div>
-    <div class="actions"><button type="button" class="btn" id="bspAiDocPrint">طباعة / حفظ PDF</button><button type="button" class="btn secondary" id="bspAiDocDownload">تنزيل TXT</button><button type="button" class="btn secondary" id="bspAiDocClose">إغلاق المحرر</button></div>
-    <p class="muted">راجع البيانات والأسماء والجهة الإدارية قبل الطباعة. لا يتم حفظ الوثيقة تلقائياً في ملف الزبون في هذه المرحلة.</p>
+    <div class="actions"><button type="button" class="btn" id="bspAiDocPrint">طباعة / حفظ PDF</button><button type="button" class="btn secondary" id="bspAiDocDownload">تنزيل TXT</button><button type="button" class="btn green" id="bspAiDocSaveCustomer">حفظ في ملف الزبون</button><button type="button" class="btn secondary" id="bspAiDocClose">إغلاق المحرر</button></div>
+    <p class="muted">الحفظ في ملف الزبون يتم فقط بعد اختيار زبون والضغط على زر الحفظ وتأكيد العملية. تتم مراجعة الوثيقة قبل اعتمادها.</p>
    </section>
   </div>
   <div class="bsp-ai-note">المساعد متصل بخدمة AI عبر خادم آمن. راجع كل وثيقة قبل اعتمادها.</div>
@@ -6596,6 +6596,20 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
    const w=window.open('','_blank');if(!w){status.textContent='اسمح بفتح النوافذ المنبثقة للطباعة.';return;}
    const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
    w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>'+esc(docTitle.value||'وثيقة')+'</title><style>body{font-family:Arial,Tahoma,sans-serif;padding:28px;line-height:2;color:#111}h2{text-align:center;margin-bottom:28px}pre{white-space:pre-wrap;font:16px/2 Arial,Tahoma,sans-serif}</style><h2>'+esc(docTitle.value||'وثيقة')+'</h2><pre>'+esc(docText.value)+'</pre><script>window.onload=()=>window.print()<\/script></html>');w.document.close();
+  });
+  document.getElementById('bspAiDocSaveCustomer')?.addEventListener('click',()=>{
+   const customerId=customerSelect?.value||'';
+   const customer=(data.clients||[]).find(c=>String(c.id)===String(customerId));
+   const title=String(docTitle.value||'وثيقة').trim(),body=String(docText.value||'').trim();
+   if(!customer){status.textContent='اختر زبوناً من القائمة أولاً حتى تُحفظ الوثيقة في ملفه.';return;}
+   if(!body){status.textContent='لا يمكن حفظ وثيقة فارغة.';return;}
+   if(!window.confirm('حفظ الوثيقة «'+title+'» في ملف الزبون '+customer.name+'؟'))return;
+   const file={id:Date.now(),clientId:customer.id,name:customer.name,type:'وثيقة مولدة',phone:customer.phone||'',due:'',notes:'العنوان: '+title+'\\n\\n'+body,status:'محفوظ',date:dateToday(),source:'BSP_AI_DOCUMENT',language:languageSelect?.value||'ar'};
+   data.files.unshift(file);
+   if(typeof logActivity==='function')logActivity('create','file',file.id,title,'حفظ وثيقة مولدة في ملف الزبون: '+customer.name,{clientId:customer.id,language:file.language,source:file.source});
+   saveData();
+   status.textContent='تم حفظ الوثيقة في ملف الزبون '+customer.name+'.';
+   if(typeof showCustomerProfile==='function')showCustomerProfile(customer.id);
   });
   document.getElementById('bspAiDocDownload')?.addEventListener('click',()=>{
    const blob=new Blob(['\ufeff'+(docTitle.value||'وثيقة')+'\n\n'+docText.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
