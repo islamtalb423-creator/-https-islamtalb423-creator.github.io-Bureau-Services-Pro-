@@ -54,7 +54,7 @@ body.dark-mode hr{border-color:var(--line)}
 <main>
 <section id="login" class="card">
  <strong>دخول صاحب المكتب</strong><p class="muted">استعمل حساب المكتب المسجّل. لا يمكن إنشاء حساب جديد من هذه الصفحة.</p>
- <form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" required autocomplete="username"><label for="password">كلمة المرور</label><input id="password" type="password" required autocomplete="current-password"><div class="actions"><button class="primary" type="submit">دخول آمن</button></div></form>
+ <form id="loginForm" novalidate><label for="email">البريد الإلكتروني</label><input id="email" name="email" type="email" required autocomplete="username" autocapitalize="none" spellcheck="false"><label for="password">كلمة المرور</label><input id="password" name="password" type="password" required autocomplete="current-password"><div class="actions"><button class="primary" type="submit">دخول آمن</button></div></form>
  <div id="loginMsg" class="notice hidden"></div>
 </section>
 <section id="app" class="hidden">
@@ -422,10 +422,39 @@ function setSession(s){
 }
 async function loadAll(){await Promise.all([loadRequests(false),loadFiles(false)]);await loadCatalog();setSyncStatus("تمت مزامنة بيانات المكتب","ok");}
 $("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();const b=e.submitter;b.disabled=true;$("loginMsg").className="notice";$("loginMsg").textContent="جارٍ التحقق من الحساب...";
- try{const r=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(r.error)throw r.error;if(!r.data.session)throw new Error("لم يتم إنشاء جلسة دخول.");setSession(r.data.session);}
- catch(err){$("loginMsg").textContent="تعذر تسجيل الدخول: "+(err.message||"تحقق من بيانات الحساب.");$("loginMsg").className="notice err";}
- finally{b.disabled=false;}
+ e.preventDefault();
+ const form=e.currentTarget;
+ const emailField=form.elements.namedItem("email")||$("email");
+ const passwordField=form.elements.namedItem("password")||$("password");
+ const email=String(emailField.value||"").trim();
+ const password=String(passwordField.value||"");
+ const b=e.submitter||form.querySelector('button[type="submit"]');
+ const msg=$("loginMsg");
+ if(!email||!password){
+  msg.textContent=!email&&!password?"أدخل البريد الإلكتروني وكلمة المرور.":!email?"حقل البريد الإلكتروني فارغ.":"حقل كلمة المرور فارغ.";
+  msg.className="notice err";
+  (!email?emailField:passwordField).focus();
+  return;
+ }
+ if(!emailField.checkValidity()){
+  msg.textContent="صيغة البريد الإلكتروني غير صحيحة. تحقق من كتابته.";
+  msg.className="notice err";
+  emailField.focus();
+  return;
+ }
+ if(b)b.disabled=true;
+ msg.className="notice";
+ msg.textContent="جارٍ التحقق من الحساب...";
+ try{
+  const r=await sb.auth.signInWithPassword({email,password});
+  if(r.error)throw r.error;
+  if(!r.data.session)throw new Error("لم يتم إنشاء جلسة دخول.");
+  msg.classList.add("hidden");
+  setSession(r.data.session);
+ }catch(err){
+  msg.textContent="تعذر تسجيل الدخول: "+(err.message||"تحقق من بيانات الحساب.");
+  msg.className="notice err";
+ }finally{if(b)b.disabled=false;}
 });
 $("logout").addEventListener("click",async()=>{const b=$("logout");b.disabled=true;try{await sb.auth.signOut({scope:"local"});}catch(e){}setSession(null);$("loginMsg").className="notice ok";$("loginMsg").textContent="تم تسجيل الخروج.";b.disabled=false;});
 $("refresh").addEventListener("click",()=>loadRequests(false));$("exportRequests").addEventListener("click",exportRequests);$("refreshFiles").addEventListener("click",()=>loadFiles(true));$("catalogRefresh").addEventListener("click",loadCatalog);$("addCatalogItem").addEventListener("click",addCatalogRow);$("saveCatalog").addEventListener("click",saveCatalog);
