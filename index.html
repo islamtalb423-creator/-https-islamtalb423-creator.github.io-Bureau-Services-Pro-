@@ -726,14 +726,15 @@ main{max-width:1120px;padding:17px 15px 28px}
   <div id="scanResult"></div>
 
   <div class="ai-ocr-box" id="aiOcrBox">
-   <div class="row"><strong>🔍 قراءة نص السكانار محلياً (OCR اختياري)</strong><span class="ai-badge">Tesseract / Offline</span></div>
+   <div class="row"><strong>🔍 قراءة نص السكانار محلياً (OCR اختياري)</strong><span class="ai-badge">OCR محلي · صورة وPDF</span></div>
    <p class="muted" style="margin:5px 0 8px">يستخرج نصاً مبدئياً من الصورة لاقتراح اسم الوثيقة وتنبيه أي بيانات حساسة قبل الحفظ.</p>
    <div class="actions">
     <button type="button" class="btn small secondary" onclick="runLocalOCRPreview()">✨ قراءة النص من الصورة</button>
     <button type="button" class="btn small secondary" onclick="applyOCRTitleSuggestion()">تطبيق الاسم المقترح</button>
    </div>
    <div id="aiOcrStatus" class="muted" style="margin-top:6px"></div>
-   <textarea id="aiOcrText" class="ai-out" style="width:100%;min-height:70px;display:none" placeholder="النص المستخرج..."></textarea>
+   <div class="field"><label for="scanPdfOCR">أو اختر ملف PDF لاستخراج النص محلياً</label><input id="scanPdfOCR" type="file" accept="application/pdf,.pdf" onchange="runPdfOCRPreview(event)"><small class="muted">الملف لا يُرفع إلى الخادم. الحد الأقصى 20MB و15 صفحة في العملية الواحدة.</small></div>
+   <textarea id="aiOcrText" class="ai-out" style="width:100%;min-height:110px;display:none" placeholder="النص المستخرج..."></textarea>
   </div>
 
   <div class="field"><label>أو اختر صورة أو عدة صور (من الهاتف أو مجلد الطابعة)</label><input id="scanUpload" type="file" accept="image/*" multiple capture="environment" onchange="uploadScan(event)"></div>
@@ -5365,6 +5366,76 @@ async function runLocalOCRPreview(){
   }
  }catch(e){
   if(st)st.textContent = "تعذر إتمام قراءة OCR لهذه الصورة.";
+ }
+}
+
+
+let _pdfJsLoaderPromise = null;
+function ensurePdfJsLoaded(){
+ if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+ if(!navigator.onLine)return Promise.resolve(null);
+ if(_pdfJsLoaderPromise)return _pdfJsLoaderPromise;
+ _pdfJsLoaderPromise=new Promise(resolve=>{
+  const script=document.createElement("script");
+  script.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  script.async=true;
+  script.onload=()=>{
+   const lib=window.pdfjsLib||null;
+   if(lib)lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+   resolve(lib);
+  };
+  script.onerror=()=>resolve(null);
+  document.head.appendChild(script);
+ });
+ return _pdfJsLoaderPromise;
+}
+
+async function runPdfOCRPreview(event){
+ const file=event?.target?.files?.[0];
+ const status=document.getElementById("aiOcrStatus");
+ const output=document.getElementById("aiOcrText");
+ if(!file)return;
+ if(file.type!=="application/pdf"&&!/\\.pdf$/i.test(file.name||"")){
+  if(status)status.textContent="اختر ملف PDF صالحاً.";
+  event.target.value="";
+  return;
+ }
+ if(file.size>20*1024*1024){
+  if(status)status.textContent="حجم الملف يتجاوز 20MB. اختر ملفاً أصغر.";
+  event.target.value="";
+  return;
+ }
+ if(status)status.textContent="جارٍ تحميل أدوات قراءة PDF وOCR...";
+ let worker=null,pdf=null;
+ try{
+  const [T,pdfjs]=await Promise.all([ensureTesseractLoaded(),ensurePdfJsLoaded()]);
+  if(!T||!pdfjs)throw new Error("تعذر تحميل أدوات OCR. تحقق من الاتصال بالإنترنت.");
+  pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  if(pdf.numPages>15)throw new Error("الملف يتجاوز 15 صفحة. قسّمه إلى ملفات أصغر.");
+  worker=await T.createWorker("ara+eng");
+  const extracted=[];
+  const canvas=document.createElement("canvas");
+  const context=canvas.getContext("2d",{willReadFrequently:true});
+  for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
+   if(status)status.textContent="جارٍ استخراج النص من الصفحة "+pageNumber+" من "+pdf.numPages+"...";
+   const page=await pdf.getPage(pageNumber);
+   const viewport=page.getViewport({scale:1.5});
+   canvas.width=Math.ceil(viewport.width);
+   canvas.height=Math.ceil(viewport.height);
+   await page.render({canvasContext:context,viewport}).promise;
+   const result=await worker.recognize(canvas);
+   extracted.push("— الصفحة "+pageNumber+" —\n"+String(result?.data?.text||"").trim());
+   canvas.width=0;canvas.height=0;
+  }
+  const textValue=extracted.join("\n\n").trim();
+  if(output){output.style.display="block";output.value=textValue||"لم يتم التعرف على نص واضح في الملف.";}
+  if(status)status.textContent="اكتمل OCR محلياً لـ "+pdf.numPages+" صفحة. راجع النص لأن التعرف الآلي قد يخطئ.";
+ }catch(error){
+  if(status)status.textContent=error?.message||"تعذر استخراج النص من ملف PDF.";
+ }finally{
+  if(worker){try{await worker.terminate();}catch(_){}}
+  if(pdf){try{await pdf.destroy();}catch(_){}}
+  event.target.value="";
  }
 }
 
