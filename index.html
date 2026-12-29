@@ -6574,9 +6574,7 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
  };
  if(customerSelect)refreshCustomerOptions();
  document.getElementById('bspDocBuildTemplate')?.addEventListener('click',buildTemplate);
- customerSelect?.addEventListener('change',()=>{if(editor&&!editor.hidden&&docText.value.trim())buildTemplate();});
- templateSelect?.addEventListener('change',()=>{if(editor&&!editor.hidden&&docText.value.trim())buildTemplate();});
- languageSelect?.addEventListener('change',()=>{if(editor&&!editor.hidden&&docText.value.trim())buildTemplate();});
+ // Rebuild only on explicit button press; changing selectors never overwrites an edited draft.
  if(makeDoc&&editor&&docText){
   makeDoc.addEventListener('click',()=>{
    if(!lastAnswer.trim()){status.textContent='اطلب من المساعد إنشاء الوثيقة أولاً، ثم اضغط هنا.';return;}
