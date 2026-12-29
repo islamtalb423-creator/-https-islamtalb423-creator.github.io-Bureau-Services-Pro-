@@ -5761,10 +5761,10 @@ function editArchiveNote761(id){
 }
 function exportArchiveIndex761(){
  const scans=data.scans||[];
- const rows=[["اسم الوثيقة","النوع","التاريخ","الزبون","الهاتف","الملاحظة"]];
+ const rows=[["اسم الوثيقة","النوع","التصنيف","التاريخ","الزبون","الهاتف","الملاحظة"]];
  scans.forEach(x=>{
   const c=(data.clients||[]).find(z=>String(z.id)===String(x.clientId));
-  rows.push([x.name||"",x.type||"",x.date||"",c?.name||"",c?.phone||"",x.notes||""]);
+  rows.push([x.name||"",x.type||"",x.category||"غير مصنف",x.date||"",c?.name||"",c?.phone||"",x.notes||""]);
  });
  const cell=v=>{let s=String(v??"");if(/^[=+@\\t\\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
  const blob=new Blob(["\\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\\n")],{type:"text/csv;charset=utf-8"});
