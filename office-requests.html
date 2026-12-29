@@ -302,8 +302,13 @@ function receptionHandleReply(q){
  return receptionExplain(q);
 }
 async function receptionCallAI(message){
- const session=currentSession;
+ let session=currentSession;
  if(!session||!session.access_token)throw new Error("يلزم تسجيل الدخول بحساب المكتب.");
+ if(session.expires_at&&session.expires_at*1000<Date.now()+45000){
+  const refreshed=await sb.auth.refreshSession();
+  if(refreshed.error||!refreshed.data||!refreshed.data.session)throw new Error("انتهت جلسة المكتب. أعد تسجيل الدخول ثم حاول مجدداً.");
+  session=refreshed.data.session;currentSession=session;lastLoadedToken=session.access_token;
+ }
  if(/(?:0[567]\d{8}|\+213\d{9}|\b\d{10,18}\b)/.test(message))throw new Error("حماية الخصوصية: احذف رقم الهاتف أو رقم التعريف من السؤال قبل استعمال المساعد.");
  const response=await fetch(SUPABASE_URL+"/functions/v1/bsp-ai-assistant",{
   method:"POST",
