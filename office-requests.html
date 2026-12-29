@@ -237,8 +237,8 @@ function renderInbox(){
 }
 async function loadRequests(silent){
  if(!silent)$("list").innerHTML='<div class="empty">جارٍ تحميل الطلبات...</div>';
- try{const previous=new Set(knownRequestCodes);const d=await api({action:"list"});if(!Array.isArray(d.requests))throw new Error("استجابة غير مفهومة من خادم الطلبات.");rows=d.requests;knownRequestCodes=new Set(rows.map(r=>r.tracking_code));notifyNewRequests(previous,rows);lastSyncAt=Date.now();renderInbox();setSyncStatus("آخر مزامنة: "+new Date(lastSyncAt).toLocaleTimeString("ar-DZ"),"ok");if(!silent)showNotice(rows.length?"تم تحميل الطلبات بنجاح.":"الاتصال ناجح، لا توجد طلبات حالياً.","ok");}
- catch(e){setSyncStatus("تعذر الاتصال — "+e.message,"err");if(!silent){$("list").innerHTML='<div class="empty">تعذر تحميل الطلبات.</div>';showNotice("فشل جلب الطلبات: "+e.message,"err");}}
+ try{const previous=new Set(knownRequestCodes);const d=await api({action:"list"});if(!Array.isArray(d.requests))throw new Error("استجابة غير مفهومة من خادم الطلبات.");rows=d.requests;knownRequestCodes=new Set(rows.map(r=>r.tracking_code));notifyNewRequests(previous,rows);lastSyncAt=Date.now();renderInbox();setSyncStatus("آخر مزامنة: "+new Date(lastSyncAt).toLocaleTimeString("ar-DZ"),"ok");if(!silent)showNotice(rows.length?"تم تحميل الطلبات بنجاح.":"الاتصال ناجح، لا توجد طلبات حالياً.","ok");return true;}
+ catch(e){setSyncStatus("تعذر الاتصال — "+e.message,"err");if(!silent){$("list").innerHTML='<div class="empty">تعذر تحميل الطلبات.</div>';showNotice("فشل جلب الطلبات: "+e.message,"err");}return false;}
 }
 function openDecision(){setTab("decision");}
 function renderRequest(){function printIntakeReceipt(r){
@@ -356,8 +356,8 @@ async function submitDecision(kind){
 }
 async function loadFiles(showMessage){
  $("filesList").innerHTML='<div class="empty">جارٍ تحميل ملفات الخدمات...</div>';
- try{const d=await api({action:"office-files-list"});files=Array.isArray(d.files)?d.files:[];renderFiles();renderStats();if(showMessage!==false)showNotice("تم تحديث ملفات الخدمات.","ok");}
- catch(e){$("filesList").innerHTML='<div class="empty">تعذر تحميل ملفات الخدمات.</div>';if(showMessage!==false)showNotice("فشل جلب ملفات الخدمات: "+e.message,"err");}
+ try{const d=await api({action:"office-files-list"});files=Array.isArray(d.files)?d.files:[];renderFiles();renderStats();if(showMessage!==false)showNotice("تم تحديث ملفات الخدمات.","ok");return true;}
+ catch(e){$("filesList").innerHTML='<div class="empty">تعذر تحميل ملفات الخدمات.</div>';if(showMessage!==false)showNotice("فشل جلب ملفات الخدمات: "+e.message,"err");return false;}
 }
 function renderFiles(){
  $("filesList").innerHTML=files.length?files.map(f=>{
@@ -388,8 +388,8 @@ function renderCatalog(){
 }
 async function loadCatalog(){
  $("catalogList").innerHTML='<div class="empty">جارٍ تحميل الكتالوج...</div>';
- try{const d=await api({action:"catalog-list"});catalogRows=(d.catalog||[]).map(x=>({...x,_new:false}));renderCatalog();catalogMessage("تم تحميل "+catalogRows.length+" خدمة من قاعدة البيانات.");}
- catch(e){$("catalogList").innerHTML='<div class="empty">تعذر تحميل كتالوج الأسعار.</div>';catalogMessage("فشل التحميل: "+e.message,true);}
+ try{const d=await api({action:"catalog-list"});catalogRows=(d.catalog||[]).map(x=>({...x,_new:false}));renderCatalog();catalogMessage("تم تحميل "+catalogRows.length+" خدمة من قاعدة البيانات.");return true;}
+ catch(e){$("catalogList").innerHTML='<div class="empty">تعذر تحميل كتالوج الأسعار.</div>';catalogMessage("فشل التحميل: "+e.message,true);return false;}
 }
 function addCatalogRow(){
  const id="svc_"+Date.now().toString(36);
@@ -420,7 +420,7 @@ function setSession(s){
   setTimeout(()=>{if(currentSession&&currentSession.access_token===token&&lastLoadedToken!==token){lastLoadedToken=token;loadAll();}},0);
  }else{lastLoadedToken="";rows=[];files=[];catalogRows=[];}
 }
-async function loadAll(){await Promise.all([loadRequests(false),loadFiles(false)]);await loadCatalog();setSyncStatus("تمت مزامنة بيانات المكتب","ok");}
+async function loadAll(){const results=await Promise.all([loadRequests(false),loadFiles(false),loadCatalog()]);const complete=results.every(Boolean);setSyncStatus(complete?"تمت مزامنة جميع بيانات المكتب":"اكتمل التحميل جزئياً — راجع رسائل الأقسام التي تعذّر تحميلها",complete?"ok":"err");}
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const form=$("loginForm");
