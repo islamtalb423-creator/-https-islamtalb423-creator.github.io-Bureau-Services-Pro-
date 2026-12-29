@@ -191,7 +191,7 @@ function exportRequests(){if(!rows.length){showNotice("لا توجد طلبات 
 function notifyNewRequests(previous,next){if(!previous.size||!next.length||!window.Notification||Notification.permission!=="granted")return;const fresh=next.filter(r=>!previous.has(r.tracking_code));if(fresh.length){const first=fresh[0];try{new Notification("طلب جديد في BSP",{body:fresh.length>1?"وصلت "+fresh.length+" طلبات جديدة":"طلب جديد من "+(first.customer_name||"زبون")+" · "+(first.service_title||"")});}catch(e){}}}
 function catalogMessage(message,error){$("catalogMsg").textContent=message;$("catalogMsg").style.color=error?"#b42332":"#16835f";}
 function receptionNormalize(value){
- return String(value||"").toLocaleLowerCase("ar").normalize("NFD").replace(/[\\u064B-\\u065F\\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\\p{L}\\p{N}\\s]/gu," ").replace(/\\s+/g," ").trim();
+ return String(value||"").toLocaleLowerCase("ar").normalize("NFD").replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
 }
 function receptionAddMessage(text,who){
  const root=$("receptionChat");if(!root)return;
