@@ -85,12 +85,12 @@ body.dark-mode hr{border-color:var(--line)}
    <p class="muted">راجع الطلب، افتح تفاصيله، ثم اتخذ قرار القبول أو طلب الاستكمال أو الرفض.</p>
    <div class="ai-panel" role="status" aria-live="polite"><div class="row"><strong>🤖 مساعد الفرز الذكي</strong><span class="tag green">التفعيل آلي</span></div><p class="muted">يعمل حالياً بمحرك تحقق آلي قائم على القواعد: يفحص بيانات الزبون وقائمة الوثائق المضبوطة لكل خدمة. يقبل الطلب فقط عند اكتمالها؛ أما صحة الوثائق والأهلية القانونية فلا تُحسم آلياً دون شروط موثقة قابلة للفحص. الطلبات التي لا توجد لها قائمة موثقة أو يتعذر فحصها تبقى للمراجعة اليدوية.</p><div id="autoAiStatus" class="ai-state">بانتظار أول فحص آلي…</div></div>
    <section class="reception-assistant" aria-label="مساعد الاستقبال الذكي">
-    <div class="assistant-head"><strong>🧠 مساعد الاستقبال الذكي</strong><span class="tag">نسخة أولى · يعتمد على كتالوج المكتب</span></div>
-    <p class="muted">اكتب واش يحتاج الزبون، والمساعد يبحث في الخدمات والوثائق المسجلة عندك، ويقترح أسئلة توضيحية. ما يرسل حتى رسالة وما يغيّرش أي ملف وحده.</p>
+    <div class="assistant-head"><strong>🧠 مساعد الاستقبال الذكي</strong><span class="tag">نسخة مطوّرة · محادثة إرشادية</span></div>
+    <p class="muted">يفهم وصف الزبون، يضيّق الاحتمالات بأسئلة متابعة، ويحضّر ملخص استقبال. يعتمد على كتالوج المكتب ولا يرسل رسائل أو يغيّر الملفات وحده.</p>
     <div id="receptionChat" class="assistant-chat" aria-live="polite"><div class="assistant-msg bot">مرحبا! نقدر نعاونك نحدد الخدمة، نعرض الوثائق المسجلة في الكتالوج، ونحضّر ردّاً مقترحاً للزبون. جرّب: «نحب نخرج جواز سفر».</div></div>
     <div class="assistant-compose"><input id="receptionQuestion" type="text" maxlength="500" placeholder="اكتب طلب الزبون أو سؤالك هنا…"><button id="receptionAsk" class="primary" type="button">تحليل الطلب</button></div>
-    <div class="assistant-actions"><button id="receptionAnalyzeCurrent" class="soft small" type="button">تحليل الطلب المفتوح</button><button id="receptionDraftReply" class="soft small" type="button">اقتراح رد للزبون</button><button id="receptionClear" class="soft small" type="button">مسح المحادثة</button></div>
-    <p class="muted" id="receptionDisclaimer">تنبيه: هذه النسخة مساعدة ذكية محلية مبنية على مطابقة الكلمات والكتالوج، وليست نموذجاً لغوياً متصلاً بالإنترنت. لا تعتمد على معلومات غير موجودة في كتالوج موثّق.</p>
+    <div class="assistant-actions"><button id="receptionAnalyzeCurrent" class="soft small" type="button">تحليل الطلب المفتوح</button><button id="receptionDraftReply" class="soft small" type="button">اقتراح رد للزبون</button><button id="receptionCopySummary" class="soft small" type="button">نسخ ملخص الاستقبال</button><button id="receptionClear" class="soft small" type="button">محادثة جديدة</button></div>
+    <p class="muted" id="receptionDisclaimer">تنبيه: هذه النسخة تستخدم حواراً موجهاً ومطابقة محلية للكتالوج، وليست بعد نموذجاً لغوياً خارجياً. لا تعتبر اقتراحاتها قراراً إدارياً أو تحققاً قانونياً.</p>
    </section>
    <div class="filters"><input id="search" placeholder="بحث برقم التتبع أو الاسم أو الخدمة"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="waiting_documents">انتظار الوثائق</option><option value="accepted">مقبول</option><option value="in_progress">قيد المعالجة</option><option value="ready">جاهز</option><option value="completed">مكتمل</option><option value="rejected">مرفوض</option></select></div>
    <div id="list" class="list"><div class="empty">جارٍ تحميل الطلبات...</div></div>
@@ -198,33 +198,116 @@ function receptionAddMessage(text,who){
  const item=document.createElement("div");item.className="assistant-msg "+(who==="user"?"user":"bot");item.textContent=String(text||"");
  root.appendChild(item);root.scrollTop=root.scrollHeight;
 }
+let receptionState={query:"",matches:[],selected:null,procedure:"",answers:{},summary:""};
+const receptionAliases=[
+ {terms:["جواز","passport","باسبور"],keys:["جواز السفر","passeport"]},
+ {terms:["بطاقة تعريف","بطاقة التعريف","carte identite","هوية"],keys:["بطاقة التعريف","carte nationale"]},
+ {terms:["رخصة سياقة","رخصة القيادة","permis","بيرمي"],keys:["رخصة السياقة","permis de conduire"]},
+ {terms:["شهادة اقامة","شهادة السكن","اقامة","residence"],keys:["شهادة الإقامة","certificat de residence"]},
+ {terms:["سوابق عدلية","صحيفة السوابق","casier","عدلية"],keys:["صحيفة السوابق العدلية","casier judiciaire"]},
+ {terms:["طلب خطي","طلب مكتوب","demande manuscrite"],keys:["طلب خطي","demande"]},
+ {terms:["سيرة ذاتية","cv","سيفي"],keys:["cv","سيرة ذاتية"]}
+];
 function receptionFindServices(query){
- const q=receptionNormalize(query),tokens=q.split(" ").filter(x=>x.length>2&&!["نحب","اريد","بغيت","واش","كيفاش","عندي","من فضلك","ممكن","الخدمه","خدمه"].includes(x));
+ const q=receptionNormalize(query),tokens=q.split(" ").filter(x=>x.length>2&&!["نحب","اريد","بغيت","واش","كيفاش","عندي","من فضلك","ممكن","الخدمه","خدمه","نحتاج"].includes(x));
  return catalogRows.filter(x=>x.active!==false).map(x=>{
   const title=receptionNormalize(x.title),category=receptionNormalize(x.category),docs=receptionNormalize((x.required_documents||[]).join(" "));
   let score=0;
-  if(title&&q.includes(title))score+=8;
+  if(title&&q.includes(title))score+=12;
+  if(title&&title.includes(q)&&q.length>3)score+=7;
   if(category&&q.includes(category))score+=3;
-  tokens.forEach(t=>{if(title.includes(t))score+=4;if(category.includes(t))score+=2;if(docs.includes(t))score+=1;});
+  tokens.forEach(t=>{if(title.includes(t))score+=5;if(category.includes(t))score+=2;if(docs.includes(t))score+=1;});
+  receptionAliases.forEach(a=>{
+   if(a.terms.some(t=>q.includes(receptionNormalize(t)))&&a.keys.some(k=>title.includes(receptionNormalize(k))))score+=8;
+  });
   return {item:x,score};
- }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+ }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
+}
+function receptionProcedureFromText(q){
+ const s=receptionNormalize(q);
+ if(/اول مره|اول طلب|جديد/.test(s))return "أول مرة";
+ if(/تجديد|renouvellement/.test(s))return "تجديد";
+ if(/ضايع|ضاع|مفقود|perdu/.test(s))return "بدل ضائع";
+ if(/تالف|ممزق|خاسر|abime/.test(s))return "بدل تالف";
+ return "";
+}
+function receptionRenderService(x,procedure){
+ const docs=Array.isArray(x.required_documents)?x.required_documents.filter(Boolean):[];
+ let out="الخدمة المحددة: "+x.title+"\n";
+ if(x.category)out+="التصنيف: "+x.category+"\n";
+ if(procedure)out+="نوع الإجراء: "+procedure+"\n";
+ if(docs.length)out+="الوثائق المسجلة في كتالوج المكتب:\n"+docs.map((d,i)=>(i+1)+". "+d).join("\n");
+ else out+="لا توجد قائمة وثائق مسجلة لهذه الخدمة في الكتالوج. لا نعطي قائمة بالتخمين؛ يلزم التحقق من المصدر الرسمي.\n";
+ if(x.url)out+="\nالمرجع المسجل: "+x.url;
+ out+="\n\nهل نكمل إعداد ملخص استقبال الزبون؟ اكتب «نعم» أو أرسل تفاصيل إضافية.";
+ return out;
+}
+function receptionBuildSummary(){
+ const x=receptionState.selected;if(!x)return "";
+ const docs=Array.isArray(x.required_documents)?x.required_documents.filter(Boolean):[];
+ return [
+ "ملخص استقبال أولي – Bureau Services Pro",
+ "الخدمة: "+x.title,
+ "نوع الإجراء: "+(receptionState.procedure||"غير محدد"),
+ "اسم الزبون: "+(receptionState.answers.name||"غير مسجل"),
+ "الهاتف: "+(receptionState.answers.phone||"غير مسجل"),
+ "ملاحظات: "+(receptionState.answers.notes||"لا توجد"),
+ "الوثائق المسجلة في الكتالوج: "+(docs.length?docs.join("، "):"غير مضبوطة"),
+ "القرار: يحتاج مراجعة موظف الاستقبال قبل اعتماد الملف."
+ ].join("\n");
 }
 function receptionExplain(query){
  if(!catalogRows.length)return "الكتالوج مازال ما تحمّلش. حدّث قسم الكتالوج أولاً، ثم أعد المحاولة.";
  const matches=receptionFindServices(query);
- if(!matches.length)return "ما لقيتش تطابق واضح في كتالوج الخدمات الحالي. اسأل الزبون على اسم الوثيقة أو الإجراء الإداري المقصود، وما نخمّنش قائمة الوثائق. تقدر تزيد الخدمة وشروطها الموثوقة في الكتالوج.";
- if(matches.length>1&&matches[0].score===matches[1].score){
-  return "لقيت أكثر من خدمة ممكنة:\n"+matches.map((m,i)=>(i+1)+") "+m.item.title+" — "+(m.item.category||"بدون تصنيف")).join("\n")+"\n\nاسأل الزبون يحدد أي إجراء يقصد قبل فتح الملف.";
+ if(!matches.length)return "ما لقيتش خدمة مطابقة في الكتالوج. وضّح اسم الوثيقة أو الإجراء، أو أضف الخدمة إلى الكتالوج مع شروطها الموثوقة قبل استعمال المساعد.";
+ if(matches.length>1&&(matches[0].score-matches[1].score)<3){
+  receptionState.matches=matches;receptionState.selected=null;
+  return "باش ما نختارش خدمة غلط، هاذي أقرب الاحتمالات:\n"+matches.map((m,i)=>(i+1)+") "+m.item.title).join("\n")+"\n\nاكتب رقم الخدمة المناسبة.";
  }
- const x=matches[0].item,docs=Array.isArray(x.required_documents)?x.required_documents.filter(Boolean):[];
- let out="الخدمة الأقرب: "+x.title+"\n";
- if(x.category)out+="التصنيف: "+x.category+"\n";
- if(docs.length)out+="الوثائق المسجلة في كتالوج المكتب:\n"+docs.map((d,i)=>(i+1)+". "+d).join("\n");
- else out+="ما كاش قائمة وثائق مسجلة لهذه الخدمة في الكتالوج. لازم مراجعة الشروط الرسمية قبل إعطاء الزبون قائمة.";
- if(x.url)out+="\nمرجع مسجل: "+x.url;
- out+="\n\nهذه مطابقة أولية فقط؛ تأكد من نوع الطلب (أول مرة، تجديد، بدل ضائع...) قبل اعتماد القائمة.";
- return out;
+ receptionState.matches=matches;receptionState.selected=matches[0].item;
+ const procedure=receptionProcedureFromText(query);receptionState.procedure=procedure;
+ if(!procedure){
+  return "فهمت بلي تقصد: "+matches[0].item.title+".\nقبل ما نعرض الوثائق، وضّح نوع الإجراء: أول مرة، تجديد، بدل ضائع، ولا بدل تالف؟";
+ }
+ return receptionRenderService(matches[0].item,procedure);
 }
+function receptionHandleReply(q){
+ const normalized=receptionNormalize(q);
+ if(receptionState.matches.length&&!receptionState.selected&&/^[1-5]$/.test(normalized)){
+  const m=receptionState.matches[Number(normalized)-1];
+  if(!m)return "الرقم غير موجود في القائمة. اختار رقماً من الخيارات المعروضة.";
+  receptionState.selected=m.item;
+  receptionState.procedure=receptionProcedureFromText(receptionState.query)||"";
+  if(!receptionState.procedure)return "اخترت خدمة "+m.item.title+". هل الإجراء أول مرة أو تجديد أو بدل ضائع أو بدل تالف؟";
+  return receptionRenderService(m.item,receptionState.procedure);
+ }
+ if(receptionState.selected&&!receptionState.procedure){
+  const p=receptionProcedureFromText(q);
+  if(p){receptionState.procedure=p;return receptionRenderService(receptionState.selected,p);}
+ }
+ if(receptionState.selected&&["نعم","ايه","واه","كمل","اكمل","oui","yes"].includes(normalized)){
+  receptionState.summary=receptionBuildSummary();
+  return "حضّرت ملخص الاستقبال التالي:\n\n"+receptionState.summary+"\n\nالملخص مازال مسودة، وما تسجلش في قاعدة البيانات.";
+ }
+ if(receptionState.selected&&/اسم|اسمي|الزبون/.test(normalized)){
+  const name=q.replace(/^(اسمي|اسم الزبون|الاسم)\s*/i,"").trim();
+  if(name.length>1){receptionState.answers.name=name;return "سجلت الاسم في مسودة المحادثة. أعطني رقم الهاتف إذا تحب نكمل الملخص.";}
+ }
+ if(receptionState.selected&&/^(0[567]\d{8}|\+213\d{9})$/.test(q.replace(/\s/g,""))){
+  receptionState.answers.phone=q;return "سجلت رقم الهاتف في المسودة. اكتب «نعم» لتحضير ملخص الاستقبال.";
+ }
+ if(receptionState.selected&&/ملاحظه|ملاحظات|تفاصيل/.test(normalized)){
+  receptionState.answers.notes=q;return "أضفت الملاحظة إلى مسودة الاستقبال. تقدر تكتب «نعم» لتحضير الملخص.";
+ }
+ return receptionExplain(q);
+}
+function receptionAsk(){
+ const input=$("receptionQuestion"),q=String(input.value||"").trim();if(!q)return;
+ receptionAddMessage(q,"user");input.value="";
+ if(!receptionState.selected&&!receptionState.matches.length)receptionState.query=q;
+ receptionAddMessage(receptionHandleReply(q),"bot");
+}
+
 function receptionAnalyzeCurrent(){
  const r=currentRequest();
  if(!r){receptionAddMessage("افتح طلباً من صندوق الوارد أولاً، ثم أعد التحليل.", "bot");return;}
@@ -571,7 +654,8 @@ $("receptionAsk").addEventListener("click",receptionAsk);
 $("receptionQuestion").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();receptionAsk();}});
 $("receptionAnalyzeCurrent").addEventListener("click",receptionAnalyzeCurrent);
 $("receptionDraftReply").addEventListener("click",receptionDraftReply);
-$("receptionClear").addEventListener("click",()=>{$("receptionChat").innerHTML="";receptionAddMessage("تم مسح المحادثة. اكتب طلباً جديداً للبدء.","bot");});
+$("receptionCopySummary").addEventListener("click",async()=>{const value=receptionState.summary||receptionBuildSummary();if(!value){receptionAddMessage("حدد الخدمة وأكمل الحوار أولاً حتى نجهز الملخص.","bot");return;}try{await navigator.clipboard.writeText(value);receptionAddMessage("تم نسخ ملخص الاستقبال إلى الحافظة.","bot");}catch(e){receptionAddMessage("تعذر النسخ من المتصفح. الملخص ظاهر في المحادثة ويمكنك نسخه يدوياً.","bot");}});
+$("receptionClear").addEventListener("click",()=>{receptionState={query:"",matches:[],selected:null,procedure:"",answers:{},summary:""};$("receptionChat").innerHTML="";receptionAddMessage("بدأنا محادثة جديدة. واش يحتاج الزبون؟","bot");});
 $("refresh").addEventListener("click",()=>loadRequests(false));$("exportRequests").addEventListener("click",exportRequests);$("refreshFiles").addEventListener("click",()=>loadFiles(true));$("catalogRefresh").addEventListener("click",loadCatalog);$("addCatalogItem").addEventListener("click",addCatalogRow);$("saveCatalog").addEventListener("click",saveCatalog);
 $("search").addEventListener("input",renderInbox);$("filter").addEventListener("change",renderInbox);
 $("acceptBtn").addEventListener("click",()=>submitDecision("accept"));$("needDocsBtn").addEventListener("click",()=>submitDecision("needDocs"));$("rejectBtn").addEventListener("click",()=>submitDecision("reject"));$("reviewBtn").addEventListener("click",()=>submitDecision("review"));
