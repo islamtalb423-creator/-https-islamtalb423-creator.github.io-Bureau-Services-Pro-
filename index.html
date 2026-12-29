@@ -6482,5 +6482,45 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
 })();
 </script>
 
+
+<script>
+/* BSP AI live bridge: authenticated office members only; no customer records are sent. */
+(function(){
+ const modal=document.getElementById('bspAiModal');
+ const box=document.getElementById('bspAiMessages');
+ const input=document.getElementById('bspAiInput');
+ const status=document.getElementById('bspAiStatus');
+ if(!modal||!box||!input||!status||!window.supabase)return;
+ const SUPABASE_URL='https://ldzkzsgvsxxnwmehirxh.supabase.co';
+ const SUPABASE_KEY='sb_publishable_MmVxrlPtidzqXNGbXFaaig_IcRWOTIz';
+ const aiClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ const history=[];
+ let busy=false;
+ const add=(text,who)=>{const el=document.createElement('div');el.className='bsp-ai-msg '+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;return el;};
+ window.bspAiSend=async function(){
+  const question=input.value.trim();if(!question||busy)return;
+  input.value='';add(question,'user');history.push({role:'user',text:question});
+  const pending=add('جاري التفكير والرد...','assistant');busy=true;
+  const sendBtn=modal.querySelector('.bsp-ai-compose button');if(sendBtn)sendBtn.disabled=true;
+  try{
+   const {data,error}=await aiClient.auth.getSession();
+   const token=data?.session?.access_token;
+   if(error||!token)throw new Error('AUTH_REQUIRED');
+   const response=await fetch(SUPABASE_URL+'/functions/v1/bsp-ai-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({message:question,history:history.slice(-9,-1)})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok){if(result.error==='AI_NOT_CONFIGURED')throw new Error('AI_NOT_CONFIGURED');if(response.status===401||response.status===403)throw new Error('AUTH_REQUIRED');throw new Error(result.message||'تعذر الاتصال بالمساعد الذكي.');}
+   if(!result.answer)throw new Error('لم يصل رد من المساعد.');
+   pending.textContent=result.answer;history.push({role:'model',text:result.answer});
+   status.textContent='متصل بالذكاء الاصطناعي · '+(result.model||'Gemini');
+  }catch(e){
+   const msg=e.message==='AI_NOT_CONFIGURED'?'الخادم جاهز، لكن مفتاح Gemini لم يُضف بعد في أسرار Supabase.':e.message==='AUTH_REQUIRED'?'سجّل الدخول بحساب المكتب المصرّح له ثم أعد المحاولة.':(e.message||'حدث خطأ غير متوقع.');
+   pending.textContent=msg;status.textContent='المساعد يحتاج إلى إعداد أو تسجيل دخول.';
+  }finally{busy=false;if(sendBtn)sendBtn.disabled=false;input.focus();}
+ };
+ window.bspAiQuick=function(q){input.value=q;window.bspAiSend();};
+ status.textContent='المساعد متصل بالخادم الآمن؛ يلزم ضبط مفتاح مزود AI لتفعيل الردود.';
+})();
+</script>
+
 </body>
 </html>
