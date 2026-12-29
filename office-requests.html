@@ -85,8 +85,8 @@ body.dark-mode hr{border-color:var(--line)}
    <p class="muted">راجع الطلب، افتح تفاصيله، ثم اتخذ قرار القبول أو طلب الاستكمال أو الرفض.</p>
    <div class="ai-panel" role="status" aria-live="polite"><div class="row"><strong>🤖 مساعد الفرز الذكي</strong><span class="tag green">التفعيل آلي</span></div><p class="muted">يعمل حالياً بمحرك تحقق آلي قائم على القواعد: يفحص بيانات الزبون وقائمة الوثائق المضبوطة لكل خدمة. يقبل الطلب فقط عند اكتمالها؛ أما صحة الوثائق والأهلية القانونية فلا تُحسم آلياً دون شروط موثقة قابلة للفحص. الطلبات التي لا توجد لها قائمة موثقة أو يتعذر فحصها تبقى للمراجعة اليدوية.</p><div id="autoAiStatus" class="ai-state">بانتظار أول فحص آلي…</div></div>
    <section class="reception-assistant" aria-label="مساعد الاستقبال الذكي">
-    <div class="assistant-head"><strong>🧠 مساعد الاستقبال الذكي</strong><span class="tag">محادثة ذكية + كتالوج المكتب</span></div>
-    <p class="muted">يستعمل الذكاء الاصطناعي للأسئلة العامة والشرح، والمطابقة المحلية لتحديد الخدمات والوثائق المسجلة. لا يقرر قبول الملفات ولا يغيّر السجلات. لا تكتب بيانات شخصية أو أرقام تعريف في المحادثة.</p>
+    <div class="assistant-head"><strong>🧠 مساعد الاستقبال الذكي</strong><span class="tag">مطابقة الكتالوج + شرح بالذكاء الاصطناعي</span></div>
+    <p class="muted">المطابقة المحلية هي المرجع للوثائق والشروط المسجلة. الذكاء الاصطناعي يضيف شرحاً عاماً للخطوات عند الطلب، ولا يستبدل الكتالوج ولا يتخذ قرارات قبول أو رفض. لا يقرر قبول الملفات ولا يغيّر السجلات. لا تكتب بيانات شخصية أو أرقام تعريف في المحادثة.</p>
     <div id="receptionChat" class="assistant-chat" aria-live="polite"><div class="assistant-msg bot">مرحبا! نقدر نعاونك نحدد الخدمة، نعرض الوثائق المسجلة في الكتالوج، ونحضّر ردّاً مقترحاً للزبون. جرّب: «نحب نخرج جواز سفر».</div></div>
     <div class="assistant-compose"><input id="receptionQuestion" type="text" maxlength="500" placeholder="اكتب طلب الزبون أو سؤالك هنا…"><button id="receptionAsk" class="primary" type="button">تحليل الطلب</button></div>
     <div class="assistant-actions"><button id="receptionAnalyzeCurrent" class="soft small" type="button">تحليل الطلب المفتوح</button><button id="receptionDraftReply" class="soft small" type="button">اقتراح رد للزبون</button><button id="receptionCopySummary" class="soft small" type="button">نسخ ملخص الاستقبال</button><button id="receptionClear" class="soft small" type="button">محادثة جديدة</button></div>
@@ -351,18 +351,23 @@ async function receptionCallAI(message){
 async function receptionAsk(){
  const input=$("receptionQuestion"),q=String(input.value||"").trim();if(!q)return;
  receptionAddMessage(q,"user");input.value="";
+ const normalized=receptionNormalize(q);
  const localReply=receptionHandleReply(q);
  const localIsAuthoritative=!!receptionState.selected&&!/^(ما لقيتش|الكتالوج مازال)/.test(localReply);
- if(localIsAuthoritative){receptionAddMessage(localReply,"bot");return;}
+ const asksCatalogFacts=/(وثائق|ملف|اوراق|documents|pieces|شروط|اهليه|مؤهل|condition|eligibil)/.test(normalized);
+ const asksForExplanation=/(خطوات|كيف|شرح|فسر|procedure|etapes|explain|comment|نبدأ|نبدا)/.test(normalized);
+ if(localIsAuthoritative)receptionAddMessage(localReply,"bot");
+ if(localIsAuthoritative&&(!asksForExplanation||asksCatalogFacts))return;
  const button=$("receptionAsk");button.disabled=true;button.textContent="يفكر...";
  try{
   const answer=await receptionCallAI(q);
-  receptionAddMessage(answer,"bot");
+  receptionAddMessage("توضيح مساعد الذكاء الاصطناعي:\n"+answer,"bot");
   $("receptionAiStatus").textContent="المساعد اللغوي: متصل";
   $("receptionAiStatus").className="muted ai-status online";
  }catch(error){
-  receptionAddMessage(localReply+"\n\nالمساعد اللغوي غير متاح حالياً: "+error.message,"bot");
-  $("receptionAiStatus").textContent="المساعد اللغوي: غير متاح — استعمل المطابقة المحلية";
+  if(!localIsAuthoritative)receptionAddMessage(localReply+"\n\nالمساعد اللغوي غير متاح حالياً: "+error.message,"bot");
+  else receptionAddMessage("تعذر الحصول على التوضيح الإضافي؛ اعتمد على المعلومات الموثقة في الكتالوج: "+error.message,"bot");
+  $("receptionAiStatus").textContent="المساعد اللغوي: غير متاح — المطابقة المحلية مستمرة";
   $("receptionAiStatus").className="muted ai-status offline";
  }finally{button.disabled=false;button.textContent="تحليل الطلب";}
 }
