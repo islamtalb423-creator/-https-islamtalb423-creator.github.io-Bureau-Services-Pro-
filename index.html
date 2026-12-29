@@ -6760,7 +6760,29 @@ async function syncCloudRequests(){
  cloudSyncing=true;
  const el=$("bspCloudSyncStatus");if(el)el.textContent="جارٍ جلب الطلبات والملفات السحابية...";
  try{
-  const results=await Promise.all([api("list"),api("office-files-list")]);
+  let results=await Promise.all([api("list"),api("office-files-list")]);
+  cloudRequests=Array.isArray(results[0].requests)?results[0].requests:[];
+  let autoAccepted=0,autoCheckFailed=0;
+  // Auto-accept only requests whose service checklist has no missing required documents.
+  // Any document lookup or acceptance error fails closed: the request stays pending.
+  for(const request of cloudRequests.filter(r=>["new","reviewing","waiting_documents"].includes(r.status)).slice(0,40)){
+   if(!request.tracking_code||!request.customer_name||!request.phone||!request.service_title||!String(request.details||"").trim())continue;
+   try{
+    const check=await api("documents-list",{tracking_code:request.tracking_code});
+    const required=Array.isArray(check.required_documents)?check.required_documents:[];
+    const missing=Array.isArray(check.missing_documents)?check.missing_documents:[];
+    if(missing.length!==0)continue;
+    await api("accept-and-create-file",{
+     tracking_code:request.tracking_code,
+     quoted_price:request.quoted_price,
+     expected_completion_at:request.expected_completion_at||null,
+     admin_note:"قبول آلي: اكتملت البيانات والوثائق المطلوبة حسب قائمة الخدمة.",
+     internal_note:"تم القبول الآلي بعد التحقق من اكتمال قائمة الوثائق المطلوبة."
+    });
+    autoAccepted++;
+   }catch(error){autoCheckFailed++;}
+  }
+  if(autoAccepted)results=await Promise.all([api("list"),api("office-files-list")]);
   cloudRequests=Array.isArray(results[0].requests)?results[0].requests:[];
   cloudFiles=Array.isArray(results[1].files)?results[1].files:[];
   cloudRequestsByClient=new Map();cloudFilesByClient=new Map();
@@ -6769,7 +6791,7 @@ async function syncCloudRequests(){
   cloudFiles.forEach(f=>{const d=f.data||{},before=data.clients.length,c=cloudLocalCustomer(d.customer_name||f.title,d.phone);if(c){if(data.clients.length>before)added++;cloudGroup(cloudFilesByClient,c.id,f);}});
   if(added&&typeof saveData==="function"){saveData(false);if(typeof renderHub==="function")renderHub();}
   renderCloudRequests();
-  if(el)el.textContent="تمت المزامنة: "+cloudRequests.length+" طلب و"+cloudFiles.length+" ملف خدمة. ملفات الزبائن رُبطت محلياً بالهاتف المطابق.";
+  if(el)el.textContent="تمت المزامنة: "+cloudRequests.length+" طلب و"+cloudFiles.length+" ملف خدمة. "+(autoAccepted?"تم قبول "+autoAccepted+" طلب مكتمل آلياً. ":"")+(autoCheckFailed?"تعذر فحص "+autoCheckFailed+" طلب؛ بقيت معلّقة. ":"")+"ملفات الزبائن رُبطت محلياً بالهاتف المطابق.";
   return true;
  }catch(e){if(el)el.textContent="تعذرت مزامنة الطلبات: "+e.message;throw e;}
  finally{cloudSyncing=false;}
@@ -6815,6 +6837,7 @@ const oldAdd=window.addCatalogItem;window.addCatalogItem=function(){if(!session)
 const oldEdit=window.xEdit;window.xEdit=function(id){if(!session)return notify("سجّل الدخول بحساب المكتب قبل تعديل الأسعار");oldEdit(id);const item=(data.pricingCatalog||[]).find(x=>String(x.id)===String(id));if(item){item.updatedAt=new Date().toISOString();if(typeof saveData==="function")saveData(false);syncOne(item);}};
 const oldDelete=window.xDel;window.xDel=function(key,id){if(key==="pricingCatalog"&&!session)return notify("سجّل الدخول بحساب المكتب قبل حذف خدمة");oldDelete(key,id);if(key==="pricingCatalog"&&session)api("catalog-delete",{id:String(id)}).then(()=>status("تم حذف الخدمة من كتالوج المكتب وواجهة الزبون.")).catch(e=>status("تعذر حذف الخدمة من الخادم: "+e.message));};
 authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bspCatalogLogin").style.display="none";$("bspCatalogEmail").readOnly=true;syncAll();}});
+setInterval(()=>{if(session&&!document.hidden)syncCloudRequests().catch(()=>{});},60000);
 })();
 </script>
 
