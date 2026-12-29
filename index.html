@@ -1082,7 +1082,12 @@ main{max-width:1120px;padding:17px 15px 28px}
   <div class="bsp-ai-shortcuts"><button onclick="bspAiQuick('كيفاش نعالج طلب زبون من البداية للنهاية؟')">معالجة طلب</button><button onclick="bspAiQuick('كيف ننظم وثائق الزبون؟')">تنظيم الوثائق</button><button onclick="bspAiQuick('كيف نكتب طلب خطي؟')">طلب خطي</button><button onclick="bspAiQuick('كيف نراجع نشاط المكتب؟')">تقارير المكتب</button></div>
   <form class="bsp-ai-compose" onsubmit="event.preventDefault();bspAiSend()"><input id="bspAiInput" autocomplete="off" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><button type="submit">إرسال</button></form>
   <div class="bsp-ai-document-tools">
-   <div class="actions"><button type="button" class="btn small secondary" id="bspAiMakeDoc">إنشاء وثيقة من آخر رد</button></div>
+   <div class="section-title">📄 مركز إنشاء الوثائق الذكي</div>
+   <div class="notice-banner info">اختر قالباً ولغةً وزبوناً لإنشاء مسودة جاهزة للتعديل. راجع المعلومات قبل الطباعة.</div>
+   <div class="field"><label for="bspDocTemplate">نوع الوثيقة</label><select id="bspDocTemplate"><option value="residence">طلب خطي — شهادة إقامة</option><option value="declaration">تصريح شرفي عام</option><option value="complaint">شكوى إدارية</option></select></div>
+   <div class="field"><label for="bspDocLanguage">لغة الوثيقة</label><select id="bspDocLanguage"><option value="ar">العربية</option><option value="fr">Français</option></select></div>
+   <div class="field"><label for="bspDocCustomer">اختيار الزبون (اختياري)</label><select id="bspDocCustomer"><option value="">بدون زبون — إدخال يدوي</option></select></div>
+   <div class="actions"><button type="button" class="btn" id="bspDocBuildTemplate">إنشاء من القالب</button><button type="button" class="btn secondary" id="bspAiMakeDoc">إنشاء وثيقة من آخر رد AI</button></div>
    <section id="bspAiDocEditor" hidden style="margin-top:12px">
     <div class="field"><label for="bspAiDocTitle">عنوان الوثيقة</label><input id="bspAiDocTitle" value="طلب خطي"></div>
     <div class="field"><label for="bspAiDocText">محتوى الوثيقة — قابل للتعديل</label><textarea id="bspAiDocText" rows="12" style="min-height:240px;line-height:1.9"></textarea><small id="bspAiDocCount" class="muted">0 كلمة · 0 حرف</small></div>
@@ -6534,6 +6539,44 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
  let lastAnswer='';
  const makeDoc=document.getElementById('bspAiMakeDoc'),editor=document.getElementById('bspAiDocEditor');
  const docText=document.getElementById('bspAiDocText'),docTitle=document.getElementById('bspAiDocTitle');
+ const templateSelect=document.getElementById('bspDocTemplate'),languageSelect=document.getElementById('bspDocLanguage'),customerSelect=document.getElementById('bspDocCustomer');
+ const docTemplates={
+  ar:{
+   residence:{title:'طلب خطي لاستخراج شهادة إقامة',body:'إلى السيد/ رئيس المجلس الشعبي البلدي لبلدية [البلدية]\n\nالموضوع: طلب استخراج شهادة إقامة\n\nلي الشرف أن أتقدم إلى سيادتكم المحترمة بهذا الطلب، راجياً منكم تمكيني من شهادة إقامة، وذلك لاستعمالها في ملف إداري.\n\nالاسم واللقب: [اسم الزبون]\nرقم الهاتف: [الهاتف]\nالعنوان: [العنوان]\n\nوتفضلوا بقبول فائق عبارات الاحترام والتقدير.\n\nحرر بـ [المكان] في: [التاريخ]\nالإمضاء: ................'},
+   declaration:{title:'تصريح شرفي',body:'تصريح شرفي\n\nأنا الممضي(ة) أسفله: [اسم الزبون]\nالحامل(ة) لبطاقة التعريف الوطنية رقم: [رقم الوثيقة]\nالساكن(ة) بـ: [العنوان]\n\nأصرح بشرفي أن: [اكتب موضوع التصريح والوقائع الصحيحة هنا].\n\nوأتحمل مسؤوليتي عن صحة المعلومات الواردة في هذا التصريح، وقد حررته للإدلاء به عند الحاجة.\n\nحرر بـ [المكان] في: [التاريخ]\nالإمضاء: ................'},
+   complaint:{title:'شكوى إدارية',body:'إلى السيد/ [صفة المسؤول أو الجهة المعنية]\n\nالموضوع: شكوى بخصوص [موضوع الشكوى]\n\nيشرفني أن أتقدم إلى سيادتكم بهذه الشكوى، وأعرض عليكم الوقائع التالية بكل دقة وموضوعية:\n[اكتب الوقائع والتواريخ والوثائق الداعمة هنا].\n\nألتمس منكم دراسة هذه الشكوى واتخاذ الإجراءات المناسبة وفقاً للتنظيم المعمول به، وإفادتي بالرد عند الاقتضاء.\n\nالاسم واللقب: [اسم الزبون]\nرقم الهاتف: [الهاتف]\nالعنوان: [العنوان]\n\nحرر بـ [المكان] في: [التاريخ]\nالإمضاء: ................'}
+  },
+  fr:{
+   residence:{title:'Demande d’un certificat de résidence',body:'À Monsieur le Président de l’Assemblée Populaire Communale de [commune]\n\nObjet : Demande d’un certificat de résidence\n\nJ’ai l’honneur de solliciter de votre bienveillance la délivrance d’un certificat de résidence afin de compléter mon dossier administratif.\n\nNom et prénom : [Nom du client]\nTéléphone : [Téléphone]\nAdresse : [Adresse]\n\nVeuillez agréer, Monsieur, l’expression de ma considération distinguée.\n\nFait à [lieu], le [date]\nSignature : ................'},
+   declaration:{title:'Déclaration sur l’honneur',body:'DÉCLARATION SUR L’HONNEUR\n\nJe soussigné(e) : [Nom et prénom]\nTitulaire de la pièce d’identité n° : [Numéro du document]\nDemeurant à : [Adresse]\n\nDéclare sur l’honneur que : [Décrire ici l’objet et les faits exacts de la déclaration].\n\nJe certifie l’exactitude des informations mentionnées ci-dessus et établis la présente déclaration pour servir et valoir ce que de droit.\n\nFait à [lieu], le [date]\nSignature : ................'},
+   complaint:{title:'Réclamation administrative',body:'À Monsieur/Madame [Qualité du destinataire]\n\nObjet : Réclamation concernant [objet]\n\nJ’ai l’honneur de vous exposer les faits suivants :\n[Décrire les faits, les dates et les pièces justificatives de manière précise].\n\nJe vous prie de bien vouloir examiner ma réclamation et de prendre les mesures appropriées conformément à la réglementation en vigueur.\n\nNom et prénom : [Nom du client]\nTéléphone : [Téléphone]\nAdresse : [Adresse]\n\nFait à [lieu], le [date]\nSignature : ................'}
+  }
+ };
+ const refreshCustomerOptions=()=>{
+  if(!customerSelect)return;
+  const selected=customerSelect.value;
+  customerSelect.replaceChildren(new Option('بدون زبون — إدخال يدوي',''));
+  const clients=(typeof data!=='undefined'&&Array.isArray(data.clients))?data.clients:[];
+  clients.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar')).forEach(c=>{
+   customerSelect.add(new Option(String(c.name||'زبون بدون اسم')+(c.phone?' — '+c.phone:''),String(c.id)));
+  });
+  if([...customerSelect.options].some(o=>o.value===selected))customerSelect.value=selected;
+ };
+ const selectedCustomer=()=>{const clients=(typeof data!=='undefined'&&Array.isArray(data.clients))?data.clients:[];return clients.find(c=>String(c.id)===String(customerSelect?.value||''))||null;};
+ const buildTemplate=()=>{
+  const lang=languageSelect?.value==='fr'?'fr':'ar',type=templateSelect?.value||'residence',tpl=docTemplates[lang][type];
+  const c=selectedCustomer(),today=new Date().toLocaleDateString(lang==='fr'?'fr-DZ':'ar-DZ');
+  const values={'[اسم الزبون]':c?.name||'[اسم الزبون]','[Nom du client]':c?.name||'[Nom du client]','[الهاتف]':c?.phone||'[الهاتف]','[Téléphone]':c?.phone||'[Téléphone]','[التاريخ]':today,'[date]':today};
+  let body=tpl.body;Object.entries(values).forEach(([k,v])=>{body=body.split(k).join(v);});
+  docTitle.value=tpl.title;docText.value=body;editor.hidden=false;docText.dispatchEvent(new Event('input',{bubbles:true}));
+  if(typeof status==='function')status(c?'تم إنشاء القالب وإدراج بيانات الزبون المختار. أكمل الحقول الناقصة.':'تم إنشاء القالب. أكمل بيانات الزبون والحقول بين المعقوفين.');
+  docText.focus();
+ };
+ if(customerSelect)refreshCustomerOptions();
+ document.getElementById('bspDocBuildTemplate')?.addEventListener('click',buildTemplate);
+ customerSelect?.addEventListener('change',()=>{if(editor&&!editor.hidden&&docText.value.trim())buildTemplate();});
+ templateSelect?.addEventListener('change',()=>{if(editor&&!editor.hidden&&docText.value.trim())buildTemplate();});
+ languageSelect?.addEventListener('change',()=>{if(editor&&!editor.hidden&&docText.value.trim())buildTemplate();});
  if(makeDoc&&editor&&docText){
   makeDoc.addEventListener('click',()=>{
    if(!lastAnswer.trim()){status.textContent='اطلب من المساعد إنشاء الوثيقة أولاً، ثم اضغط هنا.';return;}
