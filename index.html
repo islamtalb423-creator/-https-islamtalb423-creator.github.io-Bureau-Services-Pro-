@@ -334,6 +334,25 @@ main{max-width:1120px;padding:17px 15px 28px}
   <div class="section-title">📁 إدارة الملفات والطلبات</div>
   <button class="btn small secondary" onclick="showPage('checklists')">📋 قوائم الوثائق</button>
  </div>
+ <details open class="card" id="customerIntakeCard" style="margin:12px 0;border:1px solid #c8d8ed">
+  <summary style="font-weight:bold;cursor:pointer;padding:4px 0">👤 تسجيل زبون جديد + اختيار خدماته وملفاتها</summary>
+  <p class="muted" style="font-size:12px;line-height:1.7">سجّل بيانات الزبون، ثم اختر كل خدمة يحتاجها. ستظهر وثائق كل خدمة، وعند الحفظ ينشأ ملف متابعة مستقل لكل خدمة ويرتبط بالزبون نفسه.</p>
+  <div class="field"><label for="intakeCustomerName">اسم ولقب الزبون</label><input id="intakeCustomerName" autocomplete="name" placeholder="الاسم واللقب"></div>
+  <div class="field"><label for="intakeCustomerPhone">رقم الهاتف</label><input id="intakeCustomerPhone" type="tel" autocomplete="tel" placeholder="05 / 06 / 07"></div>
+  <div class="field"><label for="intakeCustomerNotes">ملاحظات عامة (اختياري)</label><textarea id="intakeCustomerNotes" rows="2" placeholder="معلومات عامة عن طلب الزبون، دون كلمات مرور أو رموز سرية"></textarea></div>
+  <div class="row" style="margin:10px 0">
+   <strong>الخدمات والملفات المتاحة</strong>
+   <span class="tag blue" id="intakeServiceCount">0 خدمة</span>
+  </div>
+  <div class="actions" style="margin:0 0 10px">
+   <button class="btn small secondary" type="button" onclick="selectAllCustomerIntakeServices(true)">تحديد كل الخدمات</button>
+   <button class="btn small secondary" type="button" onclick="selectAllCustomerIntakeServices(false)">إلغاء التحديد</button>
+   <button class="btn small secondary" type="button" onclick="showPage('checklists')">إدارة قوائم الخدمات</button>
+  </div>
+  <div id="customerIntakeServices"><div class="empty">جارٍ تحميل الخدمات...</div></div>
+  <div class="notice-banner info" style="margin-top:10px">قوائم الوثائق الحالية مرجعية أولية وقد تختلف حسب الإعلان والجهة والولاية. استعمل زر البحث للتحقق من آخر الشروط، ولا تعتبر القائمة نهائية إلا بعد مراجعة المصدر الرسمي.</div>
+  <button class="btn green" type="button" style="width:100%;margin-top:12px" onclick="saveCustomerIntake()">حفظ الزبون وإنشاء ملف لكل خدمة مختارة</button>
+ </details>
  <div class="card" id="bspCloudRequestsCard" style="margin:12px 0">
   <div class="row"><strong>☁️ طلبات الزبائن من BSP Client</strong><button class="btn small secondary" id="bspCloudRefresh" type="button">↻ مزامنة الطلبات</button></div>
   <p class="muted" id="bspCloudSyncStatus">سجّل الدخول من ربط الأسعار لمزامنة طلبات الزبائن والملفات المقبولة.</p>
@@ -2039,6 +2058,7 @@ function filterOfficialPortals(){
 }
 
 function renderFiles(){
+ renderCustomerIntake();
  const q=(document.getElementById("fileSearch").value||"").toLowerCase();
  const list=data.files.filter(f=>(String(f.name||"")+" "+String(f.type||"")).toLowerCase().includes(q));
  document.getElementById("fileList").innerHTML=list.length?list.map(f=>`
@@ -2046,6 +2066,7 @@ function renderFiles(){
  <div class="row"><strong>${escapeHTML(f.name)}</strong><span class="tag ${f.status==="مكتمل"?"green":"orange"}">${escapeHTML(f.status)}</span></div>
  <p class="muted">${escapeHTML(f.type)} · ${escapeHTML(f.date)} ${f.due?"· الاستحقاق: "+escapeHTML(f.due):""}</p>
  <p class="muted">${escapeHTML(f.notes||"")}</p>
+ ${Array.isArray(f.checklistItems)&&f.checklistItems.length?'<details class="details-box" style="margin:8px 0"><summary style="cursor:pointer;font-weight:bold">📋 وثائق الملف ('+f.checklistItems.filter(x=>x.done).length+'/'+f.checklistItems.length+')</summary><div style="margin-top:8px">'+f.checklistItems.map((it,idx)=>'<label class="chk-row '+(it.done?'checked':'')+'"><input type="checkbox" '+(it.done?'checked':'')+' onchange="toggleFileChecklistItem('+f.id+','+idx+',this.checked)"><span style="font-size:12px">'+escapeHTML(it.text||'')+'</span></label>').join('')+'</div></details>':''}
  <div class="actions">
  <button class="btn small green" onclick="completeFile(${f.id})">إتمام</button>
  <button class="btn small secondary" onclick="editFileQuick(${f.id})">تعديل</button>
@@ -3343,6 +3364,125 @@ function renderQuotes(){
  }).join(""):'<div class="empty">لا توجد عروض أسعار بعد</div>';
 }
 
+// ---------- Phase 7.76: Customer Intake + Multi-Service File Creation ----------
+let customerIntakeSelection=Object.create(null);
+function renderCustomerIntake(){
+ const host=document.getElementById("customerIntakeServices");
+ if(!host)return;
+ const services=Array.isArray(data.serviceChecklists)?data.serviceChecklists:[];
+ const count=document.getElementById("intakeServiceCount");
+ if(count)count.textContent=services.length+" خدمة";
+ if(!services.length){host.innerHTML='<div class="empty">لا توجد خدمات بعد. أضف خدمة من قوائم الوثائق.</div>';return;}
+ host.innerHTML=services.map(chk=>{
+  const id=String(chk.id||"");
+  const selected=!!customerIntakeSelection[id];
+  const items=Array.isArray(chk.items)?chk.items:[];
+  const safeId=escapeHTML(id);
+  const doneCount=items.filter((it,idx)=>!!(customerIntakeSelection[id]&&customerIntakeSelection[id].docs&&customerIntakeSelection[id].docs[idx])).length;
+  return '<article class="item" style="margin:8px 0;border:1px solid '+(selected?'#8bb6ed':'var(--line)')+';background:'+(selected?'#f4f8ff':'var(--white)')+'">'+
+   '<div class="row" style="align-items:flex-start;gap:8px">'+
+    '<label style="display:flex;align-items:flex-start;gap:8px;flex:1;min-width:0"><input type="checkbox" '+(selected?'checked':'')+' onchange="toggleCustomerIntakeService(\''+safeId+'\',this.checked)" style="margin-top:3px"><span><strong>'+escapeHTML(chk.title||"خدمة بدون اسم")+'</strong><small class="muted" style="display:block">'+escapeHTML(chk.category||"خدمات عامة")+' · '+items.length+' وثيقة'+(selected?' · تم جمع '+doneCount:'')+'</small></span></label>'+
+    '<button class="btn small secondary" type="button" onclick="openServiceResearch(\''+safeId+'\')">🔎 بحث الشروط</button>'+
+   '</div>'+
+   (selected?'<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div class="muted" style="font-size:11px;margin-bottom:6px">علّم الوثائق التي استلمتها من الزبون:</div>'+
+    (items.length?items.map((it,idx)=>'<label class="chk-row '+(customerIntakeSelection[id].docs[idx]?'checked':'')+'"><input type="checkbox" '+(customerIntakeSelection[id].docs[idx]?'checked':'')+' onchange="toggleCustomerIntakeDoc(\''+safeId+'\','+idx+',this.checked)"><span style="font-size:12px">'+escapeHTML(it.text||"وثيقة")+'</span></label>').join(''):'<div class="empty">لم تُضف وثائق لهذه الخدمة بعد.</div>')+
+    '</div>':'')+
+  '</article>';
+ }).join("");
+}
+function toggleCustomerIntakeService(id,checked){
+ const chk=(data.serviceChecklists||[]).find(x=>String(x.id)===String(id));
+ if(!chk)return;
+ if(checked){
+  if(!customerIntakeSelection[id])customerIntakeSelection[id]={docs:{}};
+  (chk.items||[]).forEach((it,idx)=>{if(typeof customerIntakeSelection[id].docs[idx]!=="boolean")customerIntakeSelection[id].docs[idx]=false;});
+ }else delete customerIntakeSelection[id];
+ renderCustomerIntake();
+}
+function toggleCustomerIntakeDoc(id,index,checked){
+ if(!customerIntakeSelection[id])customerIntakeSelection[id]={docs:{}};
+ customerIntakeSelection[id].docs[index]=!!checked;
+ renderCustomerIntake();
+}
+function selectAllCustomerIntakeServices(checked){
+ (data.serviceChecklists||[]).forEach(chk=>{
+  const id=String(chk.id||"");
+  if(checked){
+   if(!customerIntakeSelection[id])customerIntakeSelection[id]={docs:{}};
+   (chk.items||[]).forEach((it,idx)=>{if(typeof customerIntakeSelection[id].docs[idx]!=="boolean")customerIntakeSelection[id].docs[idx]=false;});
+  }else delete customerIntakeSelection[id];
+ });
+ renderCustomerIntake();
+}
+function openServiceResearch(id){
+ const chk=(data.serviceChecklists||[]).find(x=>String(x.id)===String(id));
+ if(!chk)return;
+ const q=String(chk.title||"")+" الوثائق المطلوبة الشروط الجزائر آخر إعلان رسمي";
+ const google="https://www.google.com/search?q="+encodeURIComponent(q+" site:gov.dz OR site:dz");
+ const facebook="https://www.facebook.com/search/posts/?q="+encodeURIComponent(q);
+ window.open(google,"_blank","noopener");
+ window.open(facebook,"_blank","noopener");
+ notify("فتحنا بحث Google وFacebook. راجع الإعلان الرسمي وتاريخ النشر قبل اعتماد أي وثيقة.");
+}
+function saveCustomerIntake(){
+ const name=(document.getElementById("intakeCustomerName")?.value||"").trim();
+ const phone=(document.getElementById("intakeCustomerPhone")?.value||"").trim();
+ const notes=(document.getElementById("intakeCustomerNotes")?.value||"").trim();
+ if(!name)return notify("أدخل اسم ولقب الزبون");
+ const selected=(data.serviceChecklists||[]).filter(chk=>!!customerIntakeSelection[String(chk.id||"")]);
+ if(!selected.length)return notify("اختر خدمة واحدة على الأقل");
+ const customer=ensureCustomer(name,phone);
+ if(!customer)return notify("تعذر تسجيل الزبون");
+ customer.notes=notes||customer.notes||"";
+ customer.serviceIds=Array.isArray(customer.serviceIds)?customer.serviceIds:[];
+ const now=Date.now();
+ const created=[];
+ selected.forEach((chk,idx)=>{
+  const selection=customerIntakeSelection[String(chk.id||"")]||{docs:{}};
+  const checklistItems=(chk.items||[]).map((it,itemIndex)=>({text:String(it.text||""),done:!!selection.docs[itemIndex]}));
+  const missing=checklistItems.filter(it=>!it.done).map(it=>it.text);
+  const file={
+   id:now+idx,
+   clientId:customer.id,
+   name:customer.name,
+   type:chk.category||"طلب إداري",
+   phone:customer.phone||"",
+   due:"",
+   notes:"خدمة: "+String(chk.title||"")+
+    "\\nالوثائق المستلمة: "+(checklistItems.length-missing.length)+"/"+checklistItems.length+
+    (missing.length?"\\nالوثائق الناقصة:\\n- "+missing.join("\\n- "):"\\nكل الوثائق المحددة مستلمة.")+
+    (notes?"\\nملاحظات الزبون: "+notes:""),
+   status:"قيد الانتظار",
+   date:dateToday(),
+   checklistId:chk.id,
+   checklistTitle:chk.title,
+   checklistItems,
+   checklistSource:"قائمة مرجعية داخل التطبيق — يلزم التحقق من الشروط الرسمية الخاصة بالخدمة"
+  };
+  data.files.unshift(file);
+  created.push(file);
+  if(!customer.serviceIds.includes(chk.id))customer.serviceIds.push(chk.id);
+  logActivity("create","file",file.id,file.name,"فتح ملف خدمة للزبون: "+String(chk.title||""),{clientId:customer.id,serviceId:chk.id,missingDocuments:missing.length});
+ });
+ customer.updatedAt=new Date().toISOString();
+ logActivity("create","client",customer.id,customer.name,"تسجيل زبون وربطه بـ "+created.length+" خدمة");
+ ["intakeCustomerName","intakeCustomerPhone","intakeCustomerNotes"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+ customerIntakeSelection=Object.create(null);
+ saveData();
+ renderCustomerIntake();
+ notify("تم تسجيل الزبون وإنشاء "+created.length+" ملف خدمة مستقل");
+}
+function toggleFileChecklistItem(fileId,index,checked){
+ const file=(data.files||[]).find(x=>String(x.id)===String(fileId));
+ if(!file||!Array.isArray(file.checklistItems)||!file.checklistItems[index])return;
+ file.checklistItems[index].done=!!checked;
+ const missing=file.checklistItems.filter(x=>!x.done).length;
+ logActivity("update","file",file.id,file.name,"تحديث وثائق ملف "+String(file.checklistTitle||file.type),{missingDocuments:missing});
+ saveData(false);
+ renderFiles();
+}
+// ---------- End Phase 7.76 ----------
+
 // ---------- Phase 7.45: Document Checklists ----------
 function toggleNewChecklistBox(){
  const box=document.getElementById("newChecklistBox");
@@ -4229,7 +4369,7 @@ function renderAll(forceAll=false){
  renderActivityCounters();
  if(forceAll||activePage==="home")renderHome();
  if(forceAll||activePage==="registrations")renderRegistrations();
- if(forceAll||activePage==="files")renderFiles();
+ if(forceAll||activePage==="files"){renderFiles();renderCustomerIntake();}
  if(forceAll||activePage==="printcenter")renderPrintCenter();
  if(forceAll||activePage==="invoices"){
   const ci=document.getElementById("tabInvoicesCount");if(ci)ci.textContent=data.invoices.length;
