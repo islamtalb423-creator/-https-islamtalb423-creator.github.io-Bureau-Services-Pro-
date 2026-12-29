@@ -21,6 +21,7 @@ main{max-width:1100px;margin:auto;padding:14px}.card{background:var(--card-bg);b
 label{display:block;font-size:13px;font-weight:bold;margin:10px 0 6px}input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--input-bg);color:var(--page-text);outline:none}textarea{min-height:90px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--blue)}
 .primary{background:var(--blue);color:#fff}.soft{background:var(--soft-bg);color:var(--blue)}.success{background:#eaf8f1;color:var(--green)}.danger{background:#fff0f0;color:var(--red)}.warning{background:#fff6e5;color:var(--orange)}.small{font-size:12px;padding:8px 10px}
 .notice{padding:11px 13px;border-radius:11px;background:#eff6ff;color:#1e40af;font-size:12px;line-height:1.7;margin:10px 0}.notice.ok{background:#eaf8f1;color:#116b4c}.notice.err{background:#fff0f0;color:#b42332}
+.ai-panel{border:1px solid #b8d8cc;background:linear-gradient(135deg,#f1fbf6,#f7fbff);border-radius:13px;padding:12px;margin:12px 0}.ai-panel strong{color:#126448}.ai-panel p{margin:5px 0}.ai-panel .ai-state{font-weight:bold;color:#126448}body.dark-mode .ai-panel{background:#122b2a;border-color:#28594b}body.dark-mode .ai-panel strong,body.dark-mode .ai-panel .ai-state{color:#8ce0bd}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:12px}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:24px;color:var(--navy);margin-top:5px}
 .tabs{display:flex;gap:7px;overflow:auto;padding:5px;background:var(--tab-bg);border-radius:13px;margin:12px 0}.tab{background:transparent;color:#526176;white-space:nowrap;flex:1;min-width:max-content}.tab.active{background:var(--card-bg);color:var(--blue);box-shadow:0 1px 4px #10243e14}
 .panel{display:none}.panel.active{display:block}.filters{display:grid;grid-template-columns:1fr 190px;gap:8px}.list{display:grid;gap:10px;margin-top:12px}.req{background:var(--card-bg);border:1px solid var(--line);border-radius:14px;padding:13px}.tag{font-size:11px;padding:5px 9px;border-radius:20px;background:#edf3ff;color:var(--blue);white-space:nowrap}.tag.green{background:#eaf8f1;color:var(--green)}.tag.red{background:#fff0f0;color:var(--red)}.tag.orange{background:#fff6e5;color:var(--orange)}
@@ -79,6 +80,7 @@ body.dark-mode hr{border-color:var(--line)}
   <div class="card">
    <div class="row"><strong>صندوق الطلبات الواردة</strong><div class="actions" style="margin:0"><button id="exportRequests" class="soft small" type="button">⬇ تصدير CSV</button><button id="refresh" class="soft small" type="button">↻ تحديث</button></div></div>
    <p class="muted">راجع الطلب، افتح تفاصيله، ثم اتخذ قرار القبول أو طلب الاستكمال أو الرفض.</p>
+   <div class="ai-panel" role="status" aria-live="polite"><div class="row"><strong>🤖 مساعد الفرز الذكي</strong><span class="tag green">التفعيل آلي</span></div><p class="muted">يفحص بيانات الزبون وقائمة الوثائق المضبوطة لكل خدمة. يقبل الطلب فقط عند اكتمالها؛ الطلبات التي لا توجد لها قائمة موثقة أو يتعذر فحصها تبقى للمراجعة اليدوية.</p><div id="autoAiStatus" class="ai-state">بانتظار أول فحص آلي…</div></div>
    <div class="filters"><input id="search" placeholder="بحث برقم التتبع أو الاسم أو الخدمة"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="waiting_documents">انتظار الوثائق</option><option value="accepted">مقبول</option><option value="in_progress">قيد المعالجة</option><option value="ready">جاهز</option><option value="completed">مكتمل</option><option value="rejected">مرفوض</option></select></div>
    <div id="list" class="list"><div class="empty">جارٍ تحميل الطلبات...</div></div>
   </div>
@@ -166,7 +168,7 @@ $("themeToggle").addEventListener("click",()=>{
  applyTheme(next);
  try{localStorage.setItem("bsp-office-theme",next);}catch(e){}
 });
-let rows=[],files=[],catalogRows=[],currentSession=null,selectedRequestCode="",selectedFileId="",selectedCustomerId="",lastLoadedToken="",lastSyncAt=0,knownRequestCodes=new Set(),installPrompt=null,swRegistration=null;
+let rows=[],files=[],catalogRows=[],currentSession=null,selectedRequestCode="",selectedFileId="",selectedCustomerId="",lastLoadedToken="",lastSyncAt=0,knownRequestCodes=new Set(),installPrompt=null,swRegistration=null;let autoAccepting=false;
 const states=[["new","جديد"],["reviewing","قيد المراجعة"],["waiting_documents","انتظار الوثائق"],["accepted","مقبول"],["in_progress","قيد المعالجة"],["ready","جاهز"],["completed","مكتمل"],["rejected","مرفوض"]];
 const statusName=s=>(states.find(x=>x[0]===s)||[s,s])[1];
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -235,10 +237,51 @@ function renderInbox(){
  document.querySelectorAll(".open-request").forEach(b=>b.addEventListener("click",e=>{selectedRequestCode=e.currentTarget.closest(".req").dataset.code;setTab("request");}));
  renderStats();
 }
+async function autoAcceptCompleteRequests(sourceRows){
+ if(autoAccepting||!currentSession)return {accepted:0,skipped:0,failed:0};
+ autoAccepting=true;
+ const status=$("autoAiStatus");
+ if(status)status.textContent="يفحص الطلبات الجديدة والمعلّقة…";
+ let accepted=0,skipped=0,failed=0,checked=0;
+ try{
+  const candidates=(Array.isArray(sourceRows)?sourceRows:[]).filter(r=>["new","reviewing","waiting_documents"].includes(r.status)).slice(0,20);
+  for(const r of candidates){
+   checked++;
+   if(!r.tracking_code||!r.customer_id||!String(r.customer_name||"").trim()||!String(r.phone||"").trim()||!String(r.service_title||"").trim()){skipped++;continue;}
+   try{
+    const result=await api({action:"auto-accept-complete",tracking_code:r.tracking_code});
+    if(result.accepted===true)accepted++;else skipped++;
+   }catch(e){failed++;}
+  }
+  if(status)status.textContent="آخر فحص: "+new Date().toLocaleTimeString("ar-DZ")+" · تمت مراجعة "+checked+" · قُبل آلياً "+accepted+" · بقي للمراجعة "+skipped+(failed?" · تعذّر فحص "+failed:"");
+  return {accepted,skipped,failed};
+ }finally{autoAccepting=false;}
+}
 async function loadRequests(silent){
  if(!silent)$("list").innerHTML='<div class="empty">جارٍ تحميل الطلبات...</div>';
- try{const previous=new Set(knownRequestCodes);const d=await api({action:"list"});if(!Array.isArray(d.requests))throw new Error("استجابة غير مفهومة من خادم الطلبات.");rows=d.requests;knownRequestCodes=new Set(rows.map(r=>r.tracking_code));notifyNewRequests(previous,rows);lastSyncAt=Date.now();renderInbox();setSyncStatus("آخر مزامنة: "+new Date(lastSyncAt).toLocaleTimeString("ar-DZ"),"ok");if(!silent)showNotice(rows.length?"تم تحميل الطلبات بنجاح.":"الاتصال ناجح، لا توجد طلبات حالياً.","ok");return true;}
- catch(e){setSyncStatus("تعذر الاتصال — "+e.message,"err");if(!silent){$("list").innerHTML='<div class="empty">تعذر تحميل الطلبات.</div>';showNotice("فشل جلب الطلبات: "+e.message,"err");}return false;}
+ try{
+  const previous=new Set(knownRequestCodes);
+  let d=await api({action:"list"});
+  if(!Array.isArray(d.requests))throw new Error("استجابة غير مفهومة من خادم الطلبات.");
+  rows=d.requests;
+  const auto=await autoAcceptCompleteRequests(rows);
+  if(auto.accepted){
+   d=await api({action:"list"});
+   if(Array.isArray(d.requests))rows=d.requests;
+   await loadFiles(false);
+  }
+  knownRequestCodes=new Set(rows.map(r=>r.tracking_code));
+  notifyNewRequests(previous,rows);
+  lastSyncAt=Date.now();renderInbox();
+  setSyncStatus("آخر مزامنة: "+new Date(lastSyncAt).toLocaleTimeString("ar-DZ"),"ok");
+  if(!silent)showNotice(rows.length?"تم تحميل الطلبات وفحص اكتمال الملفات.":"الاتصال ناجح، لا توجد طلبات حالياً.","ok");
+  return true;
+ }catch(e){
+  const status=$("autoAiStatus");if(status)status.textContent="توقف الفحص الآلي بأمان: "+e.message;
+  setSyncStatus("تعذر الاتصال — "+e.message,"err");
+  if(!silent){$("list").innerHTML='<div class="empty">تعذر تحميل الطلبات.</div>';showNotice("فشل جلب الطلبات: "+e.message,"err");}
+  return false;
+ }
 }
 function openDecision(){setTab("decision");}
 function renderRequest(){function printIntakeReceipt(r){
