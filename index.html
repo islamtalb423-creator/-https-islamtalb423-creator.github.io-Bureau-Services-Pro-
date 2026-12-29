@@ -5516,8 +5516,8 @@ function syncPayments(){
 }
 function allPayments(){
  const docs={};
- (data.invoices||[]).forEach(d=>docs["inv"+d.id]={client:d.client,number:d.number,service:d.service});
- (data.registrations||[]).forEach(d=>docs["reg"+d.id]={client:d.name,number:d.ref||"تسجيل",service:d.type});
+ (data.invoices||[]).forEach(d=>docs["inv"+d.id]={client:d.client,phone:d.phone,number:d.number,service:d.service});
+ (data.registrations||[]).forEach(d=>docs["reg"+d.id]={client:d.name,phone:d.phone,number:d.ref||"تسجيل",service:d.type});
  return (data.payments||[]).filter(p=>docs[p.src+p.ref]).map(p=>({...docs[p.src+p.ref],amount:p.amount,payment:p.method,date:p.date}));
 }
 function payRows(day){return allPayments().filter(p=>p.date===day);}
