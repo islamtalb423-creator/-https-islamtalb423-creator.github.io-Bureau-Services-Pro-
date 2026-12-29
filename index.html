@@ -3450,9 +3450,9 @@ function saveCustomerIntake(){
    phone:customer.phone||"",
    due:"",
    notes:"خدمة: "+String(chk.title||"")+
-    "\\nالوثائق المستلمة: "+(checklistItems.length-missing.length)+"/"+checklistItems.length+
-    (missing.length?"\\nالوثائق الناقصة:\\n- "+missing.join("\\n- "):"\\nكل الوثائق المحددة مستلمة.")+
-    (notes?"\\nملاحظات الزبون: "+notes:""),
+    "\nالوثائق المستلمة: "+(checklistItems.length-missing.length)+"/"+checklistItems.length+
+    (missing.length?"\nالوثائق الناقصة:\n- "+missing.join("\n- "):"\nكل الوثائق المحددة مستلمة.")+
+    (notes?"\nملاحظات الزبون: "+notes:""),
    status:"قيد الانتظار",
    date:dateToday(),
    checklistId:chk.id,
