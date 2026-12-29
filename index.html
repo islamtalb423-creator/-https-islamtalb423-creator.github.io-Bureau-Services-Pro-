@@ -1085,7 +1085,9 @@ main{max-width:1120px;padding:17px 15px 28px}
    <div class="actions"><button type="button" class="btn small secondary" id="bspAiMakeDoc">إنشاء وثيقة من آخر رد</button></div>
    <section id="bspAiDocEditor" hidden style="margin-top:12px">
     <div class="field"><label for="bspAiDocTitle">عنوان الوثيقة</label><input id="bspAiDocTitle" value="طلب خطي"></div>
-    <div class="field"><label for="bspAiDocText">محتوى الوثيقة — قابل للتعديل</label><textarea id="bspAiDocText" rows="12" style="min-height:240px;line-height:1.9"></textarea></div>
+    <div class="field"><label for="bspAiDocText">محتوى الوثيقة — قابل للتعديل</label><textarea id="bspAiDocText" rows="12" style="min-height:240px;line-height:1.9"></textarea><small id="bspAiDocCount" class="muted">0 كلمة · 0 حرف</small></div>
+    <div class="actions"><button type="button" class="btn secondary" id="bspAiDocDate">إدراج تاريخ اليوم</button><button type="button" class="btn secondary" id="bspAiDocCopy">نسخ النص</button><button type="button" class="btn secondary" id="bspAiDocPreviewToggle">معاينة مباشرة</button></div>
+    <div id="bspAiDocPreview" hidden style="white-space:pre-wrap;background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:16px;line-height:2;margin-top:10px;color:#17243a"></div>
     <div class="actions"><button type="button" class="btn" id="bspAiDocPrint">طباعة / حفظ PDF</button><button type="button" class="btn secondary" id="bspAiDocDownload">تنزيل TXT</button><button type="button" class="btn secondary" id="bspAiDocClose">إغلاق المحرر</button></div>
     <p class="muted">راجع البيانات والأسماء والجهة الإدارية قبل الطباعة. لا يتم حفظ الوثيقة تلقائياً في ملف الزبون في هذه المرحلة.</p>
    </section>
@@ -6537,6 +6539,12 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
    if(!lastAnswer.trim()){status.textContent='اطلب من المساعد إنشاء الوثيقة أولاً، ثم اضغط هنا.';return;}
    docText.value=lastAnswer;editor.hidden=false;docText.focus();status.textContent='تم نقل آخر رد إلى المحرر. يمكنك تعديله قبل الطباعة.';
   });
+  const count=document.getElementById('bspAiDocCount'),preview=document.getElementById('bspAiDocPreview');
+  const refreshDoc=()=>{const v=docText.value;count.textContent=v.trim().split(/\\s+/).filter(Boolean).length+' كلمة · '+v.length+' حرف';if(!preview.hidden)preview.textContent=v;};
+  docText.addEventListener('input',refreshDoc);
+  document.getElementById('bspAiDocDate')?.addEventListener('click',()=>{const d=new Date().toLocaleDateString('ar-DZ');docText.value+=(docText.value?'\\n':'')+'حرر في: '+d;refreshDoc();});
+  document.getElementById('bspAiDocCopy')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(docText.value);status.textContent='تم نسخ نص الوثيقة.';}catch(e){docText.focus();docText.select();status.textContent='حدّد النص وانسخه يدوياً.';}});
+  document.getElementById('bspAiDocPreviewToggle')?.addEventListener('click',()=>{preview.hidden=!preview.hidden;refreshDoc();});
   document.getElementById('bspAiDocClose')?.addEventListener('click',()=>editor.hidden=true);
   document.getElementById('bspAiDocPrint')?.addEventListener('click',()=>{
    const w=window.open('','_blank');if(!w){status.textContent='اسمح بفتح النوافذ المنبثقة للطباعة.';return;}
