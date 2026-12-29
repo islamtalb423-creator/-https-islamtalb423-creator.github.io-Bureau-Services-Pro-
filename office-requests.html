@@ -180,6 +180,7 @@ $("themeToggle").addEventListener("click",()=>{
  try{localStorage.setItem("bsp-office-theme",next);}catch(e){}
 });
 let rows=[],files=[],catalogRows=[],currentSession=null,selectedRequestCode="",selectedFileId="",selectedCustomerId="",lastLoadedToken="",lastSyncAt=0,knownRequestCodes=new Set(),installPrompt=null,swRegistration=null;let autoAccepting=false;
+let ocrFindingsByRequest={};
 const states=[["new","جديد"],["reviewing","قيد المراجعة"],["waiting_documents","انتظار الوثائق"],["accepted","مقبول"],["in_progress","قيد المعالجة"],["ready","جاهز"],["completed","مكتمل"],["rejected","مرفوض"]];
 const statusName=s=>(states.find(x=>x[0]===s)||[s,s])[1];
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -525,6 +526,136 @@ function renderRequest(){function printIntakeReceipt(r){
  $("whatsappReject").onclick=()=>openWa(waBase+"نعتذر، تعذر قبول طلبك لخدمة "+r.service_title+". السبب: "+(r.rejection_reason||r.admin_note||"يرجى التواصل مع المكتب")+". رقم التتبع: "+r.tracking_code+".");
  loadRequestDocuments(r.tracking_code);
 }
+
+function bspLoadOcrScript(src,globalName){
+ const key="__bspLoad_"+globalName;
+ if(window[globalName])return Promise.resolve(window[globalName]);
+ if(window[key])return window[key];
+ window[key]=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src=src;script.async=true;
+  script.onload=()=>window[globalName]?resolve(window[globalName]):reject(new Error("تعذر تهيئة مكتبة الفحص."));
+  script.onerror=()=>reject(new Error("تعذر تحميل مكتبة الفحص. تحقق من اتصال الإنترنت."));
+  document.head.appendChild(script);
+ });
+ return window[key];
+}
+async function bspGetTesseract(){
+ return bspLoadOcrScript("https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js","Tesseract");
+}
+async function bspGetPdfJs(){
+ const lib=await bspLoadOcrScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","pdfjsLib");
+ if(lib&&lib.GlobalWorkerOptions)lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+ return lib;
+}
+function bspClassifyOcrDocument(rawText){
+ const text=receptionNormalize(rawText||"");
+ const rules=[
+  {type:"بطاقة التعريف الوطنية",patterns:[/بطاقه.{0,16}تعريف/,/carte nationale d identite/,/carte d identite/,/cni/]},
+  {type:"شهادة ميلاد",patterns:[/شهاده.{0,10}ميلاد/,/extrait de naissance/,/acte de naissance/]},
+  {type:"شهادة إقامة",patterns:[/شهاده.{0,10}اقامه/,/certificat de residence/,/justificatif de domicile/]},
+  {type:"شهادة عائلية",patterns:[/شهاده.{0,10}عائليه/,/fiche familiale/,/livret de famille/]},
+  {type:"شهادة مدرسية",patterns:[/شهاده.{0,10}مدرسيه/,/certificat de scolarite/,/attestation de scolarite/]},
+  {type:"شهادة عمل",patterns:[/شهاده.{0,10}عمل/,/certificat de travail/,/attestation de travail/]},
+  {type:"كشف الراتب",patterns:[/كشف.{0,10}راتب/,/fiche de paie/,/bulletin de salaire/]},
+  {type:"جواز سفر",patterns:[/جواز.{0,8}سفر/,/passeport/]},
+  {type:"صورة شمسية",patterns:[/صوره.{0,8}شمسيه/,/photo d identite/]},
+  {type:"عقد زواج",patterns:[/عقد.{0,8}زواج/,/acte de mariage/,/extrait de mariage/]},
+  {type:"شهادة عدم العمل",patterns:[/شهاده.{0,12}عدم.{0,8}عمل/,/certificat de non activite/,/attestation de non travail/]}
+ ];
+ for(const rule of rules){if(rule.patterns.some(pattern=>pattern.test(text)))return rule.type;}
+ return "";
+}
+function bspDocMatchesRequired(detected,required){
+ const a=receptionNormalize(detected||""),b=receptionNormalize(required||"");
+ if(!a||!b)return false;
+ if(a===b||a.includes(b)||b.includes(a))return true;
+ const groups=[
+  ["بطاقة التعريف الوطنية","بطاقة التعريف","بطاقة وطنية","carte nationale d identite","carte d identite","cni"],
+  ["شهادة ميلاد","extrait de naissance","acte de naissance"],
+  ["شهادة إقامة","شهادة اقامة","certificat de residence","justificatif de domicile"],
+  ["شهادة عائلية","fiche familiale","livret de famille"],
+  ["شهادة مدرسية","certificat de scolarite","attestation de scolarite"],
+  ["شهادة عمل","certificat de travail","attestation de travail"],
+  ["كشف الراتب","fiche de paie","bulletin de salaire"],
+  ["جواز سفر","passeport"],
+  ["صورة شمسية","photo d identite"],
+  ["عقد زواج","acte de mariage","extrait de mariage"],
+  ["شهادة عدم العمل","certificat de non activite","attestation de non travail"]
+ ];
+ const group=groups.find(items=>items.some(item=>{const n=receptionNormalize(item);return a.includes(n)||n.includes(a);}));
+ return !!group&&group.some(item=>{const n=receptionNormalize(item);return b.includes(n)||n.includes(b);});
+}
+function bspRenderOcrSummary(code,required){
+ const root=$("ocrReviewSummary");if(!root)return;
+ const findings=Object.values(ocrFindingsByRequest[code]||{});
+ if(!findings.length){root.innerHTML="<strong>الفحص البصري المحلي</strong><p class='muted'>لم يتم فحص أي وثيقة بعد. النتائج لا تُحفظ ولا تُرسل للخادم.</p>";return;}
+ const recognized=findings.filter(x=>x.type);
+ const matched=(Array.isArray(required)?required:[]).filter(req=>recognized.some(x=>bspDocMatchesRequired(x.type,req)));
+ const lines=recognized.map(x=>"<li>"+esc(x.fileName)+": "+esc(x.type)+" · ثقة القراءة "+Math.round(x.confidence)+"%</li>").join("");
+ const unmatched=Array.isArray(required)?required.filter(req=>!matched.includes(req)):[];
+ root.innerHTML="<strong>نتيجة الفحص البصري المحلي</strong><p>تم التعرف على "+recognized.length+" وثيقة من أصل "+findings.length+" وثائق تم فحصها. تطابق مبدئي مع "+matched.length+" من "+(required||[]).length+" وثائق الكتالوج.</p>"+(lines?"<ul>"+lines+"</ul>":"<p>لم يتم التعرف بوضوح على نوع أي وثيقة.</p>")+(unmatched.length?"<p class='muted'>لم يظهر تطابق OCR لهذه العناصر في الوثائق المفحوصة: "+esc(unmatched.join("، "))+". هذا لا يثبت أنها ناقصة.</p>":"") +"<p class='muted'>النتيجة آلية أولية؛ راجع الصور والوثائق الأصلية يدوياً. لم يتم استخراج أو حفظ أرقام تعريف أو بيانات شخصية.</p>";
+}
+async function bspRunDocumentOcr(doc,index,required,code,button){
+ const status=$("bspOcrStatus"+index);
+ if(!doc||!doc.signed_url)return;
+ if(Number(doc.file_size)>15*1024*1024){if(status)status.textContent="الملف أكبر من 15 MB؛ لا يمكن فحصه بهذه المرحلة.";return;}
+ if(button)button.disabled=true;
+ if(status)status.textContent="جارٍ تجهيز الفحص المحلي...";
+ let worker=null,pdf=null;
+ try{
+  const response=await fetch(doc.signed_url,{mode:"cors"});
+  if(!response.ok)throw new Error("تعذر تنزيل الوثيقة من التخزين (HTTP "+response.status+").");
+  const blob=await response.blob();
+  if(blob.size>15*1024*1024)throw new Error("حجم الملف يتجاوز 15 MB.");
+  const Tesseract=await bspGetTesseract();
+  worker=await Tesseract.createWorker(["ara","fra","eng"],1,{logger:m=>{
+   if(!status)return;
+   if(m.status==="recognizing text")status.textContent="قراءة النص محلياً: "+Math.round((m.progress||0)*100)+"%";
+   else if(m.status)status.textContent="تهيئة محرك القراءة: "+m.status;
+  }});
+  let recognizedText="",confidenceTotal=0,confidenceCount=0;
+  if(doc.mime_type==="application/pdf"||String(doc.file_name||"").toLowerCase().endsWith(".pdf")){
+   const pdfjs=await bspGetPdfJs();
+   pdf=await pdfjs.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+   const pages=Math.min(pdf.numPages,2);
+   for(let pageNumber=1;pageNumber<=pages;pageNumber++){
+    if(status)status.textContent="قراءة صفحة PDF "+pageNumber+" من "+pages+"...";
+    const page=await pdf.getPage(pageNumber);
+    const base=page.getViewport({scale:1});
+    const scale=Math.min(1.6,1800/Math.max(base.width,base.height));
+    const viewport=page.getViewport({scale:scale});
+    const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    await page.render({canvasContext:ctx,viewport:viewport}).promise;
+    const result=await worker.recognize(canvas);
+    recognizedText+="\n"+(result.data.text||"");
+    confidenceTotal+=Number(result.data.confidence||0);confidenceCount++;
+    canvas.width=1;canvas.height=1;
+   }
+  }else if(String(doc.mime_type||"").startsWith("image/")){
+   if(status)status.textContent="قراءة الصورة محلياً...";
+   const result=await worker.recognize(blob);
+   recognizedText=result.data.text||"";
+   confidenceTotal=Number(result.data.confidence||0);confidenceCount=1;
+  }else{
+   throw new Error("هذه المرحلة تدعم الصور وملفات PDF فقط.");
+  }
+  const confidence=confidenceCount?confidenceTotal/confidenceCount:0;
+  const type=confidence>=35?bspClassifyOcrDocument(recognizedText):"";
+  if(!ocrFindingsByRequest[code])ocrFindingsByRequest[code]={};
+  ocrFindingsByRequest[code][String(doc.id||doc.file_name||index)]={type:type,confidence:confidence,fileName:doc.file_name||("وثيقة "+(index+1))};
+  if(status)status.textContent=type?"تم التعرف مبدئياً: "+type+" ("+Math.round(confidence)+"%)":confidence<35?"القراءة ضعيفة؛ أعد تصوير الوثيقة بوضوح.":"تمت القراءة، لكن نوع الوثيقة غير واضح في القواعد الحالية.";
+  bspRenderOcrSummary(code,required);
+ }catch(error){
+  if(status)status.textContent="تعذر الفحص: "+(error.message||"خطأ غير معروف");
+ }finally{
+  if(worker){try{await worker.terminate();}catch(e){}}
+  if(pdf){try{await pdf.destroy();}catch(e){}}
+  if(button)button.disabled=false;
+ }
+}
+
 async function loadRequestDocuments(code){
  const root=$("requestDocuments");if(!root)return;
  root.innerHTML='<span class="muted">جارٍ تحميل الوثائق...</span>';
@@ -538,9 +669,12 @@ async function loadRequestDocuments(code){
   const checklistHtml=!required.length?'<div class="notice">لم تُضبط قائمة الوثائق المطلوبة لهذه الخدمة بعد. أضفها من تبويب كتالوج الخدمات حتى يتم كشف النواقص تلقائياً.</div>':'<div class="detail-grid" style="margin:8px 0">'+required.map(x=>{const absent=missing.some(m=>String(m).trim()===String(x).trim());return '<div class="detail-cell"><strong>'+(absent?'◻ ':'✓ ')+esc(x)+'</strong><small>'+(absent?'لم تُرفع بعد':'تم استلام الوثيقة')+'</small></div>';}).join("")+'</div>'+(missing.length?'<div class="notice err">عدد الوثائق الناقصة: '+missing.length+'</div>':'<div class="notice ok">اكتملت الوثائق المطلوبة حسب قائمة الخدمة.</div>');
   const docsHtml=docs.length?docs.map((d,i)=>{
    const preview=d.upload_status==="uploaded"&&d.signed_url?(d.mime_type.startsWith("image/")?'<img src="'+esc(d.signed_url)+'" alt="'+esc(d.file_name)+'" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px">':d.mime_type==="application/pdf"?'<iframe src="'+esc(d.signed_url)+'" title="'+esc(d.file_name)+'" style="width:100%;height:230px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></iframe>':''):'';
-   return '<article class="req"><div class="row"><strong>'+esc(d.file_name)+'</strong><span class="'+(d.upload_status==="uploaded"?"tag green":"tag orange")+'">'+(d.upload_status==="uploaded"?"مرفوع":"في انتظار الرفع")+'</span></div><p class="muted">'+esc(d.document_type)+' · '+esc((Number(d.file_size)/1024/1024).toFixed(2))+' MB · '+esc(d.mime_type)+'</p>'+preview+(d.signed_url?'<div class="actions"><a class="soft small" href="'+esc(d.signed_url)+'" target="_blank" rel="noopener">فتح / تنزيل</a></div>':'')+'</article>';
+   const canOcr=d.upload_status==="uploaded"&&d.signed_url&&(String(d.mime_type||"").startsWith("image/")||d.mime_type==="application/pdf"||String(d.file_name||"").toLowerCase().endsWith(".pdf"));
+   const ocrAction=canOcr?'<div class="actions"><button class="soft small bsp-ocr-btn" data-ocr-index="'+i+'" type="button">🔎 فحص الوثيقة محلياً</button><span class="muted" id="bspOcrStatus'+i+'">OCR تجريبي — لا يتم إرسال الصورة إلى الذكاء الاصطناعي.</span></div>':'';
+   return '<article class="req"><div class="row"><strong>'+esc(d.file_name)+'</strong><span class="'+(d.upload_status==="uploaded"?"tag green":"tag orange")+'">'+(d.upload_status==="uploaded"?"مرفوع":"في انتظار الرفع")+'</span></div><p class="muted">'+esc(d.document_type)+' · '+esc((Number(d.file_size)/1024/1024).toFixed(2))+' MB · '+esc(d.mime_type)+'</p>'+preview+ocrAction+(d.signed_url?'<div class="actions"><a class="soft small" href="'+esc(d.signed_url)+'" target="_blank" rel="noopener">فتح / تنزيل</a></div>':'')+'</article>';
   }).join(""):'<div class="empty">لا توجد وثائق مرفقة بهذا الطلب.</div>';
-  root.innerHTML='<strong>قائمة الوثائق المطلوبة</strong>'+checklistHtml+'<div class="row"><strong>المرفقات ('+uploaded.length+')</strong>'+(uploaded.length?'<button id="downloadAllDocs" class="soft small" type="button">⬇ تحميل جميع الوثائق ZIP</button>':'')+'</div><div class="list">'+docsHtml+'</div>';
+  root.innerHTML='<strong>قائمة الوثائق المطلوبة</strong>'+checklistHtml+'<div class="row"><strong>المرفقات ('+uploaded.length+')</strong>'+(uploaded.length?'<button id="downloadAllDocs" class="soft small" type="button">⬇ تحميل جميع الوثائق ZIP</button>':'')+'</div><div class="list">'+docsHtml+'</div><div id="ocrReviewSummary" class="notice" style="margin-top:12px"><strong>الفحص البصري المحلي</strong><p class="muted">يمكن فحص الصور وملفات PDF دون إرسال محتواها إلى Gemini. النتائج مؤقتة وتحتاج مراجعة الموظف.</p></div>';
+  root.querySelectorAll(".bsp-ocr-btn").forEach(button=>button.addEventListener("click",()=>{const index=Number(button.dataset.ocrIndex);bspRunDocumentOcr(docs[index],index,required,code,button);}));
   const zipButton=$("downloadAllDocs");
   if(zipButton)zipButton.onclick=async()=>{
    zipButton.disabled=true;zipButton.textContent="جارٍ تجهيز ZIP...";
