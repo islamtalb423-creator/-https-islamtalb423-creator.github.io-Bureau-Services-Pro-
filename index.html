@@ -220,6 +220,11 @@ main{max-width:1120px;padding:17px 15px 28px}
 @media(max-width:380px){main{padding:12px 11px 24px}.welcome{font-size:21px}.stat{padding:12px 10px}.stat strong{font-size:21px}.nav-btn{font-size:9px}.nav-btn b{font-size:20px}#home .section-title+ .card .actions .btn{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 
+
+/* BSP Smart Assistant */
+.bsp-ai-launch{background:linear-gradient(135deg,#10243e,#2457d6)!important;color:#fff!important;border:1px solid #4775df!important}
+.bsp-ai-launch b{font-size:22px}.bsp-ai-modal{position:fixed;inset:0;z-index:1200;background:#0b1830a8;display:none;align-items:flex-end;justify-content:center;padding:12px}.bsp-ai-modal.open{display:flex}.bsp-ai-panel{width:min(100%,680px);max-height:min(86dvh,780px);background:var(--white,#fff);color:var(--text,#17243a);border-radius:22px 22px 16px 16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px #06142d55}.bsp-ai-head{padding:15px 17px;background:linear-gradient(120deg,#10243e,#2457d6);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}.bsp-ai-head small{display:block;opacity:.8;margin-top:4px}.bsp-ai-close{background:#ffffff20;border:1px solid #ffffff45;color:#fff;border-radius:10px;padding:8px 12px}.bsp-ai-status{padding:9px 14px;background:#f2f6ff;color:#38527d;font-size:12px;border-bottom:1px solid #e4eaf4}.bsp-ai-messages{padding:14px;overflow:auto;min-height:180px;flex:1;display:flex;flex-direction:column;gap:10px}.bsp-ai-msg{max-width:92%;padding:11px 13px;border-radius:14px;line-height:1.7;white-space:pre-wrap;font-size:14px}.bsp-ai-msg.assistant{background:#f1f5fb;align-self:flex-start;border-bottom-right-radius:4px}.bsp-ai-msg.user{background:#2457d6;color:#fff;align-self:flex-end;border-bottom-left-radius:4px}.bsp-ai-shortcuts{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 11px}.bsp-ai-shortcuts button{border:1px solid #dce5f2;background:#f8faff;color:#29466e;border-radius:18px;padding:7px 10px;font-size:12px}.bsp-ai-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #e5eaf1}.bsp-ai-compose input{flex:1;min-width:0;border:1px solid #dce4ef;border-radius:12px;padding:12px;font-size:14px;background:var(--white,#fff);color:var(--text,#17243a)}.bsp-ai-compose button{border:0;background:#2457d6;color:#fff;border-radius:12px;padding:0 17px;font-weight:700}.bsp-ai-note{font-size:11px;color:#7b8798;padding:0 14px 12px;line-height:1.5}
+@media(min-width:700px){.bsp-ai-modal{align-items:center}.bsp-ai-panel{border-radius:22px}}
 </style>
 </head>
 <body>
@@ -1065,6 +1070,18 @@ main{max-width:1120px;padding:17px 15px 28px}
  </div>
 </div>
 
+
+
+<div id="bspAiModal" class="bsp-ai-modal no-print" role="dialog" aria-modal="true" aria-labelledby="bspAiTitle" onclick="if(event.target===this)closeBspAssistant()">
+ <section class="bsp-ai-panel">
+  <header class="bsp-ai-head"><div><strong id="bspAiTitle">✦ مساعد المكتب</strong><small>مساعد تجريبي · يعمل دون إرسال بيانات الزبائن للخارج</small></div><button class="bsp-ai-close" onclick="closeBspAssistant()" aria-label="إغلاق">✕</button></header>
+  <div class="bsp-ai-status" id="bspAiStatus">الوضع الحالي: مساعد إرشادي محلي. ربط نموذج ذكاء اصطناعي خارجي لم يُفعّل بعد.</div>
+  <div id="bspAiMessages" class="bsp-ai-messages" aria-live="polite"><div class="bsp-ai-msg assistant">مرحبا! نقدر نعاونك في استعمال Bureau Services Pro، تنظيم الطلبات، الوثائق، ملفات الزبائن والتقارير. اختار اقتراح أو اكتب سؤالك.</div></div>
+  <div class="bsp-ai-shortcuts"><button onclick="bspAiQuick('كيفاش نعالج طلب زبون من البداية للنهاية؟')">معالجة طلب</button><button onclick="bspAiQuick('كيف ننظم وثائق الزبون؟')">تنظيم الوثائق</button><button onclick="bspAiQuick('كيف نكتب طلب خطي؟')">طلب خطي</button><button onclick="bspAiQuick('كيف نراجع نشاط المكتب؟')">تقارير المكتب</button></div>
+  <form class="bsp-ai-compose" onsubmit="event.preventDefault();bspAiSend()"><input id="bspAiInput" autocomplete="off" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><button type="submit">إرسال</button></form>
+  <div class="bsp-ai-note">تنبيه: هذه النسخة تقدم إرشادات محلية محدودة وليست نموذج AI متصلاً. لا تعتمد على اقتراحاتها كقرار إداري نهائي، وراجع المعلومات قبل استعمالها.</div>
+ </section>
+</div>
 
 <div id="editModal" class="modal-backdrop no-print" onclick="if(event.target===this)closeEditModal()">
  <div class="modal-card">
@@ -6438,5 +6455,31 @@ const oldDelete=window.xDel;window.xDel=function(key,id){if(key==="pricingCatalo
 authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bspCatalogLogin").style.display="none";$("bspCatalogEmail").readOnly=true;syncAll();}});
 })();
 </script>
+
+<script>
+/* BSP Smart Assistant - safe local pilot; external model integration is intentionally not enabled yet. */
+(function(){
+ const modal=document.getElementById('bspAiModal');
+ const box=document.getElementById('bspAiMessages');
+ const input=document.getElementById('bspAiInput');
+ if(!modal||!box||!input)return;
+ function add(text,who){const el=document.createElement('div');el.className='bsp-ai-msg '+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;}
+ function answer(q){const t=String(q||'').toLowerCase();
+  if(/طلب|معالج|حالة|جديد|جاهز|مكتمل/.test(t))return 'لمعالجة طلب بشكل منظم:\n1) افتح قسم الملفات والطلبات أو طلبات الزبائن.\n2) راجع بيانات الزبون والوثائق المرفقة.\n3) حدّد الحالة المناسبة وسبب الرفض إن وجد.\n4) سجّل الملاحظات الداخلية والتاريخ المتوقع.\n5) راجع النتيجة قبل تحويل الطلب إلى مكتمل.\nالمساعد لا يغيّر حالة الطلب نيابةً عنك.';
+  if(/وثيق|ملف|سكان|scan|pdf/.test(t))return 'لتنظيم الوثائق: افتح ملف الزبون، احتفظ بالملفات الأصلية، سمِّ كل وثيقة باسم واضح، ثم صنّفها حسب نوع الخدمة والتاريخ. قبل مشاركة أو طباعة أي وثيقة، تأكد من هوية صاحب الملف ومن صحة المحتوى.';
+  if(/خطي|رسالة|طلب|فرنسي|فرنسية/.test(t))return 'نقدر نعاونك في صياغة طلب خطي. جهّز الجهة الموجّه إليها، موضوع الطلب، اسم صاحب الطلب، والوقائع الصحيحة فقط. لا نخترع معلومات شخصية أو قانونية؛ راجع النص والجهة المختصة قبل الطباعة.';
+  if(/تقرير|مداخيل|مصاريف|نشاط|ربح|مالي/.test(t))return 'لمراجعة نشاط المكتب، افتح التقارير والزبائن ثم حدّد الفترة. قارن التحصيلات المسجلة بالمصاريف المسجلة، وراجع العمليات الناقصة أو المكررة. الأرقام تعتمد على ما تم تسجيله فعلياً داخل التطبيق.';
+  if(/زبون|هاتف|عميل|عملا/.test(t))return 'افتح التقارير والزبائن ثم ابحث باسم الزبون أو رقم هاتفه. استعمل ملفاً موحداً لكل زبون، وتأكد من مطابقة رقم الهاتف قبل ربط طلب جديد بملف قديم.';
+  if(/مساعدة|واش تقدر|شنو|مهامك|تقدر/.test(t))return 'نقدر حالياً نشرح لك أقسام المكتب، نقترح خطوات معالجة الطلبات، ونساعدك في تنظيم الوثائق والتقارير. الربط بنموذج AI خارجي ما زال غير مفعّل، لذلك لا أدّعي أنني أفهم كل سؤال أو أقرأ الوثائق آلياً.';
+  return 'فهمت سؤالك، لكن النسخة الحالية ما زالت مساعداً إرشادياً محدوداً وليست نموذج ذكاء اصطناعي متصلاً. جرّب تسأل عن معالجة الطلبات، تنظيم الوثائق، الطلب الخطي، ملفات الزبائن أو التقارير. المرحلة القادمة هي ربط نموذج AI من خلال خادم آمن بعد إعداد مفتاح الخدمة.';
+ }
+ window.openBspAssistant=function(){modal.classList.add('open');input.focus();};
+ window.closeBspAssistant=function(){modal.classList.remove('open');};
+ window.bspAiSend=function(){const q=input.value.trim();if(!q)return;add(q,'user');input.value='';setTimeout(()=>add(answer(q),'assistant'),120);};
+ window.bspAiQuick=function(q){input.value=q;window.bspAiSend();};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))window.closeBspAssistant();});
+})();
+</script>
+
 </body>
 </html>
