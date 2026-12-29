@@ -225,6 +225,7 @@ main{max-width:1120px;padding:17px 15px 28px}
 .bsp-ai-launch{background:linear-gradient(135deg,#10243e,#2457d6)!important;color:#fff!important;border:1px solid #4775df!important}
 .bsp-ai-launch b{font-size:22px}.bsp-ai-modal{position:fixed;inset:0;z-index:1200;background:#0b1830a8;display:none;align-items:flex-end;justify-content:center;padding:12px}.bsp-ai-modal.open{display:flex}.bsp-ai-panel{width:min(100%,680px);max-height:min(86dvh,780px);background:var(--white,#fff);color:var(--text,#17243a);border-radius:22px 22px 16px 16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px #06142d55}.bsp-ai-head{padding:15px 17px;background:linear-gradient(120deg,#10243e,#2457d6);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}.bsp-ai-head small{display:block;opacity:.8;margin-top:4px}.bsp-ai-close{background:#ffffff20;border:1px solid #ffffff45;color:#fff;border-radius:10px;padding:8px 12px}.bsp-ai-status{padding:9px 14px;background:#f2f6ff;color:#38527d;font-size:12px;border-bottom:1px solid #e4eaf4}.bsp-ai-messages{padding:14px;overflow:auto;min-height:180px;flex:1;display:flex;flex-direction:column;gap:10px}.bsp-ai-msg{max-width:92%;padding:11px 13px;border-radius:14px;line-height:1.7;white-space:pre-wrap;font-size:14px}.bsp-ai-msg.assistant{background:#f1f5fb;align-self:flex-start;border-bottom-right-radius:4px}.bsp-ai-msg.user{background:#2457d6;color:#fff;align-self:flex-end;border-bottom-left-radius:4px}.bsp-ai-shortcuts{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 11px}.bsp-ai-shortcuts button{border:1px solid #dce5f2;background:#f8faff;color:#29466e;border-radius:18px;padding:7px 10px;font-size:12px}.bsp-ai-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #e5eaf1}.bsp-ai-compose input{flex:1;min-width:0;border:1px solid #dce4ef;border-radius:12px;padding:12px;font-size:14px;background:var(--white,#fff);color:var(--text,#17243a)}.bsp-ai-compose button{border:0;background:#2457d6;color:#fff;border-radius:12px;padding:0 17px;font-weight:700}.bsp-ai-note{font-size:11px;color:#7b8798;padding:0 14px 12px;line-height:1.5}
 @media(min-width:700px){.bsp-ai-modal{align-items:center}.bsp-ai-panel{border-radius:22px}}
+.bsp-ai-document-tools{border-top:1px solid #e5ebf4;margin-top:12px;padding-top:12px}.bsp-ai-document-tools [hidden]{display:none!important}#bspAiDocEditor textarea{width:100%;border:1px solid #dbe3ef;border-radius:12px;padding:12px;background:#fff;color:#17243a;direction:rtl}
 </style>
 </head>
 <body>
@@ -1080,7 +1081,16 @@ main{max-width:1120px;padding:17px 15px 28px}
   <div id="bspAiMessages" class="bsp-ai-messages" aria-live="polite"><div class="bsp-ai-msg assistant">مرحبا! نقدر نعاونك في استعمال Bureau Services Pro، تنظيم الطلبات، الوثائق، ملفات الزبائن والتقارير. اختار اقتراح أو اكتب سؤالك.</div></div>
   <div class="bsp-ai-shortcuts"><button onclick="bspAiQuick('كيفاش نعالج طلب زبون من البداية للنهاية؟')">معالجة طلب</button><button onclick="bspAiQuick('كيف ننظم وثائق الزبون؟')">تنظيم الوثائق</button><button onclick="bspAiQuick('كيف نكتب طلب خطي؟')">طلب خطي</button><button onclick="bspAiQuick('كيف نراجع نشاط المكتب؟')">تقارير المكتب</button></div>
   <form class="bsp-ai-compose" onsubmit="event.preventDefault();bspAiSend()"><input id="bspAiInput" autocomplete="off" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><button type="submit">إرسال</button></form>
-  <div class="bsp-ai-note">تنبيه: هذه النسخة تقدم إرشادات محلية محدودة وليست نموذج AI متصلاً. لا تعتمد على اقتراحاتها كقرار إداري نهائي، وراجع المعلومات قبل استعمالها.</div>
+  <div class="bsp-ai-document-tools">
+   <div class="actions"><button type="button" class="btn small secondary" id="bspAiMakeDoc">إنشاء وثيقة من آخر رد</button></div>
+   <section id="bspAiDocEditor" hidden style="margin-top:12px">
+    <div class="field"><label for="bspAiDocTitle">عنوان الوثيقة</label><input id="bspAiDocTitle" value="طلب خطي"></div>
+    <div class="field"><label for="bspAiDocText">محتوى الوثيقة — قابل للتعديل</label><textarea id="bspAiDocText" rows="12" style="min-height:240px;line-height:1.9"></textarea></div>
+    <div class="actions"><button type="button" class="btn" id="bspAiDocPrint">طباعة / حفظ PDF</button><button type="button" class="btn secondary" id="bspAiDocDownload">تنزيل TXT</button><button type="button" class="btn secondary" id="bspAiDocClose">إغلاق المحرر</button></div>
+    <p class="muted">راجع البيانات والأسماء والجهة الإدارية قبل الطباعة. لا يتم حفظ الوثيقة تلقائياً في ملف الزبون في هذه المرحلة.</p>
+   </section>
+  </div>
+  <div class="bsp-ai-note">المساعد متصل بخدمة AI عبر خادم آمن. راجع كل وثيقة قبل اعتمادها.</div>
  </section>
 </div>
 
@@ -6518,6 +6528,29 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
   }finally{busy=false;if(sendBtn)sendBtn.disabled=false;input.focus();}
  };
  window.bspAiQuick=function(q){input.value=q;window.bspAiSend();};
+ 
+ let lastAnswer='';
+ const makeDoc=document.getElementById('bspAiMakeDoc'),editor=document.getElementById('bspAiDocEditor');
+ const docText=document.getElementById('bspAiDocText'),docTitle=document.getElementById('bspAiDocTitle');
+ if(makeDoc&&editor&&docText){
+  makeDoc.addEventListener('click',()=>{
+   if(!lastAnswer.trim()){status.textContent='اطلب من المساعد إنشاء الوثيقة أولاً، ثم اضغط هنا.';return;}
+   docText.value=lastAnswer;editor.hidden=false;docText.focus();status.textContent='تم نقل آخر رد إلى المحرر. يمكنك تعديله قبل الطباعة.';
+  });
+  document.getElementById('bspAiDocClose')?.addEventListener('click',()=>editor.hidden=true);
+  document.getElementById('bspAiDocPrint')?.addEventListener('click',()=>{
+   const w=window.open('','_blank');if(!w){status.textContent='اسمح بفتح النوافذ المنبثقة للطباعة.';return;}
+   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+   w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>'+esc(docTitle.value||'وثيقة')+'</title><style>body{font-family:Arial,Tahoma,sans-serif;padding:28px;line-height:2;color:#111}h2{text-align:center;margin-bottom:28px}pre{white-space:pre-wrap;font:16px/2 Arial,Tahoma,sans-serif}</style><h2>'+esc(docTitle.value||'وثيقة')+'</h2><pre>'+esc(docText.value)+'</pre><script>window.onload=()=>window.print()<\/script></html>');w.document.close();
+  });
+  document.getElementById('bspAiDocDownload')?.addEventListener('click',()=>{
+   const blob=new Blob(['\ufeff'+(docTitle.value||'وثيقة')+'\n\n'+docText.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=(docTitle.value||'وثيقة').replace(/[\\/:*?"<>|]/g,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+ }
+ const originalSend=window.bspAiSend;
+ window.bspAiSend=async function(){const before=box.children.length;await originalSend();const messages=box.querySelectorAll('.bsp-ai-msg.assistant');const latest=messages[messages.length-1];if(latest&&!/جاري التفكير|تعذر الاتصال|سجّل الدخول|لم يصل رد|الخادم جاهز/.test(latest.textContent)){lastAnswer=latest.textContent;}};
+
  status.textContent='المساعد متصل بالخادم الآمن؛ يلزم ضبط مفتاح مزود AI لتفعيل الردود.';
 })();
 </script>
