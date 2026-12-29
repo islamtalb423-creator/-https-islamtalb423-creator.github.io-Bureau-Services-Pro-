@@ -537,7 +537,7 @@ function bspLoadOcrScript(src,globalName){
   script.onload=()=>window[globalName]?resolve(window[globalName]):reject(new Error("تعذر تهيئة مكتبة الفحص."));
   script.onerror=()=>reject(new Error("تعذر تحميل مكتبة الفحص. تحقق من اتصال الإنترنت."));
   document.head.appendChild(script);
- });
+ }).catch(error=>{delete window[key];throw error;});
  return window[key];
 }
 async function bspGetTesseract(){
@@ -673,7 +673,7 @@ async function loadRequestDocuments(code){
    const ocrAction=canOcr?'<div class="actions"><button class="soft small bsp-ocr-btn" data-ocr-index="'+i+'" type="button">🔎 فحص الوثيقة محلياً</button><span class="muted" id="bspOcrStatus'+i+'">OCR تجريبي — لا يتم إرسال الصورة إلى الذكاء الاصطناعي.</span></div>':'';
    return '<article class="req"><div class="row"><strong>'+esc(d.file_name)+'</strong><span class="'+(d.upload_status==="uploaded"?"tag green":"tag orange")+'">'+(d.upload_status==="uploaded"?"مرفوع":"في انتظار الرفع")+'</span></div><p class="muted">'+esc(d.document_type)+' · '+esc((Number(d.file_size)/1024/1024).toFixed(2))+' MB · '+esc(d.mime_type)+'</p>'+preview+ocrAction+(d.signed_url?'<div class="actions"><a class="soft small" href="'+esc(d.signed_url)+'" target="_blank" rel="noopener">فتح / تنزيل</a></div>':'')+'</article>';
   }).join(""):'<div class="empty">لا توجد وثائق مرفقة بهذا الطلب.</div>';
-  root.innerHTML='<strong>قائمة الوثائق المطلوبة</strong>'+checklistHtml+'<div class="row"><strong>المرفقات ('+uploaded.length+')</strong>'+(uploaded.length?'<button id="downloadAllDocs" class="soft small" type="button">⬇ تحميل جميع الوثائق ZIP</button>':'')+'</div><div class="list">'+docsHtml+'</div><div id="ocrReviewSummary" class="notice" style="margin-top:12px"><strong>الفحص البصري المحلي</strong><p class="muted">يمكن فحص الصور وملفات PDF دون إرسال محتواها إلى Gemini. النتائج مؤقتة وتحتاج مراجعة الموظف.</p></div>';
+  root.innerHTML='<strong>قائمة الوثائق المطلوبة</strong>'+checklistHtml+'<div class="row"><strong>المرفقات ('+uploaded.length+')</strong>'+(uploaded.length?'<button id="downloadAllDocs" class="soft small" type="button">⬇ تحميل جميع الوثائق ZIP</button>':'')+'</div><div class="list">'+docsHtml+'</div><div id="ocrReviewSummary" class="notice" style="margin-top:12px"><strong>الفحص البصري المحلي</strong><p class="muted">قراءة الصور وملفات PDF تتم محلياً دون إرسال محتواها إلى Gemini. يلزم اتصال إنترنت أول مرة لتنزيل محرك OCR وملفات اللغات؛ النتائج مؤقتة وتحتاج مراجعة الموظف.</p></div>';
   root.querySelectorAll(".bsp-ocr-btn").forEach(button=>button.addEventListener("click",()=>{const index=Number(button.dataset.ocrIndex);bspRunDocumentOcr(docs[index],index,required,code,button);}));
   const zipButton=$("downloadAllDocs");
   if(zipButton)zipButton.onclick=async()=>{
