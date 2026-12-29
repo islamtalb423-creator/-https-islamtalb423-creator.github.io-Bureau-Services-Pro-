@@ -423,11 +423,12 @@ function setSession(s){
 async function loadAll(){await Promise.all([loadRequests(false),loadFiles(false)]);await loadCatalog();setSyncStatus("تمت مزامنة بيانات المكتب","ok");}
 $("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const form=e.currentTarget;
- const emailField=form.elements.namedItem("email")||$("email");
- const passwordField=form.elements.namedItem("password")||$("password");
- const email=String(emailField.value||"").trim();
- const password=String(passwordField.value||"");
+ const form=$("loginForm");
+ // Read actual DOM inputs directly to avoid mobile autofill/form-collection inconsistencies.
+ const emailField=document.getElementById("email");
+ const passwordField=document.getElementById("password");
+ const email=String(emailField?.value ?? "").trim();
+ const password=String(passwordField?.value ?? "");
  const b=e.submitter||form.querySelector('button[type="submit"]');
  const msg=$("loginMsg");
  if(!email||!password){
