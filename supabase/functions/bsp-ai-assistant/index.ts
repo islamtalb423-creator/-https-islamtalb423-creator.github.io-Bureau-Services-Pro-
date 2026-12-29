@@ -85,7 +85,7 @@ Deno.serve(async (req: Request) => {
       "لا تتخذ قرارات نيابة عن صاحب المكتب ولا تعدّل سجلات أو ترسل طلبات؛ أنت تقدم اقتراحات فقط.",
       "لا تطلب من المستخدم إرسال وثائق حساسة أو أرقام تعريف كاملة. عند الحاجة، انصح بإخفاء البيانات غير الضرورية.",
       contextLine
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
 
     const model = (Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite").replace(/[^a-zA-Z0-9._-]/g, "");
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
