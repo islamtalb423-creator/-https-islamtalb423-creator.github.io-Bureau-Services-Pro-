@@ -206,7 +206,8 @@ const receptionAliases=[
  {terms:["شهادة اقامة","شهادة السكن","اقامة","residence"],keys:["شهادة الإقامة","certificat de residence"]},
  {terms:["سوابق عدلية","صحيفة السوابق","casier","عدلية"],keys:["صحيفة السوابق العدلية","casier judiciaire"]},
  {terms:["طلب خطي","طلب مكتوب","demande manuscrite"],keys:["طلب خطي","demande"]},
- {terms:["سيرة ذاتية","cv","سيفي"],keys:["cv","سيرة ذاتية"]}
+ {terms:["سيرة ذاتية","cv","سيفي"],keys:["cv","سيرة ذاتية"]},
+ {terms:["منحة البطالة","منحه البطاله","بطالة","allocation chomage","allocation de chomage"],keys:["منحة البطالة","allocation chomage","allocation de chomage"]}
 ];
 function receptionFindServices(query){
  const q=receptionNormalize(query),tokens=q.split(" ").filter(x=>x.length>2&&!["نحب","اريد","بغيت","واش","كيفاش","عندي","من فضلك","ممكن","الخدمه","خدمه","نحتاج"].includes(x));
@@ -256,15 +257,26 @@ function receptionBuildSummary(){
  "القرار: يحتاج مراجعة موظف الاستقبال قبل اعتماد الملف."
  ].join("\n");
 }
+function receptionIsUnemploymentService(item){
+ const title=receptionNormalize(item?.title||"");
+ return title.includes("منحه البطاله")||title.includes("allocation chomage")||title.includes("allocation de chomage");
+}
 function receptionExplain(query){
  if(!catalogRows.length)return "الكتالوج مازال ما تحمّلش. حدّث قسم الكتالوج أولاً، ثم أعد المحاولة.";
  const matches=receptionFindServices(query);
  if(!matches.length)return "ما لقيتش خدمة مطابقة في الكتالوج. وضّح اسم الوثيقة أو الإجراء، أو أضف الخدمة إلى الكتالوج مع شروطها الموثوقة قبل استعمال المساعد.";
  if(matches.length>1&&(matches[0].score-matches[1].score)<3){
-  receptionState.matches=matches;receptionState.selected=null;
+  receptionState.query=query;receptionState.matches=matches;receptionState.selected=null;
   return "باش ما نختارش خدمة غلط، هاذي أقرب الاحتمالات:\n"+matches.map((m,i)=>(i+1)+") "+m.item.title).join("\n")+"\n\nاكتب رقم الخدمة المناسبة.";
  }
- receptionState.matches=matches;receptionState.selected=matches[0].item;
+ receptionState.query=query;receptionState.matches=matches;receptionState.selected=matches[0].item;
+ if(receptionIsUnemploymentService(matches[0].item)){
+  receptionState.procedure="استفسار/تسجيل";
+  const docs=Array.isArray(matches[0].item.required_documents)?matches[0].item.required_documents.filter(Boolean):[];
+  return "فهمت، تقصد خدمة التسجيل في منحة البطالة.\nنقدر نعاونك في تنظيم خطوات التسجيل، تحضير المعلومات الإدارية، ومراجعة الوثائق المسجلة في كتالوج المكتب."+
+   (docs.length?"\n\nالوثائق المسجلة في كتالوج المكتب:\n"+docs.map((d,i)=>(i+1)+". "+d).join("\n"):"\n\nما عندناش حالياً قائمة وثائق موثقة لهذه الخدمة في الكتالوج، لذلك ما نعطيكش قائمة بالتخمين.")+
+   "\n\nواش تحتاج بالضبط: شرح خطوات التسجيل، معرفة الشروط، ولا مراجعة الوثائق؟";
+ }
  const procedure=receptionProcedureFromText(query);receptionState.procedure=procedure;
  if(!procedure){
   return "فهمت بلي تقصد: "+matches[0].item.title+".\nقبل ما نعرض الوثائق، وضّح نوع الإجراء: أول مرة، تجديد، بدل ضائع، ولا بدل تالف؟";
@@ -273,6 +285,19 @@ function receptionExplain(query){
 }
 function receptionHandleReply(q){
  const normalized=receptionNormalize(q);
+ if(receptionState.selected&&receptionIsUnemploymentService(receptionState.selected)){
+  const docs=Array.isArray(receptionState.selected.required_documents)?receptionState.selected.required_documents.filter(Boolean):[];
+  if(/وثائق|ملف|اوراق|documents|pieces/.test(normalized)){
+   return docs.length?"الوثائق المسجلة في كتالوج المكتب:\\n"+docs.map((d,i)=>(i+1)+". "+d).join("\\n"):"ما كاش قائمة وثائق موثقة في كتالوج المكتب حالياً. ما نعطيكش قائمة بالتخمين؛ لازم نتحقق من المصدر الرسمي.";
+  }
+  if(/شروط|اهليه|مؤهل|condition|eligibil/.test(normalized)){
+   return "نقدر نعاونك نفهم شروط الاستفادة، لكن الشروط الحالية لازم تكون مؤكدة من مصدر رسمي. ما عندناش حالياً شروط موثقة لهذه الخدمة داخل الكتالوج، لذلك ما نأكدلكش الأهلية بالتخمين.";
+  }
+  if(/خطوات|كيفاش نسجل|التسجيل|منصه|المنصه|inscription|etapes/.test(normalized)){
+   return "نقدر نرافقك في تنظيم خطوات التسجيل، لكن قبل إعطاء خطوات نهائية لازم نتحقق من المنصة الرسمية وطريقة التسجيل المعمول بها حالياً. هل تحب نجهزلك قائمة متابعة عامة للخطوات؟";
+  }
+  return "بالنسبة لمنحة البطالة، نقدر نعاونك في الخطوات أو الشروط أو مراجعة الوثائق. واش تحب نبدأ به؟";
+ }
  if(receptionState.matches.length&&!receptionState.selected&&/^[1-5]$/.test(normalized)){
   const m=receptionState.matches[Number(normalized)-1];
   if(!m)return "الرقم غير موجود في القائمة. اختار رقماً من الخيارات المعروضة.";
