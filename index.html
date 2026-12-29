@@ -6658,7 +6658,7 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
  if(typeof originalProfile==='function'){
   window.showCustomerProfile=function(id){
    originalProfile.apply(this,arguments);
-   const c=(window.data&&Array.isArray(data.clients)?data.clients:[]).find(x=>String(x.id)===String(id));
+   const c=(Array.isArray(data.clients)?data.clients:[]).find(x=>String(x.id)===String(id));
    if(!c||!panel)return;
    const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
    const rows=[];
