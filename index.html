@@ -314,6 +314,7 @@ main{max-width:1120px;padding:17px 15px 28px}
   <div class="actions">
    <button class="btn" onclick="showPage('registrations')">＋ تسجيل (BAC/BEM/عدل)</button>
    <button class="btn secondary" onclick="showPage('files')">＋ ملف جديد</button>
+   <button class="btn secondary" onclick="showPage('files');setTimeout(()=>document.getElementById('customerIntakeCard')?.scrollIntoView({behavior:'smooth',block:'start'}),80)">👤 تسجيل زبون وخدماته</button>
    <button class="btn secondary" onclick="openFinanceTab('quotes')">📝 عرض سعر</button>
    <button class="btn secondary" onclick="openFinanceTab('invoices')">＋ فاتورة</button>
    <button class="btn secondary" onclick="showPage('checklists')">📋 قوائم الوثائق</button>
@@ -2058,7 +2059,6 @@ function filterOfficialPortals(){
 }
 
 function renderFiles(){
- renderCustomerIntake();
  const q=(document.getElementById("fileSearch").value||"").toLowerCase();
  const list=data.files.filter(f=>(String(f.name||"")+" "+String(f.type||"")).toLowerCase().includes(q));
  document.getElementById("fileList").innerHTML=list.length?list.map(f=>`
@@ -3445,7 +3445,8 @@ function saveCustomerIntake(){
    id:now+idx,
    clientId:customer.id,
    name:customer.name,
-   type:chk.category||"طلب إداري",
+   type:chk.title||"طلب إداري",
+   serviceCategory:chk.category||"خدمات عامة",
    phone:customer.phone||"",
    due:"",
    notes:"خدمة: "+String(chk.title||"")+
