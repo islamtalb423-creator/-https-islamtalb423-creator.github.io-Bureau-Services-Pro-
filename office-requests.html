@@ -48,6 +48,9 @@ body.dark-mode .tabs .tab.active{color:#a9c0ff}
 body.dark-mode input:focus,body.dark-mode select:focus,body.dark-mode textarea:focus{border-color:#8baaff}
 body.dark-mode .event:before{border-color:#131f31;box-shadow:0 0 0 1px #526987}
 body.dark-mode hr{border-color:var(--line)}
+
+/* Smart reception assistant */
+.reception-assistant{border:1px solid #c9d9f5;background:linear-gradient(135deg,#f4f8ff,#f7fbff);border-radius:14px;padding:13px;margin:12px 0}.reception-assistant .assistant-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.assistant-chat{display:grid;gap:8px;max-height:300px;overflow:auto;padding:8px 2px}.assistant-msg{max-width:94%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.assistant-msg.bot{background:#e9f1ff;color:#19345e;justify-self:start;border-bottom-right-radius:4px}.assistant-msg.user{background:#e9f8f0;color:#14543c;justify-self:end;border-bottom-left-radius:4px}.assistant-compose{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}.assistant-compose input{min-width:0}.assistant-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}body.dark-mode .reception-assistant{background:#111f35;border-color:#334e75}body.dark-mode .assistant-msg.bot{background:#1d3557;color:#d9e7ff}body.dark-mode .assistant-msg.user{background:#153b31;color:#c9f3df}@media(max-width:520px){.assistant-compose{grid-template-columns:1fr}.assistant-compose button{width:100%}}
 </style>
 </head>
 <body>
@@ -81,6 +84,14 @@ body.dark-mode hr{border-color:var(--line)}
    <div class="row"><strong>صندوق الطلبات الواردة</strong><div class="actions" style="margin:0"><button id="exportRequests" class="soft small" type="button">⬇ تصدير CSV</button><button id="refresh" class="soft small" type="button">↻ تحديث</button></div></div>
    <p class="muted">راجع الطلب، افتح تفاصيله، ثم اتخذ قرار القبول أو طلب الاستكمال أو الرفض.</p>
    <div class="ai-panel" role="status" aria-live="polite"><div class="row"><strong>🤖 مساعد الفرز الذكي</strong><span class="tag green">التفعيل آلي</span></div><p class="muted">يعمل حالياً بمحرك تحقق آلي قائم على القواعد: يفحص بيانات الزبون وقائمة الوثائق المضبوطة لكل خدمة. يقبل الطلب فقط عند اكتمالها؛ أما صحة الوثائق والأهلية القانونية فلا تُحسم آلياً دون شروط موثقة قابلة للفحص. الطلبات التي لا توجد لها قائمة موثقة أو يتعذر فحصها تبقى للمراجعة اليدوية.</p><div id="autoAiStatus" class="ai-state">بانتظار أول فحص آلي…</div></div>
+   <section class="reception-assistant" aria-label="مساعد الاستقبال الذكي">
+    <div class="assistant-head"><strong>🧠 مساعد الاستقبال الذكي</strong><span class="tag">نسخة أولى · يعتمد على كتالوج المكتب</span></div>
+    <p class="muted">اكتب واش يحتاج الزبون، والمساعد يبحث في الخدمات والوثائق المسجلة عندك، ويقترح أسئلة توضيحية. ما يرسل حتى رسالة وما يغيّرش أي ملف وحده.</p>
+    <div id="receptionChat" class="assistant-chat" aria-live="polite"><div class="assistant-msg bot">مرحبا! نقدر نعاونك نحدد الخدمة، نعرض الوثائق المسجلة في الكتالوج، ونحضّر ردّاً مقترحاً للزبون. جرّب: «نحب نخرج جواز سفر».</div></div>
+    <div class="assistant-compose"><input id="receptionQuestion" type="text" maxlength="500" placeholder="اكتب طلب الزبون أو سؤالك هنا…"><button id="receptionAsk" class="primary" type="button">تحليل الطلب</button></div>
+    <div class="assistant-actions"><button id="receptionAnalyzeCurrent" class="soft small" type="button">تحليل الطلب المفتوح</button><button id="receptionDraftReply" class="soft small" type="button">اقتراح رد للزبون</button><button id="receptionClear" class="soft small" type="button">مسح المحادثة</button></div>
+    <p class="muted" id="receptionDisclaimer">تنبيه: هذه النسخة مساعدة ذكية محلية مبنية على مطابقة الكلمات والكتالوج، وليست نموذجاً لغوياً متصلاً بالإنترنت. لا تعتمد على معلومات غير موجودة في كتالوج موثّق.</p>
+   </section>
    <div class="filters"><input id="search" placeholder="بحث برقم التتبع أو الاسم أو الخدمة"><select id="filter"><option value="">كل الحالات</option><option value="new">جديد</option><option value="reviewing">قيد المراجعة</option><option value="waiting_documents">انتظار الوثائق</option><option value="accepted">مقبول</option><option value="in_progress">قيد المعالجة</option><option value="ready">جاهز</option><option value="completed">مكتمل</option><option value="rejected">مرفوض</option></select></div>
    <div id="list" class="list"><div class="empty">جارٍ تحميل الطلبات...</div></div>
   </div>
@@ -179,6 +190,61 @@ function csvCell(v){return '"' + String(v==null?"":v).replace(/"/g,'""') + '"';}
 function exportRequests(){if(!rows.length){showNotice("لا توجد طلبات لتصديرها.","err");return;}const headers=["رقم التتبع","اسم الزبون","الهاتف","الخدمة","الحالة","التفاصيل","السعر","تاريخ الإرسال"];const lines=[headers,...rows.map(r=>[r.tracking_code,r.customer_name,r.phone,r.service_title,statusName(r.status),r.details,r.quoted_price,r.created_at])].map(row=>row.map(csvCell).join(","));const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="BSP-requests-"+new Date().toISOString().slice(0,10)+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);showNotice("تم تجهيز ملف CSV للطلبات.","ok");}
 function notifyNewRequests(previous,next){if(!previous.size||!next.length||!window.Notification||Notification.permission!=="granted")return;const fresh=next.filter(r=>!previous.has(r.tracking_code));if(fresh.length){const first=fresh[0];try{new Notification("طلب جديد في BSP",{body:fresh.length>1?"وصلت "+fresh.length+" طلبات جديدة":"طلب جديد من "+(first.customer_name||"زبون")+" · "+(first.service_title||"")});}catch(e){}}}
 function catalogMessage(message,error){$("catalogMsg").textContent=message;$("catalogMsg").style.color=error?"#b42332":"#16835f";}
+function receptionNormalize(value){
+ return String(value||"").toLocaleLowerCase("ar").normalize("NFD").replace(/[\\u064B-\\u065F\\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/[^\\p{L}\\p{N}\\s]/gu," ").replace(/\\s+/g," ").trim();
+}
+function receptionAddMessage(text,who){
+ const root=$("receptionChat");if(!root)return;
+ const item=document.createElement("div");item.className="assistant-msg "+(who==="user"?"user":"bot");item.textContent=String(text||"");
+ root.appendChild(item);root.scrollTop=root.scrollHeight;
+}
+function receptionFindServices(query){
+ const q=receptionNormalize(query),tokens=q.split(" ").filter(x=>x.length>2&&!["نحب","اريد","بغيت","واش","كيفاش","عندي","من فضلك","ممكن","الخدمه","خدمه"].includes(x));
+ return catalogRows.filter(x=>x.active!==false).map(x=>{
+  const title=receptionNormalize(x.title),category=receptionNormalize(x.category),docs=receptionNormalize((x.required_documents||[]).join(" "));
+  let score=0;
+  if(title&&q.includes(title))score+=8;
+  if(category&&q.includes(category))score+=3;
+  tokens.forEach(t=>{if(title.includes(t))score+=4;if(category.includes(t))score+=2;if(docs.includes(t))score+=1;});
+  return {item:x,score};
+ }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,4);
+}
+function receptionExplain(query){
+ if(!catalogRows.length)return "الكتالوج مازال ما تحمّلش. حدّث قسم الكتالوج أولاً، ثم أعد المحاولة.";
+ const matches=receptionFindServices(query);
+ if(!matches.length)return "ما لقيتش تطابق واضح في كتالوج الخدمات الحالي. اسأل الزبون على اسم الوثيقة أو الإجراء الإداري المقصود، وما نخمّنش قائمة الوثائق. تقدر تزيد الخدمة وشروطها الموثوقة في الكتالوج.";
+ if(matches.length>1&&matches[0].score===matches[1].score){
+  return "لقيت أكثر من خدمة ممكنة:\n"+matches.map((m,i)=>(i+1)+") "+m.item.title+" — "+(m.item.category||"بدون تصنيف")).join("\n")+"\n\nاسأل الزبون يحدد أي إجراء يقصد قبل فتح الملف.";
+ }
+ const x=matches[0].item,docs=Array.isArray(x.required_documents)?x.required_documents.filter(Boolean):[];
+ let out="الخدمة الأقرب: "+x.title+"\n";
+ if(x.category)out+="التصنيف: "+x.category+"\n";
+ if(docs.length)out+="الوثائق المسجلة في كتالوج المكتب:\n"+docs.map((d,i)=>(i+1)+". "+d).join("\n");
+ else out+="ما كاش قائمة وثائق مسجلة لهذه الخدمة في الكتالوج. لازم مراجعة الشروط الرسمية قبل إعطاء الزبون قائمة.";
+ if(x.url)out+="\nمرجع مسجل: "+x.url;
+ out+="\n\nهذه مطابقة أولية فقط؛ تأكد من نوع الطلب (أول مرة، تجديد، بدل ضائع...) قبل اعتماد القائمة.";
+ return out;
+}
+function receptionAnalyzeCurrent(){
+ const r=currentRequest();
+ if(!r){receptionAddMessage("افتح طلباً من صندوق الوارد أولاً، ثم أعد التحليل.", "bot");return;}
+ receptionAddMessage("حلّل الطلب الحالي: "+(r.service_title||"خدمة غير محددة")+" — "+(r.details||"لا توجد تفاصيل إضافية"),"user");
+ receptionAddMessage("الزبون: "+(r.customer_name||"غير محدد")+"\nالخدمة المسجلة: "+(r.service_title||"غير محددة")+"\nرقم التتبع: "+(r.tracking_code||"—")+"\n\n"+receptionExplain((r.service_title||"")+" "+(r.details||"")),"bot");
+}
+function receptionDraftReply(){
+ const r=currentRequest();
+ if(!r){receptionAddMessage("افتح طلباً من صندوق الوارد أولاً حتى نحضّر ردّاً مرتبطاً به.","bot");return;}
+ const analysis=receptionExplain((r.service_title||"")+" "+(r.details||""));
+ const draft="مرحباً "+(r.customer_name||"بكم")+"،\nاستلمنا طلبكم بخصوص: "+(r.service_title||"الخدمة المطلوبة")+".\n"+(analysis.includes("الوثائق المسجلة")?analysis.split("الوثائق المسجلة في كتالوج المكتب:")[1]?.split("\n\n")[0]||"سنراجع الوثائق المطلوبة ونوافيكم بالتفاصيل.":"سنراجع تفاصيل طلبكم ونتأكد من قائمة الوثائق المطلوبة قبل تأكيد الملف.")+"\nإذا كان الإجراء يخص أول طلب أو تجديد أو بدل ضائع، يرجى توضيح ذلك.\nشكراً لثقتكم بمكتبنا.";
+ receptionAddMessage("مسودة رد مقترحة (راجعها قبل إرسالها):\n"+draft,"bot");
+}
+function receptionAsk(){
+ const input=$("receptionQuestion"),q=String(input.value||"").trim();
+ if(!q)return;
+ receptionAddMessage(q,"user");input.value="";
+ receptionAddMessage(receptionExplain(q),"bot");
+}
+
 async function api(body){
  let session=currentSession;
  if(!session||!session.access_token)throw new Error("Authentication required — سجّل الدخول بحساب المكتب ثم أعد المحاولة.");
@@ -501,6 +567,11 @@ $("loginForm").addEventListener("submit",async e=>{
  }finally{if(b)b.disabled=false;}
 });
 $("logout").addEventListener("click",async()=>{const b=$("logout");b.disabled=true;try{await sb.auth.signOut({scope:"local"});}catch(e){}setSession(null);$("loginMsg").className="notice ok";$("loginMsg").textContent="تم تسجيل الخروج.";b.disabled=false;});
+$("receptionAsk").addEventListener("click",receptionAsk);
+$("receptionQuestion").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();receptionAsk();}});
+$("receptionAnalyzeCurrent").addEventListener("click",receptionAnalyzeCurrent);
+$("receptionDraftReply").addEventListener("click",receptionDraftReply);
+$("receptionClear").addEventListener("click",()=>{$("receptionChat").innerHTML="";receptionAddMessage("تم مسح المحادثة. اكتب طلباً جديداً للبدء.","bot");});
 $("refresh").addEventListener("click",()=>loadRequests(false));$("exportRequests").addEventListener("click",exportRequests);$("refreshFiles").addEventListener("click",()=>loadFiles(true));$("catalogRefresh").addEventListener("click",loadCatalog);$("addCatalogItem").addEventListener("click",addCatalogRow);$("saveCatalog").addEventListener("click",saveCatalog);
 $("search").addEventListener("input",renderInbox);$("filter").addEventListener("change",renderInbox);
 $("acceptBtn").addEventListener("click",()=>submitDecision("accept"));$("needDocsBtn").addEventListener("click",()=>submitDecision("needDocs"));$("rejectBtn").addEventListener("click",()=>submitDecision("reject"));$("reviewBtn").addEventListener("click",()=>submitDecision("review"));
