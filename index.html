@@ -5537,7 +5537,7 @@ function renderHub(){
  (data.invoices||[]).forEach(d=>{const x=get(d.client,d.phone);x.invs++;if(d.payment==="غير مدفوع")x.debt+=Number(d.amount)||0;else x.paid+=Number(d.amount)||0;});
  (data.registrations||[]).forEach(d=>{const x=get(d.name,d.phone);x.regs++;x.paid+=Number(d.paid)||0;x.debt+=Math.max(0,(Number(d.fee)||0)-(Number(d.paid)||0));});
  const customerRows=(data.clients||[]).map(cl=>{const x={name:cl.name,phone:cl.phone,files:0,regs:0,invs:0,paid:0,debt:0};(data.files||[]).filter(z=>z.clientId===cl.id).forEach(()=>x.files++);(data.registrations||[]).filter(z=>z.clientId===cl.id).forEach(z=>{x.regs++;x.paid+=Number(z.paid)||0;x.debt+=Math.max(0,(Number(z.fee)||0)-(Number(z.paid)||0));});(data.invoices||[]).filter(z=>z.clientId===cl.id).forEach(z=>{x.invs++;if(z.payment==="غير مدفوع")x.debt+=Number(z.amount)||0;else x.paid+=Number(z.amount)||0;});return {id:cl.id,...x};});
- list("custList",customerRows.filter(hit).slice(0,100).map(x=>`<div class="item"><div class="row"><strong>${escapeHTML(x.name)}</strong><button class="btn small secondary" onclick="showCustomerProfile('${String(x.id).replace(/[^\w-]/g,'')}')">فتح الملف الشخصي</button></div><span class="muted">${escapeHTML(x.phone||"بدون هاتف")}</span><div class="muted">ملفات ${x.files} · تسجيلات ${x.regs} · فواتير ${x.invs} · مدفوع ${f(x.paid)} · دين ${f(x.debt)}</div></div>`));
+ list("custList",customerRows.filter(hit).slice(0,500).map(x=>`<div class="item"><div class="row"><strong>${escapeHTML(x.name)}</strong><button class="btn small secondary" onclick="showCustomerProfile('${String(x.id).replace(/[^\w-]/g,'')}')">فتح الملف الشخصي</button></div><span class="muted">${escapeHTML(x.phone||"بدون هاتف")}</span><div class="muted">ملفات ${x.files} · تسجيلات ${x.regs} · فواتير ${x.invs} · مدفوع ${f(x.paid)} · دين ${f(x.debt)}</div></div>`));
  let er=[];try{er=JSON.parse(localStorage.getItem("BSP_ERRORS"))||[];}catch(_){}
  list("errList",er.map(e=>`<div class="item">${escapeHTML(e)}</div>`));
 }
@@ -6620,6 +6620,81 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
  window.bspAiSend=async function(){const before=box.children.length;await originalSend();const messages=box.querySelectorAll('.bsp-ai-msg.assistant');const latest=messages[messages.length-1];if(latest&&!/جاري التفكير|تعذر الاتصال|سجّل الدخول|لم يصل رد|الخادم جاهز/.test(latest.textContent)){lastAnswer=latest.textContent;}};
 
  status.textContent='المساعد متصل بالخادم الآمن؛ يلزم ضبط مفتاح مزود AI لتفعيل الردود.';
+})();
+</script>
+
+
+<script>
+/* 7.70 — unified customer search and chronological dossier timeline */
+(function(){
+ const panel=document.getElementById('customerProfilePanel');
+ const list=document.getElementById('custList');
+ if(!panel||!list)return;
+ const search=document.createElement('input');
+ search.id='bspCustomerUnifiedSearch';
+ search.className='search';
+ search.type='search';
+ search.placeholder='🔎 بحث سريع: اسم الزبون أو رقم الهاتف';
+ search.setAttribute('aria-label','البحث في ملفات الزبائن');
+ list.parentNode.insertBefore(search,list);
+ function applySearch(){
+  const q=String(search.value||'').trim().toLocaleLowerCase('ar').replace(/\\s+/g,' ');
+  Array.from(list.children).forEach(card=>{
+   card.hidden=!!q&&!String(card.textContent||'').toLocaleLowerCase('ar').replace(/\\s+/g,' ').includes(q);
+  });
+  let empty=list.querySelector('[data-bsp-search-empty]');
+  const visible=Array.from(list.children).some(x=>!x.hidden&&!x.hasAttribute('data-bsp-search-empty'));
+  if(q&&!visible){
+   if(!empty){empty=document.createElement('div');empty.className='empty';empty.dataset.bspSearchEmpty='1';empty.textContent='لا توجد نتائج مطابقة.';list.appendChild(empty);}
+   empty.hidden=false;
+  }else if(empty){empty.remove();}
+ }
+ search.addEventListener('input',applySearch);
+ const originalRender=window.renderHub;
+ if(typeof originalRender==='function'){
+  window.renderHub=function(){originalRender.apply(this,arguments);applySearch();};
+ }
+ const originalProfile=window.showCustomerProfile;
+ if(typeof originalProfile==='function'){
+  window.showCustomerProfile=function(id){
+   originalProfile.apply(this,arguments);
+   const c=(window.data&&Array.isArray(data.clients)?data.clients:[]).find(x=>String(x.id)===String(id));
+   if(!c||!panel)return;
+   const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+   const rows=[];
+   const add=(arr,type,dateFn,titleFn,detailFn)=> (Array.isArray(arr)?arr:[]).forEach(x=>{
+    const belongs=String(x.clientId||'')===String(c.id);
+    const phone=String(c.phone||'').replace(/\\D/g,'');
+    const itemPhone=String(x.phone||x.clientPhone||'').replace(/\\D/g,'');
+    const name=String(c.name||'').trim().toLocaleLowerCase('ar');
+    const itemName=String(x.name||x.client||x.clientName||'').trim().toLocaleLowerCase('ar');
+    const match=belongs||(phone&&itemPhone&&phone===itemPhone)||(!phone&&!itemPhone&&name&&name===itemName);
+    if(!match)return;
+    rows.push({type,date:String(dateFn(x)||'').slice(0,19),title:titleFn(x),detail:detailFn(x)});
+   });
+   const money=v=>(Number(v)||0).toLocaleString('fr-FR')+' دج';
+   add(data.files,'وثيقة',x=>x.date||x.createdAt,x=>x.type||x.name||'وثيقة',x=>x.status||x.notes||'');
+   add(data.registrations,'تسجيل',x=>x.date||x.createdAt,x=>x.type||'تسجيل إداري',x=>'المستحق '+money(x.fee)+' · المدفوع '+money(x.paid));
+   add(data.invoices,'فاتورة',x=>x.date||x.createdAt,x=>x.number||'فاتورة',x=>(x.service||'خدمة')+' · '+money(x.amount)+' · '+(x.payment||''));
+   add(data.quotes,'عرض سعر',x=>x.date||x.createdAt,x=>x.number||'عرض سعر',x=>money(x.amount)+' · '+(x.status||''));
+   add(data.printJobs,'طباعة',x=>x.date||x.createdAt,x=>x.number||x.serviceName||'طلب طباعة',x=>'الإجمالي '+money(x.total)+' · المدفوع '+money(x.paid));
+   const invoiceIds=new Set(rows.filter(x=>x.type==='فاتورة').map(x=>x.title));
+   (Array.isArray(data.payments)?data.payments:[]).forEach(p=>{
+    const related=(data.invoices||[]).some(x=>String(x.id)===String(p.ref)&&p.src==='inv'&&(
+      String(x.clientId||'')===String(c.id)||String(x.phone||'').replace(/\\D/g,'')===String(c.phone||'').replace(/\\D/g,'')
+    ))||(data.registrations||[]).some(x=>String(x.id)===String(p.ref)&&p.src==='reg'&&String(x.clientId||'')===String(c.id))||(data.printJobs||[]).some(x=>String(x.id)===String(p.ref)&&p.src==='prt'&&String(x.clientId||'')===String(c.id));
+    if(related)rows.push({type:'دفعة',date:String(p.date||''),title:'دفعة مالية',detail:money(p.amount)+' · '+(p.method||'')});
+   });
+   (Array.isArray(data.receipts759)?data.receipts759:[]).forEach(r=>{
+    const inv=(data.invoices||[]).find(x=>String(x.id)===String(r.invoiceId));
+    if(inv&&(String(inv.clientId||'')===String(c.id)||String(inv.phone||'').replace(/\\D/g,'')===String(c.phone||'').replace(/\\D/g,'')))rows.push({type:'دفعة',date:String(r.date||''),title:'دفعة فاتورة بالتقسيط',detail:money(r.amount)+' · '+(r.method||'')});
+   });
+   rows.sort((a,b)=>b.date.localeCompare(a.date));
+   const html=rows.slice(0,150).map(r=>'<article class="item"><div class="row"><strong>'+esc(r.title)+'</strong><span class="tag">'+esc(r.type)+'</span></div><div class="muted">'+esc(r.date||'تاريخ غير محدد')+(r.detail?' · '+esc(r.detail):'')+'</div></article>').join('');
+   panel.insertAdjacentHTML('beforeend','<div class="section-title">🕘 الخط الزمني لتعاملات الزبون ('+rows.length+')</div>'+(html||'<div class="muted">لا توجد أحداث إضافية في السجل المحلي.</div>'));
+  };
+ }
+ applySearch();
 })();
 </script>
 
