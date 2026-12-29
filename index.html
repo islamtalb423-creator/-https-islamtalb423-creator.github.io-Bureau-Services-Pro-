@@ -1089,6 +1089,7 @@ main{max-width:1120px;padding:17px 15px 28px}
    <div class="field"><label for="bspDocTemplate">نوع الوثيقة</label><select id="bspDocTemplate"><option value="residence">طلب خطي — شهادة إقامة</option><option value="general">طلب خطي إداري عام</option><option value="work">طلب شهادة عمل</option><option value="registration">طلب المشاركة في مسابقة توظيف</option><option value="declaration">تصريح شرفي عام</option><option value="complaint">شكوى إدارية</option></select></div>
    <div class="field"><label for="bspDocLanguage">لغة الوثيقة</label><select id="bspDocLanguage"><option value="ar">العربية</option><option value="fr">Français</option></select></div>
    <div class="field"><label for="bspDocCustomer">اختيار الزبون (اختياري)</label><select id="bspDocCustomer"><option value="">بدون زبون — إدخال يدوي</option></select></div>
+   <div id="bspDocDynamicFields" class="card" style="margin:10px 0;padding:12px"><strong style="font-size:13px">بيانات الوثيقة</strong><p class="muted">تظهر الخانات المناسبة حسب نوع الوثيقة واللغة المختارة.</p><div id="bspDocDynamicFieldsList"></div></div>
    <div class="actions"><button type="button" class="btn" id="bspDocBuildTemplate">إنشاء من القالب</button><button type="button" class="btn secondary" id="bspAiMakeDoc">إنشاء وثيقة من آخر رد AI</button></div>
    <section id="bspAiDocEditor" hidden style="margin-top:12px">
     <div class="field"><label for="bspAiDocTitle">عنوان الوثيقة</label><input id="bspAiDocTitle" value="طلب خطي"></div>
@@ -6574,6 +6575,43 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
    complaint:{title:'Réclamation administrative',body:'À Monsieur/Madame [Qualité du destinataire]\n\nObjet : Réclamation concernant [objet]\n\nJ’ai l’honneur de vous exposer les faits suivants :\n[Décrire les faits, les dates et les pièces justificatives de manière précise].\n\nJe vous prie de bien vouloir examiner ma réclamation et de prendre les mesures appropriées conformément à la réglementation en vigueur.\n\nNom et prénom : [Nom du client]\nTéléphone : [Téléphone]\nAdresse : [Adresse]\n\nFait à [lieu], le [date]\nSignature : ................'}
   }
  };
+ const docFieldDefs={
+  ar:{
+   residence:[['municipality','البلدية','[البلدية]'],['place','المكان','[المكان]']],
+   general:[['recipient','صفة المسؤول','[صفة المسؤول]'],['subject','موضوع الطلب','[موضوع الطلب]'],['details','تفاصيل الطلب','[اشرح الطلب باختصار ووضوح]'],['place','المكان','[المكان]']],
+   work:[['institution','اسم المؤسسة','[اسم المؤسسة]'],['position','المنصب','[المنصب]'],['period','الفترة المعنية','[الفترة]'],['place','المكان','[المكان]']],
+   registration:[['recipient','صفة المسؤول أو مدير المؤسسة','[صفة المسؤول أو مدير المؤسسة]'],['position','اسم المنصب','[اسم المنصب]'],['institution','اسم المؤسسة','[اسم المؤسسة]'],['place','المكان','[المكان]']],
+   declaration:[['identity','رقم الوثيقة','[رقم الوثيقة]'],['details','موضوع التصريح والوقائع الصحيحة','[اكتب موضوع التصريح والوقائع الصحيحة هنا]'],['place','المكان','[المكان]']],
+   complaint:[['recipient','الجهة المعنية','[صفة المسؤول أو الجهة المعنية]'],['subject','موضوع الشكوى','[موضوع الشكوى]'],['details','الوقائع والتواريخ والوثائق الداعمة','[اكتب الوقائع والتواريخ والوثائق الداعمة هنا]'],['place','المكان','[المكان]']]
+  },
+  fr:{
+   residence:[['municipality','Commune','[commune]'],['place','Lieu','[lieu]']],
+   general:[['recipient','Qualité du destinataire','[qualité du destinataire]'],['subject','Objet de la demande','[objet de la demande]'],['details','Précisions sur la demande','[préciser clairement la demande]'],['place','Lieu','[lieu]']],
+   work:[['institution','Nom de l’établissement','[nom de l’établissement]'],['position','Poste occupé','[Poste]'],['period','Période concernée','[Période]'],['place','Lieu','[lieu]']],
+   registration:[['recipient','Qualité du destinataire','[qualité du destinataire ou responsable de l’établissement]'],['position','Intitulé du poste','[intitulé du poste]'],['institution','Établissement','[établissement]'],['place','Lieu','[lieu]']],
+   declaration:[['identity','Numéro du document','[Numéro du document]'],['details','Objet et faits exacts','[Décrire ici l’objet et les faits exacts de la déclaration]'],['place','Lieu','[lieu]']],
+   complaint:[['recipient','Qualité du destinataire','[Qualité du destinataire]'],['subject','Objet de la réclamation','[objet]'],['details','Faits, dates et justificatifs','[Décrire les faits, les dates et les pièces justificatives de manière précise]'],['place','Lieu','[lieu]']]
+  }
+ };
+ const dynamicFieldValues={};
+ const renderDynamicFields=()=>{
+  const host=document.getElementById('bspDocDynamicFieldsList');
+  if(!host)return;
+  const lang=languageSelect?.value==='fr'?'fr':'ar',type=templateSelect?.value||'residence';
+  const defs=docFieldDefs[lang][type]||[];
+  host.replaceChildren();
+  defs.forEach(([key,label,token])=>{
+   const wrap=document.createElement('div');wrap.className='field';
+   const lab=document.createElement('label');lab.textContent=label;
+   const field=document.createElement('input');field.type='text';field.dataset.docField=key;
+   field.placeholder=token;field.value=dynamicFieldValues[lang+'_'+type+'_'+key]||'';
+   field.addEventListener('input',()=>{dynamicFieldValues[lang+'_'+type+'_'+key]=field.value;});
+   wrap.append(lab,field);host.appendChild(wrap);
+  });
+ };
+ templateSelect?.addEventListener('change',renderDynamicFields);
+ languageSelect?.addEventListener('change',renderDynamicFields);
+ renderDynamicFields();
  const refreshCustomerOptions=()=>{
   if(!customerSelect)return;
   const selected=customerSelect.value;
@@ -6589,6 +6627,8 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
   const lang=languageSelect?.value==='fr'?'fr':'ar',type=templateSelect?.value||'residence',tpl=docTemplates[lang][type];
   const c=selectedCustomer(),today=new Date().toLocaleDateString(lang==='fr'?'fr-DZ':'ar-DZ');
   const values={'[اسم الزبون]':c?.name||'[اسم الزبون]','[Nom du client]':c?.name||'[Nom du client]','[الهاتف]':c?.phone||'[الهاتف]','[Téléphone]':c?.phone||'[Téléphone]','[العنوان]':c?.address||'[العنوان]','[Adresse]':c?.address||'[Adresse]','[التاريخ]':today,'[date]':today};
+  const defs=docFieldDefs[lang][type]||[];
+  defs.forEach(([key,label,token])=>{const value=dynamicFieldValues[lang+'_'+type+'_'+key]?.trim();if(value)values[token]=value;});
   let body=tpl.body;Object.entries(values).forEach(([k,v])=>{body=body.split(k).join(v);});
   docTitle.value=tpl.title;docText.value=body;editor.hidden=false;docText.dispatchEvent(new Event('input',{bubbles:true}));
   if(typeof status==='function')status(c?'تم إنشاء القالب وإدراج بيانات الزبون المختار. أكمل الحقول الناقصة.':'تم إنشاء القالب. أكمل بيانات الزبون والحقول بين المعقوفين.');
