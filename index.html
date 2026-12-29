@@ -651,6 +651,7 @@ main{max-width:1120px;padding:17px 15px 28px}
  <div class="toolbar">
   <select class="search" id="archiveType" onchange="renderArchive()"><option value="">كل الأنواع</option><option>ملف</option><option>صورة سكانار</option></select>
   <select class="search" id="archiveCustomerFilter" onchange="renderArchive()"><option value="">كل الزبائن</option></select>
+  <select class="search" id="archiveCategoryFilter" onchange="renderArchive()"><option value="">كل التصنيفات</option><option>هوية وإقامة</option><option>عمل وتوظيف</option><option>دراسة وتكوين</option><option>سكن وعقار</option><option>إدارة ووثائق</option><option>مالية وفواتير</option><option>أخرى</option><option>غير مصنف</option></select>
  </div>
  <div class="toolbar">
   <div class="field" style="margin:0"><label>من تاريخ</label><input class="search" id="archiveDateFrom" type="date" onchange="renderArchive()"></div>
@@ -658,6 +659,7 @@ main{max-width:1120px;padding:17px 15px 28px}
   <select class="search" id="archiveSort" onchange="renderArchive()"><option value="new">الأحدث أولاً</option><option value="old">الأقدم أولاً</option><option value="name">حسب الاسم</option></select>
  </div>
  <div class="actions"><button class="btn small secondary" onclick="exportArchiveIndex761()">⬇️ تصدير فهرس الأرشيف CSV</button></div>
+ <div class="card" id="bspArchiveFolders" style="margin-bottom:10px"></div>
  <div class="card" id="archiveList"></div>
 </section>
 
@@ -5686,6 +5688,7 @@ function renderArchive761(){
  const search=(document.getElementById("archiveSearch")?.value||"").trim();
  const type=document.getElementById("archiveType")?.value||"";
  const clientId=document.getElementById("archiveCustomerFilter")?.value||"";
+ const category=document.getElementById("archiveCategoryFilter")?.value||"";
  const from=document.getElementById("archiveDateFrom")?.value||"";
  const to=document.getElementById("archiveDateTo")?.value||"";
  const sort=document.getElementById("archiveSort")?.value||"new";
@@ -5695,13 +5698,20 @@ function renderArchive761(){
   const hay=[x.name,x.type,x.notes,x.phone,c?.name,c?.phone].join(" ");
   const d=String(x.date||"");
   return (!search||fuzzyMatchText(hay,search))&&(!type||x.type===type)&&
-   (!clientId||String(x.clientId)===String(clientId))&&
+   (!clientId||String(x.clientId)===String(clientId))&&(!category||String(x.category||"غير مصنف")===category)&&
    (!from||d>=from)&&(!to||d<=to)&&(!legacyDate||d===legacyDate);
  });
  list.sort((a,b)=>{
   if(sort==="name")return String(a.name||"").localeCompare(String(b.name||""),"ar");
   return sort==="old"?String(a.date||"").localeCompare(String(b.date||"")):String(b.date||"").localeCompare(String(a.date||""));
  });
+ const folderPanel=document.getElementById("bspArchiveFolders");
+ if(folderPanel){
+  const cats=["هوية وإقامة","عمل وتوظيف","دراسة وتكوين","سكن وعقار","إدارة ووثائق","مالية وفواتير","أخرى","غير مصنف"];
+  const counts=cats.map(cat=>({cat,count:(data.scans||[]).filter(x=>(x.category||"غير مصنف")===cat).length}));
+  const years=[...new Set((data.scans||[]).map(x=>String(x.date||"").slice(0,4)).filter(y=>y.length===4&&Number.isFinite(Number(y))))].sort().reverse();
+  folderPanel.innerHTML='<strong>📂 مجلدات الأرشيف حسب التصنيف</strong><div class="actions" style="margin-top:8px">'+counts.map(x=>'<button type="button" class="btn small '+(category===x.cat?'green':'secondary')+'" onclick="filterArchiveCategory761(\''+x.cat+'\')">'+escapeHTML(x.cat)+' ('+x.count+')</button>').join('')+'</div><p class="muted" style="margin-top:8px">السنوات المتوفرة: '+(years.length?years.map(escapeHTML).join(' · '):'لا توجد تواريخ مسجلة')+'</p>';
+ }
  const el=document.getElementById("archiveList");if(!el)return;
  const pending=[];
  el.innerHTML=list.length?list.map(x=>{
@@ -5714,12 +5724,13 @@ function renderArchive761(){
    else{img=`<img id="${domId}" alt="${escapeHTML(x.name)}" style="display:none;width:100%;max-height:180px;object-fit:contain;border-radius:10px">`;pending.push([domId,x.imageRef]);}
   }else if(isSafeImageDataUrl(x.image))img=`<img src="${x.image}" alt="${escapeHTML(x.name)}" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px">`;
   return `<div class="item">
-   <div class="row"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" ${selectedArchiveIds.has(x.id)?"checked":""} onchange="toggleArchiveSelect(${Number(x.id)||0})"><strong>${escapeHTML(x.name||"وثيقة")}</strong></label><span class="tag">${escapeHTML(x.type||"وثيقة")}</span></div>
+   <div class="row"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" ${selectedArchiveIds.has(x.id)?"checked":""} onchange="toggleArchiveSelect(${Number(x.id)||0})"><strong>${escapeHTML(x.name||"وثيقة")}</strong></label><span class="tag">${escapeHTML(x.type||"وثيقة")} · ${escapeHTML(x.category||"غير مصنف")}</span></div>
    <p class="muted">${escapeHTML(x.date||"بدون تاريخ")} · ${c?"👤 "+escapeHTML(c.name):"غير مربوط بزبون"}</p>
    ${x.notes?`<p class="muted">${escapeHTML(x.notes)}</p>`:""}
    ${img}
    <div class="actions"><button class="btn small secondary" onclick="exportArchiveScanToPDF(${Number(x.id)||0})">📄 PDF</button>
    <button class="btn small secondary" onclick="linkArchiveToCustomer761(${Number(x.id)||0})">👤 ربط بزبون</button>
+   <button class="btn small secondary" onclick="setArchiveCategory761(${Number(x.id)||0})">📂 تصنيف</button>
    <button class="btn small secondary" onclick="editArchiveNote761(${Number(x.id)||0})">📝 تعديل ملاحظة</button>
    <button class="btn small danger" onclick="deleteScan(${Number(x.id)||0})">حذف الوثيقة</button></div>
   </div>`;
@@ -6696,6 +6707,28 @@ authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bs
  }
  applySearch();
 })();
+</script>
+
+<script>
+function filterArchiveCategory761(category){
+ const el=document.getElementById("archiveCategoryFilter");
+ if(!el)return;
+ el.value=el.value===category?"":category;
+ renderArchive();
+}
+function setArchiveCategory761(id){
+ const scan=(data.scans||[]).find(x=>Number(x.id)===Number(id));
+ if(!scan)return;
+ const categories=["هوية وإقامة","عمل وتوظيف","دراسة وتكوين","سكن وعقار","إدارة ووثائق","مالية وفواتير","أخرى","غير مصنف"];
+ const current=scan.category||"غير مصنف";
+ const answer=prompt("اختر تصنيف الوثيقة بكتابة رقمه:\n"+categories.map((x,i)=>(i+1)+". "+x).join("\n"),String(Math.max(1,categories.indexOf(current)+1)));
+ if(answer===null)return;
+ const n=Number(answer);
+ if(!Number.isInteger(n)||n<1||n>categories.length)return notify("اختيار غير صحيح");
+ scan.category=categories[n-1];
+ logActivity("update","scan",scan.id,scan.name,"تغيير تصنيف وثيقة الأرشيف",{category:scan.category});
+ saveData();renderArchive();notify("تم تحديث تصنيف الوثيقة");
+}
 </script>
 
 </body>
