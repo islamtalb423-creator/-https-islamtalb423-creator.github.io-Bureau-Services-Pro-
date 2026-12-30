@@ -403,7 +403,7 @@
         certificate:"J’ai l’honneur de solliciter la délivrance de [intitulé exact du document demandé].",
         appeal:"Je vous prie de bien vouloir réexaminer ma situation concernant [objet du recours], sur la base des éléments et justificatifs joints."
       };
-      return {text:"Nom et prénom : "+name+(address?"\\nAdresse : "+address:"")+"\\n\\nÀ "+recipient+"\\n\\nObjet : "+subject+"\\n\\nMadame, Monsieur,\\n\\n"+(openings[type]||openings.general)+"\\n"+request+"\\n\\nJe reste à votre disposition pour tout renseignement complémentaire.\\n\\nVeuillez agréer, Madame, Monsieur, l’expression de ma considération distinguée.\\n\\nFait à "+placeDate+"\\nSignature : [Signature]"+(attachments?"\\n\\nPièces jointes : "+attachments:""),missing};
+      return {text:"Nom et prénom : "+name+(address?"\nAdresse : "+address:"")+"\n\nÀ "+recipient+"\n\nObjet : "+subject+"\n\nMadame, Monsieur,\n\n"+(openings[type]||openings.general)+"\n"+request+"\n\nJe reste à votre disposition pour tout renseignement complémentaire.\n\nVeuillez agréer, Madame, Monsieur, l’expression de ma considération distinguée.\n\nFait à "+placeDate+"\nSignature : [Signature]"+(attachments?"\n\nPièces jointes : "+attachments:""),missing};
     }
     const openings={
       general:"لي عظيم الشرف أن أتقدم إلى سيادتكم المحترمة بهذا الطلب، والمتمثل في:",
@@ -412,7 +412,7 @@
       certificate:"يشرفني أن أتقدم إلى سيادتكم بطلب استخراج وتسليمي [التسمية الدقيقة للشهادة أو الوثيقة المطلوبة].",
       appeal:"يشرفني أن أتقدم إلى سيادتكم بهذا الطلب راجياً إعادة دراسة وضعيتي المتعلقة بـ[موضوع الطعن]، استناداً إلى المعلومات والوثائق المرفقة."
     };
-    return {text:"الاسم واللقب: "+name+(address?"\\nالعنوان: "+address:"")+"\\n\\nإلى السيد/السيدة: "+recipient+"\\n\\nالموضوع: "+subject+"\\n\\nلي عظيم الشرف،\\n\\n"+(openings[type]||openings.general)+"\\n"+request+"\\n\\nوفي انتظار ردكم، تقبلوا مني فائق عبارات الاحترام والتقدير.\\n\\nحرر بـ: "+placeDate+"\\nالإمضاء: [الإمضاء]"+(attachments?"\\n\\nالوثائق المرفقة: "+attachments:""),missing};
+    return {text:"الاسم واللقب: "+name+(address?"\nالعنوان: "+address:"")+"\n\nإلى السيد/السيدة: "+recipient+"\n\nالموضوع: "+subject+"\n\nلي عظيم الشرف،\n\n"+(openings[type]||openings.general)+"\n"+request+"\n\nوفي انتظار ردكم، تقبلوا مني فائق عبارات الاحترام والتقدير.\n\nحرر بـ: "+placeDate+"\nالإمضاء: [الإمضاء]"+(attachments?"\n\nالوثائق المرفقة: "+attachments:""),missing};
   }
   function generateAdministrativeLetter(){
     const value=id=>{const el=$(id);return el?el.value:"";};
@@ -420,9 +420,9 @@
     const language=value("auraAiLanguage");
     const result=buildAdministrativeLetter(fields,language);
     $("auraAiResult").textContent=(language==="fr"?"PROJET DE DOCUMENT — À RELIRE":"مسودة وثيقة إدارية — للمراجعة")+
-      "\\n\\n"+result.text+
-      "\\n\\n"+(result.missing.length?(language==="fr"?"Champs à compléter : ":"خانات يلزم إكمالها: ")+result.missing.join("، "):(language==="fr"?"Tous les champs principaux sont renseignés.":"المعلومات الأساسية مدخلة."))+
-      "\\n\\n"+(language==="fr"?"Vérifiez les noms, dates, intitulés et pièces exigées auprès de la source officielle avant signature ou dépôt.":"راجع الأسماء والتواريخ والتسميات والوثائق المطلوبة من المصدر الرسمي قبل الإمضاء أو الإيداع.");
+      "\n\n"+result.text+
+      "\n\n"+(result.missing.length?(language==="fr"?"Champs à compléter : ":"خانات يلزم إكمالها: ")+result.missing.join("، "):(language==="fr"?"Tous les champs principaux sont renseignés.":"المعلومات الأساسية مدخلة."))+
+      "\n\n"+(language==="fr"?"Vérifiez les noms, dates, intitulés et pièces exigées auprès de la source officielle avant signature ou dépôt.":"راجع الأسماء والتواريخ والتسميات والوثائق المطلوبة من المصدر الرسمي قبل الإمضاء أو الإيداع.");
     const status=$("auraWriterStatus");
     if(status)status.textContent=result.missing.length?"تم إنشاء مسودة، وبقيت خانات تحتاج إلى إكمال.":"تم إنشاء المسودة؛ راجعها قبل الاستعمال.";
   }
