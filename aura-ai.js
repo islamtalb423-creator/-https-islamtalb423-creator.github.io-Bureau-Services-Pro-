@@ -92,6 +92,14 @@
       <div class="aura-ai-result" id="auraAiResult" aria-live="polite">الاقتراحات والنتائج تظهر هنا. راجع دائماً المعلومات الرسمية قبل اعتماد أي إجراء إداري.</div>
       <div class="aura-ai-foot"><span>نسخة أولية محلية · بدون إرسال بيانات للخارج</span><button type="button" id="auraAiCopy">نسخ النتيجة</button></div>`;
     main.insertBefore(host, main.firstElementChild);
+    if (!window.__AURA_SERVICES_EXPERT_LOADER__) {
+      window.__AURA_SERVICES_EXPERT_LOADER__ = true;
+      const expertScript = document.createElement("script");
+      expertScript.src = "./aura-services-expert.js";
+      expertScript.async = true;
+      expertScript.onerror = () => { window.__AURA_SERVICES_EXPERT_LOAD_ERROR__ = true; };
+      document.head.appendChild(expertScript);
+    }
 
     host.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-aura-action]");
@@ -505,7 +513,8 @@
     const context=buildContextSummary();
     const documentText=doc ? doc.value : "";
     const intent=detectIntent(prompt.value,documentText);
-    const answer=localResponse(prompt.value,lang.value,documentText);
+    const expertAnswer=window.AURA_SERVICES_EXPERT && window.AURA_SERVICES_EXPERT.answer(prompt.value);
+    const answer=expertAnswer || localResponse(prompt.value,lang.value,documentText);
     out.textContent="AURA CORE · "+(intentNames[intent]||intentNames.general)+
       "\nالسياق: "+context.pageName+" ("+context.pageId+")"+
       "\nوضع التشغيل: قراءة واقتراح فقط — لا يتم تعديل سجلات المكتب."+
