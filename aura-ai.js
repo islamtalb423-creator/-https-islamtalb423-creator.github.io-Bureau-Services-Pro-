@@ -132,7 +132,7 @@
     return tesseractPromise;
   }
   function classifyDocument(text){
-    const t=String(text||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+    const t=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
     const rules=[
       ["شهادة ميلاد",["شهادة ميلاد","acte de naissance","extrait de naissance","naissance"]],
       ["بطاقة التعريف",["بطاقة التعريف","carte nationale d'identite","carte d'identite","identity card"]],
@@ -149,8 +149,7 @@
     const status=$("auraAiFileStatus"), out=$("auraAiResult"), doc=$("auraAiDocument");
     if(!selectedDocument){if(status)status.textContent="اختَر صورة أو ملف PDF أولاً.";return;}
     if(selectedDocument.size>10*1024*1024){status.textContent="حجم الملف أكبر من 10 MB. اختَر ملفاً أصغر.";return;}
-    if(!navigator.onLine){status.textContent="يلزم اتصال أول مرة لتحميل مكتبات القراءة؛ محتوى الوثيقة يُعالج محلياً بعد تحميلها.";return;}
-    const file=selectedDocument, isPdf=file.type==="application/pdf"||/\\.pdf$/i.test(file.name);
+    const file=selectedDocument, isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
     status.textContent="جارٍ تجهيز محرك القراءة المحلي...";
     out.textContent="جارٍ تحليل الملف... لا تغلق الصفحة.";
     try{
@@ -175,7 +174,7 @@
             pageText=String(result?.data?.text||"").trim();
             canvas.width=canvas.height=1;
           }
-          extracted+="\\n[الصفحة "+n+"]\\n"+pageText;
+          extracted+="\n[الصفحة "+n+"]\n"+pageText;
         }
         if(pdf.numPages>2) status.textContent="تمت قراءة أول صفحتين فقط من أصل "+pdf.numPages+" صفحات.";
       }else if(file.type.startsWith("image/")){
@@ -189,13 +188,13 @@
       }else throw new Error("الصيغة غير مدعومة. اختَر صورة أو PDF.");
       if(!extracted) extracted="لم يتم استخراج نص واضح. جرّب صورة أوضح أو راجع الوثيقة يدوياً.";
       doc.value=extracted;
-      const dates=extracted.match(/\\b(?:\\d{1,2}[\\/.-]){2}\\d{2,4}\\b/g)||[];
-      const longNums=extracted.match(/\\b\\d{8,}\\b/g)||[];
+      const dates=extracted.match(/\b(?:\d{1,2}[\/.-]){2}\d{2,4}\b/g)||[];
+      const longNums=extracted.match(/\b\d{8,}\b/g)||[];
       const kind=classifyDocument(extracted);
-      out.textContent="نتيجة القراءة الأولية\\n\\nنوع الوثيقة المحتمل: "+kind+
-        "\\nالتواريخ التي ظهرت: "+(dates.length?dates.join("، "):"لم يُتعرف على تاريخ واضح")+
-        "\\nأرقام طويلة: "+(longNums.length?"تم رصد أرقام قد تكون حساسة؛ لم نعرضها هنا.":"لم تُرصد أرقام طويلة.")+
-        "\\n\\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\\nهذه نتيجة آلية غير رسمية؛ لا تثبت صحة الوثيقة ولا تعوّض مراجعة الأصل.";
+      out.textContent="نتيجة القراءة الأولية\n\nنوع الوثيقة المحتمل: "+kind+
+        "\nالتواريخ التي ظهرت: "+(dates.length?dates.join("، "):"لم يُتعرف على تاريخ واضح")+
+        "\nأرقام طويلة: "+(longNums.length?"تم رصد أرقام قد تكون حساسة؛ لم نعرضها هنا.":"لم تُرصد أرقام طويلة.")+
+        "\n\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\nهذه نتيجة آلية غير رسمية؛ لا تثبت صحة الوثيقة ولا تعوّض مراجعة الأصل.";
       status.textContent="اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه في سجلات المكتب.";
     }catch(err){status.textContent=err.message||"تعذر تحليل الملف.";out.textContent="لم يكتمل التحليل. يمكنك المحاولة مجدداً أو لصق النص يدوياً.";}
   }
