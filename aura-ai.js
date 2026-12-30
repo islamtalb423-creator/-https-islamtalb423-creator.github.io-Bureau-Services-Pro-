@@ -164,7 +164,7 @@
       if(score && (!best||score>best.score)) best={name:rule.name,score,evidence};
     }
     if(!best||best.score<5) return {name:"نوع غير محدد — يلزم التحقق يدوياً",confidence:0,evidence:[]};
-    const confidence=Math.min(96,best.score>=10?94:best.score>=6?82:70);
+    const confidence=Math.min(96,best.score>=10?94:82);
     return {name:best.name,confidence,evidence:best.evidence.slice(0,4)};
   }
   function hasUsablePdfText(value){
