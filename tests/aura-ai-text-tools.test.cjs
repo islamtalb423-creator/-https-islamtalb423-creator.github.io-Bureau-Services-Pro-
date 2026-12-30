@@ -74,5 +74,20 @@ assert.equal(incompleteDraft.missing.length, 5);
 assert.ok(incompleteDraft.text.includes("[الاسم واللقب]"));
 assert.ok(incompleteDraft.text.includes("[موضوع الطلب]"));
 
-console.log("AURA AI text tools, Core router and Writer: 17 assertions passed.");
+
+const documentAI = window.AURA_AI_DOCUMENT;
+assert.ok(documentAI, "AURA Document AI should be exposed for local unit tests");
+const extractedFields = documentAI.extractDocumentFields(
+  "Nom et prénom : Nadia Benali\\nDate de délivrance : 12/04/2025\\nÉtablissement : Lycée El Nour\\nAnnée scolaire : 2024/2025\\nCertificat de scolarité"
+);
+assert.ok(extractedFields.some(x => x.key === "name" && x.value === "Nadia Benali"));
+assert.ok(extractedFields.some(x => x.key === "issueDate" && x.value === "12/04/2025"));
+assert.ok(extractedFields.some(x => x.key === "institution" && x.value === "Lycée El Nour"));
+assert.ok(extractedFields.some(x => x.key === "schoolYear" && x.value === "2024/2025"));
+assert.ok(extractedFields.some(x => x.key === "documentType" && x.value === "شهادة مدرسية"));
+const noFields = documentAI.extractDocumentFields("Texte sans champs administratifs identifiables");
+assert.equal(noFields.some(x => x.key === "name"), false);
+
+console.log("AURA AI text tools, Core, Writer and Document AI assertions passed.");
+
 
