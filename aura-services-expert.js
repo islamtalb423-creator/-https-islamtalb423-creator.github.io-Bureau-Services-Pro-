@@ -104,6 +104,12 @@
   function mount() {
     const hub = document.getElementById("auraAiHub");
     if (!hub || document.getElementById("auraServicesExpert")) return;
+    if (!document.getElementById("auraServicesExpertStyles")) {
+      const style = document.createElement("style");
+      style.id = "auraServicesExpertStyles";
+      style.textContent = ".aura-expert{margin:12px 0 16px;padding:13px;border:1px solid #d7e3f3;border-radius:15px;background:#f6f9ff;color:#24364f}\n.aura-expert h3{margin:0 0 6px;font-size:14px;color:#214b8c}\n.aura-expert>p{font-size:11px;line-height:1.7;color:#64748b}\n.aura-expert input[type=search]{width:100%;box-sizing:border-box;padding:11px;border:1px solid #d8e2ef;border-radius:10px;background:#fff;color:#1e293b;font:inherit;font-size:12px}\n.aura-expert-list{display:grid;grid-template-columns:1fr;gap:9px;margin-top:10px}\n.aura-expert-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:11px;border:1px solid #dce6f4;border-radius:12px;background:#fff}\n.aura-expert-card strong{font-size:13px;color:#1e3a5f}\n.aura-expert-card p{margin:0;font-size:11px;line-height:1.7;color:#475569;overflow-wrap:anywhere}\n.aura-expert-card small{font-size:10px;line-height:1.6;color:#64748b;overflow-wrap:anywhere}\n.aura-expert-status{display:inline-block;padding:4px 7px;border-radius:7px;background:#eef2f7;color:#475569;font-size:10px;font-weight:700}\n.aura-expert-card a{font-size:11px;color:#2457d6;text-decoration:underline;overflow-wrap:anywhere}\n@media(min-width:700px){.aura-expert-list{grid-template-columns:repeat(2,minmax(0,1fr))}}\n";
+      document.head.appendChild(style);
+    }
     const section = document.createElement("section");
     section.id = "auraServicesExpert";
     section.className = "aura-expert";
