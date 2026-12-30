@@ -412,7 +412,7 @@
       certificate:"يشرفني أن أتقدم إلى سيادتكم بطلب استخراج وتسليمي [التسمية الدقيقة للشهادة أو الوثيقة المطلوبة].",
       appeal:"يشرفني أن أتقدم إلى سيادتكم بهذا الطلب راجياً إعادة دراسة وضعيتي المتعلقة بـ[موضوع الطعن]، استناداً إلى المعلومات والوثائق المرفقة."
     };
-    return {text:"الاسم واللقب: "+name+(address?"\nالعنوان: "+address:"")+"\n\nإلى السيد/السيدة: "+recipient+"\n\nالموضوع: "+subject+"\n\nلي عظيم الشرف،\n\n"+(openings[type]||openings.general)+"\n"+request+"\n\nوفي انتظار ردكم، تقبلوا مني فائق عبارات الاحترام والتقدير.\n\nحرر بـ: "+placeDate+"\nالإمضاء: [الإمضاء]"+(attachments?"\n\nالوثائق المرفقة: "+attachments:""),missing};
+    return {text:"الاسم واللقب: "+name+(address?"\nالعنوان: "+address:"")+"\n\nإلى السيد/السيدة: "+recipient+"\n\nالموضوع: "+subject+"\n\nوبعد،\n\n"+(openings[type]||openings.general)+"\n"+request+"\n\nوفي انتظار ردكم، تقبلوا مني فائق عبارات الاحترام والتقدير.\n\nحرر بـ: "+placeDate+"\nالإمضاء: [الإمضاء]"+(attachments?"\n\nالوثائق المرفقة: "+attachments:""),missing};
   }
   function generateAdministrativeLetter(){
     const value=id=>{const el=$(id);return el?el.value:"";};
