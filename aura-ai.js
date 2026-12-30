@@ -142,6 +142,8 @@
     const normalized=normalizeDocumentText(text);
     const compact=normalized.replace(/\s/g,"");
     const rules=[
+      {name:"شهادة طبية لطب الأمراض الصدرية (Phtisiologie)",strong:["certificat medical de phtisiologie","certificat medical phtisiologie","certificat de phtisiologie","phtisiologie"],support:["tuberculose","medecin","affection","examine","etablissement public de sante de proximite"]},
+      {name:"شهادة طبية",strong:["certificat medical","certificat medical general","attestation medicale"],support:["medecin","examine","maladie","infirmité","emploi","etablissement public de sante"]},
       {name:"شهادة مدرسية",strong:["شهاده مدرسيه","شهاده تمدرس","certificat de scolarite","attestation de scolarite","certificat de frequentation scolaire","attestation de frequentation scolaire"],support:["annee scolaire","annee academique","eleve","etablissement scolaire","inscription scolaire","scolarite"]},
       {name:"كشف النقاط",strong:["كشف النقاط","releve de notes","bulletin de notes","releve scolaire"],support:["moyenne generale","moyenne","trimestre","semestre","note"]},
       {name:"شهادة ميلاد",strong:["شهاده ميلاد","acte de naissance","extrait de naissance"],support:["date de naissance","lieu de naissance","ne le","nee le"]},
