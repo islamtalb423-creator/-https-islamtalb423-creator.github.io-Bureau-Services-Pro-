@@ -1,0 +1,40 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const vm = require("node:vm");
+
+const window = {
+  __AURA_AI_OFFICE__: false,
+  addEventListener() {}
+};
+const document = {
+  readyState: "loading",
+  documentElement: {},
+  addEventListener() {}
+};
+class MutationObserver {
+  constructor(callback) { this.callback = callback; }
+  observe() {}
+}
+vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname, "..", "aura-ai.js"), "utf8"), {
+  window, document, MutationObserver, console, setTimeout, URL, Promise
+});
+
+const tools = window.AURA_AI_TEXT_TOOLS;
+assert.ok(tools, "text tools should be exposed for local unit tests");
+
+const arabic = tools.correctText("الجمهوريه الجزائريه الديمقراطيه الشعبيه   وزاره التربيه الوطنيه", "ar");
+assert.equal(arabic, "الجمهورية الجزائرية الديمقراطية الشعبية وزارة التربية الوطنية");
+
+const french = tools.correctText("REPUBLIQUE ALGERIENNE DEMOCRATIQUE   MINISTERE EDUCATION NATIONALE", "fr");
+assert.equal(french, "RÉPUBLIQUE ALGÉRIENNE DÉMOCRATIQUE MINISTÈRE ÉDUCATION NATIONALE");
+
+const protectedValues = tools.correctText("TALBI Badr-eddine 01/05/2001 2019/2020 12345678", "ar");
+assert.match(protectedValues, /TALBI Badr-eddine/);
+assert.match(protectedValues, /01\/05\/2001/);
+assert.match(protectedValues, /2019\/2020/);
+assert.match(protectedValues, /12345678/);
+
+const formatted = tools.formatText("  عنوان الوثيقة   \n\n\nالنص   هنا  ", "ar");
+assert.equal(formatted, "عنوان الوثيقة\n\nالنص هنا");
+
+console.log("AURA AI text tools: 4 tests passed.");
