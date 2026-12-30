@@ -100,7 +100,9 @@ vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname, "..", "a
 });
 const expert = expertWindow.AURA_SERVICES_EXPERT;
 assert.ok(expert, "AURA Services Expert should expose its local knowledge API");
-assert.ok(expert.records.length >= 4, "the initial knowledge pack should include reviewed service cards");
+assert.ok(expert.records.length >= 5, "the initial knowledge pack should include reviewed service cards");
+assert.ok(expert.records.some(x => x.id === "anem-unemployment" && x.status === "official-law-portal-unverified"));
+assert.match(expert.answer("منحة البطالة ANEM"), /المرسوم التنفيذي 26-87/);
 assert.ok(expert.records.some(x => x.id === "cnas-elhanaa" && x.url === "https://elhanaa.cnas.dz/"));
 assert.ok(expert.records.some(x => x.id === "fnpos-rural-2027" && x.status === "pending-official-details"));
 assert.match(expert.answer("كيف نعاون في ملف FNPOS السكن الريفي؟"), /تفاصيل الدورة تنتظر الإعلان الرسمي/);
