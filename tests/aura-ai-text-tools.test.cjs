@@ -9,6 +9,7 @@ const window = {
 const document = {
   readyState: "loading",
   documentElement: {},
+  querySelector() { return null; },
   addEventListener() {}
 };
 class MutationObserver {
