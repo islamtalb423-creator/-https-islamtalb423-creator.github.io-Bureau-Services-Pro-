@@ -368,8 +368,8 @@
     out.textContent="AURA CORE · "+(intentNames[intent]||intentNames.general)+
       "\nالسياق: "+context.pageName+" ("+context.pageId+")"+
       "\nوضع التشغيل: قراءة واقتراح فقط — لا يتم تعديل سجلات المكتب."+
-      "\n\\n"+answer+
-      "\n\\nمراجعة بشرية مطلوبة قبل اعتماد أي وثيقة أو إجراء.";
+      "\n\n"+answer+
+      "\n\nمراجعة بشرية مطلوبة قبل اعتماد أي وثيقة أو إجراء.";
   }
   window.AURA_AI_CORE = {
     detectIntent,
