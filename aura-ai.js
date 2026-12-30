@@ -170,7 +170,7 @@
             const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
             canvas.width=Math.ceil(viewport.width); canvas.height=Math.ceil(viewport.height);
             await page.render({canvasContext:ctx,viewport}).promise;
-            const result=await T.recognize(canvas,"ara+eng");
+            const result=await T.recognize(canvas,"ara+fra+eng");
             pageText=String(result?.data?.text||"").trim();
             canvas.width=canvas.height=1;
           }
@@ -182,7 +182,7 @@
         if(!T) throw new Error("تعذر تحميل محرك OCR. تحقق من الاتصال ثم أعد المحاولة.");
         const url=URL.createObjectURL(file);
         try{
-          const result=await T.recognize(url,"ara+eng");
+          const result=await T.recognize(url,"ara+fra+eng");
           extracted=String(result?.data?.text||"").trim();
         }finally{URL.revokeObjectURL(url);}
       }else throw new Error("الصيغة غير مدعومة. اختَر صورة أو PDF.");
