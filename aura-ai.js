@@ -76,6 +76,12 @@
         <button type="button" id="auraAiClearFile">مسح الملف والنتيجة</button>
       </div>
       <div id="auraAiFileStatus" class="aura-ai-file-status" role="status" aria-live="polite">الملف يبقى على جهازك؛ لا يتم رفعه أو حفظه في ملف الزبون.</div>
+      <section id="auraAiExtractedFields" class="aura-doc-fields" hidden aria-live="polite">
+        <h3>البيانات المستخرجة للمراجعة</h3>
+        <p class="aura-ai-text-note">الحقول اقتراحات من OCR وقد تحتوي أخطاء. راجعها مقابل الوثيقة الأصلية قبل استعمالها.</p>
+        <div id="auraAiExtractedList" class="aura-doc-fields-list"></div>
+        <button type="button" id="auraAiUseWriter" class="aura-ai-run">نقل الاسم والتاريخ إلى AURA Writer</button>
+      </section>
       <label class="aura-ai-label" for="auraAiDocument">أو ألصق نص الوثيقة يدوياً</label>
       <textarea id="auraAiDocument" rows="3" placeholder="ألصق هنا النص المستخرج أو النص الذي تريد تصحيحه. تجنب كلمات المرور ورموز SMS والبيانات البنكية."></textarea>
       <div class="aura-ai-text-actions" aria-label="أدوات تصحيح النص">
@@ -109,8 +115,11 @@
         : "لم يتم اختيار ملف.";
     });
     $("auraAiAnalyzeFile").addEventListener("click",analyzeSelectedFile);
+    $("auraAiUseWriter").addEventListener("click",applyExtractedFieldsToWriter);
     $("auraAiClearFile").addEventListener("click",()=>{
       selectedDocument=null; $("auraAiFile").value=""; $("auraAiDocument").value="";
+      const extractedPanel=$("auraAiExtractedFields");if(extractedPanel)extractedPanel.hidden=true;
+      window.__AURA_EXTRACTED_FIELDS__=[];
       $("auraAiFileStatus").textContent="تم مسح الاختيار والنص المؤقت من الصفحة.";
       $("auraAiResult").textContent="اختَر ملفاً جديداً أو ألصق نصاً للمراجعة.";
     });
@@ -207,6 +216,67 @@
     return letters>=18;
   }
 
+  function firstCapture(text, patterns){
+    for(const pattern of patterns){
+      const match=String(text||"").match(pattern);
+      if(match&&match[1]) return match[1].replace(/[|;،]+$/,"").trim().slice(0,100);
+    }
+    return "";
+  }
+  function extractDocumentFields(text){
+    const source=String(text||"").replace(/\r/g,"");
+    const lines=source.split("\n").map(x=>x.trim()).filter(Boolean);
+    const joined=lines.join("\n");
+    const fields=[];
+    const add=(key,label,value,confidence,evidence)=>{
+      if(value)fields.push({key,label,value,confidence,evidence});
+    };
+    const name=firstCapture(joined,[
+      /(?:الاسم\s*واللقب|اللقب\s*والاسم|nom\s+et\s+pr[ée]nom|nom\s+complet|pr[ée]nom\s+et\s+nom)\s*[:：-]\s*([^\n]+)/i
+    ]);
+    add("name","الاسم واللقب",name,82,"حقل يحمل تسمية الاسم واللقب");
+    const issueDate=firstCapture(joined,[
+      /(?:تاريخ\s*(?:الإصدار|الاصدار|التحرير|التسليم)|حرر\s*في|d[ée]livr[ée]\s+le|date\s+de\s+(?:d[ée]livrance|d[ée]livrance)|fait\s+le)\s*[:：-]?\s*(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4})/i
+    ]);
+    add("issueDate","تاريخ الإصدار أو التحرير",issueDate,78,"تاريخ بجانب تسمية الإصدار أو التحرير");
+    const institution=firstCapture(joined,[
+      /(?:المؤسسة|اسم\s*المؤسسة|المدرسة|الجامعة|établissement(?:\s+scolaire)?|universit[ée]|organisme)\s*[:：-]\s*([^\n]+)/i
+    ]);
+    add("institution","المؤسسة أو الجهة",institution,72,"اسم بجانب تسمية المؤسسة أو الجهة");
+    const schoolYear=(joined.match(/\b(?:19|20)\d{2}\s*[\/-]\s*(?:19|20)\d{2}\b/)||[])[0]||"";
+    add("schoolYear","السنة الدراسية المحتملة",schoolYear,75,"نمط سنة/سنة");
+    const docType=classifyDocument(source);
+    add("documentType","نوع الوثيقة المحتمل",docType.name,docType.confidence||0,docType.evidence.join("، ")||"لم توجد مؤشرات كافية");
+    return fields;
+  }
+  function renderExtractedFields(fields){
+    const panel=$("auraAiExtractedFields"), list=$("auraAiExtractedList");
+    if(!panel||!list)return;
+    list.textContent="";
+    if(!fields.length){
+      const p=document.createElement("p");p.textContent="لم يتم التعرف على حقول منظمة بثقة كافية. راجع النص المستخرج يدوياً.";list.appendChild(p);
+    }else fields.forEach(field=>{
+      const row=document.createElement("div");row.className="aura-doc-field";
+      const label=document.createElement("strong");label.textContent=field.label;
+      const value=document.createElement("span");value.textContent=field.value;
+      const confidence=document.createElement("small");confidence.textContent="ثقة تقريبية: "+(field.confidence||"غير كافية")+"%";
+      const evidence=document.createElement("small");evidence.textContent="المؤشر: "+field.evidence;
+      row.append(label,value,confidence,evidence);list.appendChild(row);
+    });
+    panel.hidden=false;
+    window.__AURA_EXTRACTED_FIELDS__=fields;
+  }
+  function applyExtractedFieldsToWriter(){
+    const fields=window.__AURA_EXTRACTED_FIELDS__||[];
+    const name=fields.find(x=>x.key==="name"&&x.confidence>=70);
+    const date=fields.find(x=>x.key==="issueDate"&&x.confidence>=70);
+    const nameInput=$("auraWriterName"), dateInput=$("auraWriterPlaceDate");
+    if(nameInput&&name&&!nameInput.value.trim())nameInput.value=name.value;
+    if(dateInput&&date&&!dateInput.value.trim())dateInput.value=date.value;
+    const writer=$("auraWriterGenerate");
+    if(writer)writer.scrollIntoView({behavior:"smooth",block:"center"});
+    toast("تم نقل الحقول المتاحة إلى الخانات الفارغة فقط. راجعها قبل الاستعمال.");
+  }
   async function analyzeSelectedFile(){
     const status=$("auraAiFileStatus"), out=$("auraAiResult"), doc=$("auraAiDocument");
     if(!selectedDocument){if(status)status.textContent="اختَر صورة أو ملف PDF أولاً.";return;}
@@ -251,6 +321,7 @@
       }else throw new Error("الصيغة غير مدعومة. اختَر صورة أو PDF.");
       if(!extracted) extracted="لم يتم استخراج نص واضح. جرّب صورة أوضح أو راجع الوثيقة يدوياً.";
       doc.value=extracted;
+      renderExtractedFields(extractDocumentFields(extracted));
       const dates=extracted.match(/\b(?:\d{1,2}[\/.-]){2}\d{2,4}\b/g)||[];
       const longNums=extracted.match(/\b\d{8,}\b/g)||[];
       const classification=classifyDocument(extracted);
@@ -427,6 +498,7 @@
     if(status)status.textContent=result.missing.length?"تم إنشاء مسودة، وبقيت خانات تحتاج إلى إكمال.":"تم إنشاء المسودة؛ راجعها قبل الاستعمال.";
   }
   window.AURA_AI_WRITER={buildAdministrativeLetter};
+  window.AURA_AI_DOCUMENT={extractDocumentFields,classifyDocument};
   function run(){
     const prompt=$("auraAiPrompt"), doc=$("auraAiDocument"), lang=$("auraAiLanguage"), out=$("auraAiResult");
     if (!prompt || !out) return;
