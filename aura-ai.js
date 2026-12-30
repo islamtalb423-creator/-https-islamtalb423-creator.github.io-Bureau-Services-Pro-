@@ -131,20 +131,49 @@
     if(!tesseractPromise) tesseractPromise=loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js","Tesseract",null);
     return tesseractPromise;
   }
-  function classifyDocument(text){
-    const t=String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-    const rules=[
-      ["شهادة ميلاد",["شهادة ميلاد","acte de naissance","extrait de naissance","naissance"]],
-      ["بطاقة التعريف",["بطاقة التعريف","carte nationale d'identite","carte d'identite","identity card"]],
-      ["جواز سفر",["جواز سفر","passeport","passport"]],
-      ["شهادة إقامة",["شهادة إقامة","شهادة اقامة","certificat de residence","residence certificate"]],
-      ["شهادة عمل",["شهادة عمل","certificat de travail","attestation de travail"]],
-      ["كشف النقاط",["كشف النقاط","releve de notes","bulletin de notes"]],
-      ["شهادة مدرسية",["شهادة مدرسية","certificat de scolarite","attestation de scolarite"]]
-    ];
-    for(const [name,keys] of rules) if(keys.some(k=>t.includes(k.toLowerCase()))) return name;
-    return "نوع غير محدد — يلزم التحقق يدوياً";
+  function normalizeDocumentText(value){
+    return String(value||"").toLowerCase()
+      .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/[أإآٱ]/g,"ا").replace(/[ىي]/g,"ي")
+      .replace(/ة/g,"ه").replace(/[ـًٌٍَُِّْٰ]/g,"")
+      .replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();
   }
+  function classifyDocument(text){
+    const normalized=normalizeDocumentText(text);
+    const compact=normalized.replace(/\s/g,"");
+    const rules=[
+      {name:"شهادة مدرسية",strong:["شهاده مدرسيه","شهاده تمدرس","certificat de scolarite","attestation de scolarite","certificat de frequentation scolaire","attestation de frequentation scolaire"],support:["annee scolaire","annee academique","eleve","etablissement scolaire","inscription scolaire","scolarite"]},
+      {name:"كشف النقاط",strong:["كشف النقاط","releve de notes","bulletin de notes","releve scolaire"],support:["moyenne generale","moyenne","trimestre","semestre","note"]},
+      {name:"شهادة ميلاد",strong:["شهاده ميلاد","acte de naissance","extrait de naissance"],support:["date de naissance","lieu de naissance","ne le","nee le"]},
+      {name:"بطاقة التعريف",strong:["بطاقه التعريف","carte nationale d identite","carte d identite","identity card"],support:["republique algerienne","numero d identite"]},
+      {name:"جواز سفر",strong:["جواز سفر","passeport","passport"],support:["passport number","numero du passeport"]},
+      {name:"شهادة إقامة",strong:["شهاده اقامه","certificat de residence","attestation de residence","residence certificate"],support:["demeurant a","adresse"]},
+      {name:"شهادة عمل",strong:["شهاده عمل","certificat de travail","attestation de travail"],support:["employeur","fonction","date de recrutement"]}
+    ];
+    let best=null;
+    for(const rule of rules){
+      let score=0, evidence=[];
+      for(const key of rule.strong){
+        const k=normalizeDocumentText(key);
+        if(normalized.includes(k)||compact.includes(k.replace(/\s/g,""))){score+=5;evidence.push(key);}
+      }
+      for(const key of rule.support){
+        const k=normalizeDocumentText(key);
+        if(normalized.includes(k)){score+=1;evidence.push(key);}
+      }
+      if(score && (!best||score>best.score)) best={name:rule.name,score,evidence};
+    }
+    if(!best||best.score<5) return {name:"نوع غير محدد — يلزم التحقق يدوياً",confidence:0,evidence:[]};
+    const confidence=Math.min(96,best.score>=10?94:best.score>=6?82:70);
+    return {name:best.name,confidence,evidence:best.evidence.slice(0,4)};
+  }
+  function hasUsablePdfText(value){
+    const s=String(value||"").trim();
+    if(s.length<24)return false;
+    const letters=(s.match(/[\p{L}\p{N}]/gu)||[]).length;
+    return letters>=18;
+  }
+
   async function analyzeSelectedFile(){
     const status=$("auraAiFileStatus"), out=$("auraAiResult"), doc=$("auraAiDocument");
     if(!selectedDocument){if(status)status.textContent="اختَر صورة أو ملف PDF أولاً.";return;}
@@ -163,15 +192,16 @@
         for(let n=1;n<=pages;n++){
           const page=await pdf.getPage(n), content=await page.getTextContent();
           let pageText=(content.items||[]).map(x=>x.str||"").join(" ").trim();
-          if(!pageText){
+          if(!hasUsablePdfText(pageText)){
             const T=await loadTesseract();
             if(!T) throw new Error("تعذر تحميل OCR. أعد المحاولة مع اتصال بالإنترنت.");
-            const viewport=page.getViewport({scale:1.5});
-            const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
+            const viewport=page.getViewport({scale:1.8});
+            const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d",{willReadFrequently:true});
             canvas.width=Math.ceil(viewport.width); canvas.height=Math.ceil(viewport.height);
             await page.render({canvasContext:ctx,viewport}).promise;
             const result=await T.recognize(canvas,"ara+fra+eng");
-            pageText=String(result?.data?.text||"").trim();
+            const ocrText=String(result?.data?.text||"").trim();
+            if(ocrText.length>pageText.length) pageText=ocrText;
             canvas.width=canvas.height=1;
           }
           extracted+="\n[الصفحة "+n+"]\n"+pageText;
@@ -190,11 +220,16 @@
       doc.value=extracted;
       const dates=extracted.match(/\b(?:\d{1,2}[\/.-]){2}\d{2,4}\b/g)||[];
       const longNums=extracted.match(/\b\d{8,}\b/g)||[];
-      const kind=classifyDocument(extracted);
-      out.textContent="نتيجة القراءة الأولية\n\nنوع الوثيقة المحتمل: "+kind+
-        "\nالتواريخ التي ظهرت: "+(dates.length?dates.join("، "):"لم يُتعرف على تاريخ واضح")+
+      const classification=classifyDocument(extracted);
+      const schoolYear=(extracted.match(/\b(?:19|20)\d{2}\s*[\/-]\s*(?:19|20)\d{2}\b/)||[])[0]||"لم يُستخرج";
+      const signals=classification.evidence.length?classification.evidence.join("، "):"لا توجد كلمات دالة كافية";
+      out.textContent="نتيجة القراءة الأولية\n\nنوع الوثيقة المحتمل: "+classification.name+
+        (classification.confidence?"\nدرجة ثقة التصنيف التقريبية: "+classification.confidence+"%":"\nدرجة الثقة: غير كافية")+
+        "\nمؤشرات التصنيف: "+signals+
+        (classification.name==="شهادة مدرسية"?"\nالسنة الدراسية المحتملة: "+schoolYear:"")+
+        "\nالتواريخ التي ظهرت: "+(dates.length?dates.slice(0,8).join("، "):"لم يُتعرف على تاريخ واضح")+
         "\nأرقام طويلة: "+(longNums.length?"تم رصد أرقام قد تكون حساسة؛ لم نعرضها هنا.":"لم تُرصد أرقام طويلة.")+
-        "\n\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\nهذه نتيجة آلية غير رسمية؛ لا تثبت صحة الوثيقة ولا تعوّض مراجعة الأصل.";
+        "\n\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\nدرجة الثقة مؤشر آلي تقريبي وليست احتمالاً إحصائياً. هذه النتيجة غير رسمية ولا تثبت صحة الوثيقة.";
       status.textContent="اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه في سجلات المكتب."+pageLimitNote;
     }catch(err){status.textContent=err.message||"تعذر تحليل الملف.";out.textContent="لم يكتمل التحليل. يمكنك المحاولة مجدداً أو لصق النص يدوياً.";}
   }
