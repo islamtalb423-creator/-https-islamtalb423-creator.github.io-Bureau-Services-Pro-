@@ -259,29 +259,30 @@
   };
   function preserveWordCase(source,replacement){
     if(source===source.toLocaleUpperCase("fr")) return replacement.toLocaleUpperCase("fr");
-    if(/^[\\p{Lu}]/u.test(source)) return replacement.charAt(0).toLocaleUpperCase("fr")+replacement.slice(1);
+    if(/^\p{Lu}/u.test(source)) return replacement.charAt(0).toLocaleUpperCase("fr")+replacement.slice(1);
     return replacement;
   }
   function correctTextLocally(value,language){
     const source=String(value||"");
     const fixes=language==="fr"?frenchWordFixes:arabicWordFixes;
-    const wordsCorrected=source.replace(/[\\p{L}]+/gu,word=>{
+    const wordsCorrected=source.replace(/\p{L}+/gu,word=>{
       const replacement=fixes[word.toLocaleLowerCase("fr")];
       return replacement?preserveWordCase(word,replacement):word;
     });
     return wordsCorrected
-      .replace(/[\\t ]+/g," ")
-      .replace(/ *([،,؛;:.!?؟]) */g,"$1 ")
-      .replace(/\\s+([،,؛;:.!?؟])/g,"$1")
-      .replace(/\\n[ \\t]+/g,"\\n")
-      .replace(/\\n{3,}/g,"\\n\\n")
+      .replace(/[ \t]+/g," ")
+      .replace(/\s+([،,؛;:.!?؟])/g,"$1")
+      .replace(/([،,؛;:.!?؟])(?=\S)/g,"$1 ")
+      .replace(/\n[ \t]+/g,"\n")
+      .replace(/\n{3,}/g,"\n\n")
+      .split(/\r?\n/).map(line=>line.trimEnd()).join("\n")
       .trim();
   }
   function formatAdministrativeText(value,language){
     const corrected=correctTextLocally(value,language);
-    return corrected.split(/\\r?\\n/).map(line=>line.trim()).filter((line,index,all)=>line||(
+    return corrected.split(/\r?\n/).map(line=>line.trim()).filter((line,index,all)=>line||(
       index>0&&index<all.length-1
-    )).join("\\n").replace(/\\n{3,}/g,"\\n\\n");
+    )).join("\n").replace(/\n{3,}/g,"\n\n");
   }
   function processDocumentText(mode){
     const doc=$("auraAiDocument"), lang=$("auraAiLanguage"), out=$("auraAiResult");
@@ -292,8 +293,8 @@
       ?formatAdministrativeText(source,language)
       :correctTextLocally(source,language);
     out.textContent=(mode==="format"?"النص بعد التنسيق الإداري":"النص بعد التصحيح اللغوي")
-      +"\\n\\n"+result
-      +"\\n\\nملاحظة: هذه معالجة محلية محدودة وليست تدقيقاً لغوياً بالذكاء الاصطناعي التوليدي. راجع الأسماء والتواريخ والأرقام وكل كلمة غير واضحة مقابل الأصل قبل الاستعمال.";
+      +"\n\n"+result
+      +"\n\nملاحظة: هذه معالجة محلية محدودة وليست تدقيقاً لغوياً بالذكاء الاصطناعي التوليدي. راجع الأسماء والتواريخ والأرقام وكل كلمة غير واضحة مقابل الأصل قبل الاستعمال.";
     toast(mode==="format"?"تم تنسيق النص للمراجعة":"تم تطبيق التصحيح المحافظ");
   }
   window.AURA_AI_TEXT_TOOLS = {
