@@ -59,7 +59,6 @@ const arDraft = writer.buildAdministrativeLetter({
   placeDate: "تيسمسيلت، 30/12/2026"
 }, "ar");
 assert.ok(arDraft.text.includes("30/12/2026"));
-assert.ok(arDraft.text.includes("30/12/2026"));
 assert.equal(arDraft.missing.length, 0);
 const frDraft = writer.buildAdministrativeLetter({
   type: "certificate",
@@ -69,7 +68,6 @@ const frDraft = writer.buildAdministrativeLetter({
   request: "Je sollicite la délivrance du document.",
   placeDate: "Tissemsilt, le 30/12/2026"
 }, "fr");
-assert.ok(frDraft.text.includes("Signature : [Signature]"));
 assert.ok(frDraft.text.includes("Signature : [Signature]"));
 const incompleteDraft = writer.buildAdministrativeLetter({type:"general",name:"",recipient:"",subject:"",request:"",placeDate:""}, "ar");
 assert.equal(incompleteDraft.missing.length, 5);
