@@ -646,7 +646,7 @@ async function bspRunDocumentOcr(doc,index,required,code,button){
   if(!ocrFindingsByRequest[code])ocrFindingsByRequest[code]={};
   ocrFindingsByRequest[code][String(doc.id||doc.file_name||index)]={type:type,confidence:confidence,fileName:doc.file_name||("وثيقة "+(index+1))};
   if(status)status.textContent=type?"تم التعرف مبدئياً: "+type+" ("+Math.round(confidence)+"%)":confidence<35?"القراءة ضعيفة؛ أعد تصوير الوثيقة بوضوح.":"تمت القراءة، لكن نوع الوثيقة غير واضح في القواعد الحالية.";
-  bspRenderOcrSummary(code,required);
+  if(selectedRequestCode===code)bspRenderOcrSummary(code,required);
  }catch(error){
   if(status)status.textContent="تعذر الفحص: "+(error.message||"خطأ غير معروف");
  }finally{
@@ -668,7 +668,7 @@ async function loadRequestDocuments(code){
   const uploaded=docs.filter(d=>d.upload_status==="uploaded"&&d.signed_url);
   const checklistHtml=!required.length?'<div class="notice">لم تُضبط قائمة الوثائق المطلوبة لهذه الخدمة بعد. أضفها من تبويب كتالوج الخدمات حتى يتم كشف النواقص تلقائياً.</div>':'<div class="detail-grid" style="margin:8px 0">'+required.map(x=>{const absent=missing.some(m=>String(m).trim()===String(x).trim());return '<div class="detail-cell"><strong>'+(absent?'◻ ':'✓ ')+esc(x)+'</strong><small>'+(absent?'لم تُرفع بعد':'تم استلام الوثيقة')+'</small></div>';}).join("")+'</div>'+(missing.length?'<div class="notice err">عدد الوثائق الناقصة: '+missing.length+'</div>':'<div class="notice ok">اكتملت الوثائق المطلوبة حسب قائمة الخدمة.</div>');
   const docsHtml=docs.length?docs.map((d,i)=>{
-   const preview=d.upload_status==="uploaded"&&d.signed_url?(d.mime_type.startsWith("image/")?'<img src="'+esc(d.signed_url)+'" alt="'+esc(d.file_name)+'" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px">':d.mime_type==="application/pdf"?'<iframe src="'+esc(d.signed_url)+'" title="'+esc(d.file_name)+'" style="width:100%;height:230px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></iframe>':''):'';
+   const preview=d.upload_status==="uploaded"&&d.signed_url?(String(d.mime_type||"").startsWith("image/")?'<img src="'+esc(d.signed_url)+'" alt="'+esc(d.file_name)+'" style="max-width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px">':d.mime_type==="application/pdf"?'<iframe src="'+esc(d.signed_url)+'" title="'+esc(d.file_name)+'" style="width:100%;height:230px;border:1px solid var(--line);border-radius:10px;margin-top:8px"></iframe>':''):'';
    const canOcr=d.upload_status==="uploaded"&&d.signed_url&&(String(d.mime_type||"").startsWith("image/")||d.mime_type==="application/pdf"||String(d.file_name||"").toLowerCase().endsWith(".pdf"));
    const ocrAction=canOcr?'<div class="actions"><button class="soft small bsp-ocr-btn" data-ocr-index="'+i+'" type="button">🔎 فحص الوثيقة محلياً</button><span class="muted" id="bspOcrStatus'+i+'">OCR تجريبي — لا يتم إرسال الصورة إلى الذكاء الاصطناعي.</span></div>':'';
    return '<article class="req"><div class="row"><strong>'+esc(d.file_name)+'</strong><span class="'+(d.upload_status==="uploaded"?"tag green":"tag orange")+'">'+(d.upload_status==="uploaded"?"مرفوع":"في انتظار الرفع")+'</span></div><p class="muted">'+esc(d.document_type)+' · '+esc((Number(d.file_size)/1024/1024).toFixed(2))+' MB · '+esc(d.mime_type)+'</p>'+preview+ocrAction+(d.signed_url?'<div class="actions"><a class="soft small" href="'+esc(d.signed_url)+'" target="_blank" rel="noopener">فتح / تنزيل</a></div>':'')+'</article>';
@@ -803,7 +803,7 @@ function setSession(s){
  if(yes){
   const token=currentSession.access_token;
   setTimeout(()=>{if(currentSession&&currentSession.access_token===token&&lastLoadedToken!==token){lastLoadedToken=token;loadAll();}},0);
- }else{lastLoadedToken="";rows=[];files=[];catalogRows=[];}
+ }else{lastLoadedToken="";rows=[];files=[];catalogRows=[];ocrFindingsByRequest={};}
 }
 async function loadAll(){const results=await Promise.all([loadRequests(false),loadFiles(false),loadCatalog()]);const complete=results.every(Boolean);setSyncStatus(complete?"تمت مزامنة جميع بيانات المكتب":"اكتمل التحميل جزئياً — راجع رسائل الأقسام التي تعذّر تحميلها",complete?"ok":"err");}
 $("loginForm").addEventListener("submit",async e=>{
