@@ -40,6 +40,29 @@
         <button type="button" data-aura-action="review">🔎 تحليل وثيقة</button>
         <button type="button" data-aura-action="help">💡 اقتراحات</button>
       </div>
+      <details class="aura-writer" open>
+        <summary>✍️ AURA Writer · محرّر الوثائق الإدارية</summary>
+        <p class="aura-writer-note">املأ المعلومات المتوفرة فقط. الخانات الناقصة تبقى واضحة بين [ ] ولا يتم اختراع أي معلومة.</p>
+        <label class="aura-ai-label" for="auraWriterType">نوع النموذج</label>
+        <select id="auraWriterType" class="aura-writer-input">
+          <option value="general">طلب إداري عام</option>
+          <option value="job">طلب المشاركة في توظيف</option>
+          <option value="registration">طلب تسجيل</option>
+          <option value="certificate">طلب استخراج شهادة أو وثيقة</option>
+          <option value="appeal">طلب طعن أو مراجعة</option>
+        </select>
+        <div class="aura-writer-grid">
+          <label>الاسم واللقب<input id="auraWriterName" class="aura-writer-input" autocomplete="off" placeholder="الاسم الكامل"></label>
+          <label>العنوان<input id="auraWriterAddress" class="aura-writer-input" autocomplete="off" placeholder="العنوان (اختياري)"></label>
+          <label>إلى السيد/السيدة<input id="auraWriterRecipient" class="aura-writer-input" placeholder="صفة المسؤول أو الجهة"></label>
+          <label>المدينة والتاريخ<input id="auraWriterPlaceDate" class="aura-writer-input" placeholder="مثال: تيسمسيلت، 30/12/2026"></label>
+          <label class="aura-writer-wide">موضوع الطلب<input id="auraWriterSubject" class="aura-writer-input" placeholder="موضوع الطلب بدقة"></label>
+          <label class="aura-writer-wide">تفاصيل الطلب<textarea id="auraWriterRequest" class="aura-writer-input" rows="3" placeholder="اكتب واش حاب تطلب، بالمعلومات الصحيحة فقط"></textarea></label>
+          <label class="aura-writer-wide">الوثائق المرفقة (اختياري)<input id="auraWriterAttachments" class="aura-writer-input" placeholder="مثال: نسخة بطاقة التعريف، شهادة ..."></label>
+        </div>
+        <button type="button" class="aura-ai-run aura-writer-generate" id="auraWriterGenerate">إنشاء الوثيقة</button>
+        <div id="auraWriterStatus" class="aura-writer-note" role="status" aria-live="polite">النموذج قابل للتعديل والمراجعة قبل الطباعة أو التسليم.</div>
+      </details>
       <label class="aura-ai-label" for="auraAiPrompt">اكتب واش تحتاج</label>
       <textarea id="auraAiPrompt" rows="3" placeholder="مثال: حضّرلي طلب خطي للمشاركة في مسابقة توظيف، أو فسّرلي الخطوات في الصفحة المفتوحة..."></textarea>
       <div class="aura-ai-tools">
@@ -78,6 +101,7 @@
       run();
     });
     $("auraAiRun").addEventListener("click", run);
+    $("auraWriterGenerate").addEventListener("click", generateAdministrativeLetter);
     $("auraAiFile").addEventListener("change",ev=>{
       selectedDocument=ev.target.files&&ev.target.files[0]||null;
       $("auraAiFileStatus").textContent=selectedDocument
@@ -358,6 +382,51 @@
     const p=currentPage();
     return {pageId:p.id,pageName:p.name,mode:"read-only"};
   }
+  function buildAdministrativeLetter(fields, language){
+    const f=fields||{}, lang=language==="fr"?"fr":"ar";
+    const get=(key,placeholder)=>String(f[key]||"").trim()||placeholder;
+    const missing=[];
+    [["name","الاسم واللقب"],["recipient","الجهة الموجه إليها"],["subject","موضوع الطلب"],["request","تفاصيل الطلب"],["placeDate","مكان وتاريخ التحرير"]].forEach(([key,label])=>{if(!String(f[key]||"").trim())missing.push(label);});
+    const name=get("name","[الاسم واللقب]");
+    const address=String(f.address||"").trim();
+    const recipient=get("recipient","[صفة المسؤول أو الجهة]");
+    const subject=get("subject","[موضوع الطلب]");
+    const request=get("request","[اكتب تفاصيل الطلب كما قدمها صاحب الملف]");
+    const placeDate=get("placeDate","[المدينة] في [التاريخ]");
+    const attachments=String(f.attachments||"").trim();
+    const type=f.type||"general";
+    if(lang==="fr"){
+      const openings={
+        general:"J’ai l’honneur de vous adresser la présente demande afin de solliciter [objet de la demande].",
+        job:"J’ai l’honneur de présenter ma demande de participation au recrutement mentionné en objet. Les informations relatives au poste et aux conditions doivent être vérifiées dans l’annonce officielle.",
+        registration:"J’ai l’honneur de solliciter mon inscription à [intitulé exact de la formation ou du dispositif], sous réserve des conditions publiées par l’organisme concerné.",
+        certificate:"J’ai l’honneur de solliciter la délivrance de [intitulé exact du document demandé].",
+        appeal:"Je vous prie de bien vouloir réexaminer ma situation concernant [objet du recours], sur la base des éléments et justificatifs joints."
+      };
+      return {text:"Nom et prénom : "+name+(address?"\\nAdresse : "+address:"")+"\\n\\nÀ "+recipient+"\\n\\nObjet : "+subject+"\\n\\nMadame, Monsieur,\\n\\n"+(openings[type]||openings.general)+"\\n"+request+"\\n\\nJe reste à votre disposition pour tout renseignement complémentaire.\\n\\nVeuillez agréer, Madame, Monsieur, l’expression de ma considération distinguée.\\n\\nFait à "+placeDate+"\\nSignature : [Signature]"+(attachments?"\\n\\nPièces jointes : "+attachments:""),missing};
+    }
+    const openings={
+      general:"لي عظيم الشرف أن أتقدم إلى سيادتكم المحترمة بهذا الطلب، والمتمثل في:",
+      job:"لي عظيم الشرف أن أتقدم إلى سيادتكم المحترمة بطلب المشاركة في عملية التوظيف المذكورة في الموضوع، وفق الشروط المحددة في الإعلان الرسمي.",
+      registration:"يشرفني أن أتقدم إلى سيادتكم بهذا الطلب قصد التسجيل في [التسمية الدقيقة للتكوين أو البرنامج]، وفق الشروط الرسمية المعلنة.",
+      certificate:"يشرفني أن أتقدم إلى سيادتكم بطلب استخراج وتسليمي [التسمية الدقيقة للشهادة أو الوثيقة المطلوبة].",
+      appeal:"يشرفني أن أتقدم إلى سيادتكم بهذا الطلب راجياً إعادة دراسة وضعيتي المتعلقة بـ[موضوع الطعن]، استناداً إلى المعلومات والوثائق المرفقة."
+    };
+    return {text:"الاسم واللقب: "+name+(address?"\\nالعنوان: "+address:"")+"\\n\\nإلى السيد/السيدة: "+recipient+"\\n\\nالموضوع: "+subject+"\\n\\nلي عظيم الشرف،\\n\\n"+(openings[type]||openings.general)+"\\n"+request+"\\n\\nوفي انتظار ردكم، تقبلوا مني فائق عبارات الاحترام والتقدير.\\n\\nحرر بـ: "+placeDate+"\\nالإمضاء: [الإمضاء]"+(attachments?"\\n\\nالوثائق المرفقة: "+attachments:""),missing};
+  }
+  function generateAdministrativeLetter(){
+    const value=id=>{const el=$(id);return el?el.value:"";};
+    const fields={type:value("auraWriterType"),name:value("auraWriterName"),address:value("auraWriterAddress"),recipient:value("auraWriterRecipient"),placeDate:value("auraWriterPlaceDate"),subject:value("auraWriterSubject"),request:value("auraWriterRequest"),attachments:value("auraWriterAttachments")};
+    const language=value("auraAiLanguage");
+    const result=buildAdministrativeLetter(fields,language);
+    $("auraAiResult").textContent=(language==="fr"?"PROJET DE DOCUMENT — À RELIRE":"مسودة وثيقة إدارية — للمراجعة")+
+      "\\n\\n"+result.text+
+      "\\n\\n"+(result.missing.length?(language==="fr"?"Champs à compléter : ":"خانات يلزم إكمالها: ")+result.missing.join("، "):(language==="fr"?"Tous les champs principaux sont renseignés.":"المعلومات الأساسية مدخلة."))+
+      "\\n\\n"+(language==="fr"?"Vérifiez les noms, dates, intitulés et pièces exigées auprès de la source officielle avant signature ou dépôt.":"راجع الأسماء والتواريخ والتسميات والوثائق المطلوبة من المصدر الرسمي قبل الإمضاء أو الإيداع.");
+    const status=$("auraWriterStatus");
+    if(status)status.textContent=result.missing.length?"تم إنشاء مسودة، وبقيت خانات تحتاج إلى إكمال.":"تم إنشاء المسودة؛ راجعها قبل الاستعمال.";
+  }
+  window.AURA_AI_WRITER={buildAdministrativeLetter};
   function run(){
     const prompt=$("auraAiPrompt"), doc=$("auraAiDocument"), lang=$("auraAiLanguage"), out=$("auraAiResult");
     if (!prompt || !out) return;
