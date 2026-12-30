@@ -70,7 +70,7 @@ const frDraft = writer.buildAdministrativeLetter({
   placeDate: "Tissemsilt, le 30/12/2026"
 }, "fr");
 assert.match(frDraft.text, /Nadia Benali/);
-assert.match(frDraft.text, /Pièces jointes/ === false ? /Signature/ : /Signature/);
+assert.ok(frDraft.text.includes("Signature : [Signature]"));
 const incompleteDraft = writer.buildAdministrativeLetter({type:"general",name:"",recipient:"",subject:"",request:"",placeDate:""}, "ar");
 assert.equal(incompleteDraft.missing.length, 5);
 assert.match(incompleteDraft.text, /\\[الاسم واللقب\\]/);
