@@ -1,0 +1,20 @@
+.aura-ai-hub{margin:14px 0 20px;padding:17px;border:1px solid #cbdcf8;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f0f5ff 100%);box-shadow:0 10px 28px #183c6b12;color:#17243a}
+.aura-ai-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.aura-ai-head h2{font-size:18px;margin:5px 0 6px;color:#142e50}
+.aura-ai-head p{font-size:12px;line-height:1.7;color:#60718a;margin:0}
+.aura-ai-kicker{font-size:10px;font-weight:800;letter-spacing:.5px;color:#2457d6}
+.aura-ai-mark{width:42px;height:42px;flex:none;border-radius:14px;background:#e5edff;color:#2457d6;display:grid;place-items:center;font-size:25px}
+.aura-ai-context{margin:13px 0 10px;padding:8px 10px;border-radius:10px;background:#f2f6fd;color:#53657e;font-size:11px}
+.aura-ai-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 13px}
+.aura-ai-actions button{border:1px solid #dbe5f5;border-radius:11px;background:#fff;color:#28466e;padding:10px 7px;font-size:12px;font-weight:700;min-height:42px}
+.aura-ai-label{display:block;font-size:12px;font-weight:700;color:#344863;margin:12px 0 6px}
+#auraAiPrompt,#auraAiDocument{width:100%;border:1px solid #dce5f1;border-radius:12px;background:#fff;padding:11px;color:#17243a;resize:vertical;min-height:74px;line-height:1.6;font:inherit;font-size:13px}
+.aura-ai-tools{display:flex;gap:8px;margin-top:8px}
+#auraAiLanguage{min-width:110px;border:1px solid #dce5f1;border-radius:10px;background:#fff;padding:9px;color:#263c59;font-size:12px}
+.aura-ai-run{flex:1;border:0;border-radius:11px;background:#2457d6;color:#fff;font-weight:700;padding:10px 14px}
+.aura-ai-result{margin-top:12px;padding:13px;border:1px solid #dbe5f5;border-radius:13px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;min-height:80px;font-size:13px;line-height:1.8;color:#263b58}
+.aura-ai-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:9px;color:#74839a;font-size:10px}
+#auraAiCopy{border:1px solid #dbe5f5;border-radius:9px;background:#fff;padding:7px 10px;color:#31517c;font-size:11px;font-weight:700}
+.aura-ai-toast{position:fixed;z-index:100;bottom:100px;left:50%;transform:translateX(-50%);padding:10px 15px;background:#17243a;color:#fff;border-radius:10px;font-size:12px;box-shadow:0 8px 22px #0002}
+@media(min-width:700px){.aura-ai-hub{padding:20px}.aura-ai-actions{grid-template-columns:repeat(4,minmax(0,1fr))}.aura-ai-head h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.aura-ai-hub *{transition:none!important}}
