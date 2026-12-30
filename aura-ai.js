@@ -270,12 +270,12 @@
     const fields=window.__AURA_EXTRACTED_FIELDS__||[];
     const name=fields.find(x=>x.key==="name"&&x.confidence>=70);
     const date=fields.find(x=>x.key==="issueDate"&&x.confidence>=70);
-    const nameInput=$("auraWriterName"), dateInput=$("auraWriterPlaceDate");
+    const nameInput=$("auraWriterName"), requestInput=$("auraWriterRequest");
     if(nameInput&&name&&!nameInput.value.trim())nameInput.value=name.value;
-    if(dateInput&&date&&!dateInput.value.trim())dateInput.value=date.value;
+    if(requestInput&&date&&!requestInput.value.trim())requestInput.value="تاريخ الوثيقة: "+date.value;
     const writer=$("auraWriterGenerate");
     if(writer)writer.scrollIntoView({behavior:"smooth",block:"center"});
-    toast("تم نقل الحقول المتاحة إلى الخانات الفارغة فقط. راجعها قبل الاستعمال.");
+    toast("تم نقل الاسم والتاريخ المتاحين إلى الخانات الفارغة فقط. راجعها قبل الاستعمال.");
   }
   async function analyzeSelectedFile(){
     const status=$("auraAiFileStatus"), out=$("auraAiResult"), doc=$("auraAiDocument");
