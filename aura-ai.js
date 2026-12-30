@@ -21,8 +21,8 @@
     return {id,name:pageNames[id] || (h ? h.textContent.trim().slice(0,70) : "الصفحة الحالية")};
   }
   function mount(){
-    const home = $("home");
-    if (!home || $("auraAiHub")) return;
+    const main = document.querySelector("main");
+    if (!main || $("auraAiHub")) return;
     const host = document.createElement("section");
     host.id = "auraAiHub";
     host.className = "aura-ai-hub";
@@ -50,8 +50,7 @@
       <textarea id="auraAiDocument" rows="3" placeholder="ألصق هنا نصاً غير حساس تريد تلخيصه أو مراجعته. لا تلصق كلمات المرور أو رموز SMS أو بيانات بنكية."></textarea>
       <div class="aura-ai-result" id="auraAiResult" aria-live="polite">الاقتراحات والنتائج تظهر هنا. راجع دائماً المعلومات الرسمية قبل اعتماد أي إجراء إداري.</div>
       <div class="aura-ai-foot"><span>نسخة أولية محلية · بدون إرسال بيانات للخارج</span><button type="button" id="auraAiCopy">نسخ النتيجة</button></div>`;
-    const anchor = home.querySelector(".notice-banner") || home.firstElementChild;
-    if (anchor) anchor.insertAdjacentElement("afterend", host); else home.prepend(host);
+    main.insertBefore(host, main.firstElementChild);
 
     host.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-aura-action]");
