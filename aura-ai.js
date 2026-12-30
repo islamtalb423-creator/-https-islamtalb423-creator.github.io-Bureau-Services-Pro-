@@ -54,7 +54,12 @@
       </div>
       <div id="auraAiFileStatus" class="aura-ai-file-status" role="status" aria-live="polite">الملف يبقى على جهازك؛ لا يتم رفعه أو حفظه في ملف الزبون.</div>
       <label class="aura-ai-label" for="auraAiDocument">أو ألصق نص الوثيقة يدوياً</label>
-      <textarea id="auraAiDocument" rows="3" placeholder="ألصق هنا نصاً غير حساس تريد تلخيصه أو مراجعته. لا تلصق كلمات المرور أو رموز SMS أو بيانات بنكية."></textarea>
+      <textarea id="auraAiDocument" rows="3" placeholder="ألصق هنا النص المستخرج أو النص الذي تريد تصحيحه. تجنب كلمات المرور ورموز SMS والبيانات البنكية."></textarea>
+      <div class="aura-ai-text-actions" aria-label="أدوات تصحيح النص">
+        <button type="button" id="auraAiCorrectText">تصحيح لغوي محافظ</button>
+        <button type="button" id="auraAiFormatText">تنسيق إداري</button>
+      </div>
+      <p class="aura-ai-text-note">التصحيح محلي وبقواعد محدودة؛ يحافظ على الأسماء والأرقام قدر الإمكان، ولا يعوّض مراجعة النص مقابل الوثيقة الأصلية.</p>
       <div class="aura-ai-result" id="auraAiResult" aria-live="polite">الاقتراحات والنتائج تظهر هنا. راجع دائماً المعلومات الرسمية قبل اعتماد أي إجراء إداري.</div>
       <div class="aura-ai-foot"><span>نسخة أولية محلية · بدون إرسال بيانات للخارج</span><button type="button" id="auraAiCopy">نسخ النتيجة</button></div>`;
     main.insertBefore(host, main.firstElementChild);
@@ -90,6 +95,8 @@
       try { await navigator.clipboard.writeText(value); toast("تم نسخ النتيجة"); }
       catch (_) { $("auraAiResult").focus(); toast("حدّد النتيجة وانسخها يدوياً"); }
     });
+    $("auraAiCorrectText").addEventListener("click",()=>processDocumentText("correct"));
+    $("auraAiFormatText").addEventListener("click",()=>processDocumentText("format"));
     document.addEventListener("click", updateContext, true);
     updateContext();
   }
@@ -235,6 +242,64 @@
       status.textContent="اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه في سجلات المكتب."+pageLimitNote;
     }catch(err){status.textContent=err.message||"تعذر تحليل الملف.";out.textContent="لم يكتمل التحليل. يمكنك المحاولة مجدداً أو لصق النص يدوياً.";}
   }
+  const arabicWordFixes = {
+    "الجمهوريه":"الجمهورية","الجزائريه":"الجزائرية","الديموقراطيه":"الديمقراطية",
+    "الديمقراطيه":"الديمقراطية","الشعبيه":"الشعبية","وزاره":"وزارة",
+    "التربيه":"التربية","الوطنيه":"الوطنية","شهاده":"شهادة",
+    "مدرسيه":"مدرسية","السنه":"السنة","الدراسيه":"الدراسية",
+    "الاداريه":"الإدارية","الاداري":"الإداري","الاجراءات":"الإجراءات",
+    "مسوول":"مسؤول","مسوولة":"مسؤولة","الموول":"المؤول"
+  };
+  const frenchWordFixes = {
+    "republique":"république","algerienne":"algérienne","democratique":"démocratique",
+    "ministere":"ministère","education":"éducation","scolarite":"scolarité",
+    "annee":"année","eleve":"élève","etudes":"études","ecole":"école",
+    "etablissement":"établissement","depot":"dépôt","piece":"pièce",
+    "identite":"identité","naissance":"naissance"
+  };
+  function preserveWordCase(source,replacement){
+    if(source===source.toLocaleUpperCase("fr")) return replacement.toLocaleUpperCase("fr");
+    if(/^[\\p{Lu}]/u.test(source)) return replacement.charAt(0).toLocaleUpperCase("fr")+replacement.slice(1);
+    return replacement;
+  }
+  function correctTextLocally(value,language){
+    const source=String(value||"");
+    const fixes=language==="fr"?frenchWordFixes:arabicWordFixes;
+    const wordsCorrected=source.replace(/[\\p{L}]+/gu,word=>{
+      const replacement=fixes[word.toLocaleLowerCase("fr")];
+      return replacement?preserveWordCase(word,replacement):word;
+    });
+    return wordsCorrected
+      .replace(/[\\t ]+/g," ")
+      .replace(/ *([،,؛;:.!?؟]) */g,"$1 ")
+      .replace(/\\s+([،,؛;:.!?؟])/g,"$1")
+      .replace(/\\n[ \\t]+/g,"\\n")
+      .replace(/\\n{3,}/g,"\\n\\n")
+      .trim();
+  }
+  function formatAdministrativeText(value,language){
+    const corrected=correctTextLocally(value,language);
+    return corrected.split(/\\r?\\n/).map(line=>line.trim()).filter((line,index,all)=>line||(
+      index>0&&index<all.length-1
+    )).join("\\n").replace(/\\n{3,}/g,"\\n\\n");
+  }
+  function processDocumentText(mode){
+    const doc=$("auraAiDocument"), lang=$("auraAiLanguage"), out=$("auraAiResult");
+    const source=doc?doc.value.trim():"";
+    if(!source){toast("ألصق النص أولاً أو استخرج النص من صورة/PDF.");return;}
+    const language=lang&&lang.value==="fr"?"fr":"ar";
+    const result=mode==="format"
+      ?formatAdministrativeText(source,language)
+      :correctTextLocally(source,language);
+    out.textContent=(mode==="format"?"النص بعد التنسيق الإداري":"النص بعد التصحيح اللغوي")
+      +"\\n\\n"+result
+      +"\\n\\nملاحظة: هذه معالجة محلية محدودة وليست تدقيقاً لغوياً بالذكاء الاصطناعي التوليدي. راجع الأسماء والتواريخ والأرقام وكل كلمة غير واضحة مقابل الأصل قبل الاستعمال.";
+    toast(mode==="format"?"تم تنسيق النص للمراجعة":"تم تطبيق التصحيح المحافظ");
+  }
+  window.AURA_AI_TEXT_TOOLS = {
+    correctText:correctTextLocally,
+    formatText:formatAdministrativeText
+  };
   function localResponse(prompt, lang, doc){
     const p=currentPage(), q=(prompt||"").trim(), lower=q.toLowerCase();
     if (!q) return "اكتب طلبك أولاً، أو اختر إحدى المهام السريعة.";
