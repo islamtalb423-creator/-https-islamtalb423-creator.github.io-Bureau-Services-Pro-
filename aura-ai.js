@@ -153,7 +153,7 @@
     status.textContent="جارٍ تجهيز محرك القراءة المحلي...";
     out.textContent="جارٍ تحليل الملف... لا تغلق الصفحة.";
     try{
-      let extracted="";
+      let extracted="", pageLimitNote="";
       if(isPdf){
         const pdfjs=await loadPdfJs();
         if(!pdfjs) throw new Error("تعذر تحميل قارئ PDF. تحقق من الاتصال ثم أعد المحاولة.");
@@ -176,7 +176,7 @@
           }
           extracted+="\n[الصفحة "+n+"]\n"+pageText;
         }
-        if(pdf.numPages>2) status.textContent="تمت قراءة أول صفحتين فقط من أصل "+pdf.numPages+" صفحات.";
+        if(pdf.numPages>2) pageLimitNote=" تمت قراءة أول صفحتين فقط من أصل "+pdf.numPages+" صفحات.";
       }else if(file.type.startsWith("image/")){
         const T=await loadTesseract();
         if(!T) throw new Error("تعذر تحميل محرك OCR. تحقق من الاتصال ثم أعد المحاولة.");
@@ -195,7 +195,7 @@
         "\nالتواريخ التي ظهرت: "+(dates.length?dates.join("، "):"لم يُتعرف على تاريخ واضح")+
         "\nأرقام طويلة: "+(longNums.length?"تم رصد أرقام قد تكون حساسة؛ لم نعرضها هنا.":"لم تُرصد أرقام طويلة.")+
         "\n\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\nهذه نتيجة آلية غير رسمية؛ لا تثبت صحة الوثيقة ولا تعوّض مراجعة الأصل.";
-      status.textContent="اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه في سجلات المكتب.";
+      status.textContent="اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه في سجلات المكتب."+pageLimitNote;
     }catch(err){status.textContent=err.message||"تعذر تحليل الملف.";out.textContent="لم يكتمل التحليل. يمكنك المحاولة مجدداً أو لصق النص يدوياً.";}
   }
   function localResponse(prompt, lang, doc){
