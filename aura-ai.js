@@ -46,7 +46,14 @@
         <select id="auraAiLanguage" aria-label="لغة المخرجات"><option value="ar">العربية</option><option value="fr">Français</option><option value="dz">الدارجة الجزائرية</option></select>
         <button type="button" class="aura-ai-run" id="auraAiRun">حلّل الطلب</button>
       </div>
-      <label class="aura-ai-label" for="auraAiDocument">نص الوثيقة (اختياري — ألصقه بنفسك)</label>
+      <label class="aura-ai-label" for="auraAiFile">اختيار وثيقة من الهاتف (صورة أو PDF)</label>
+      <input id="auraAiFile" class="aura-ai-file" type="file" accept="image/*,application/pdf,.pdf" />
+      <div class="aura-ai-file-actions">
+        <button type="button" class="aura-ai-run" id="auraAiAnalyzeFile">قراءة وتحليل الملف محلياً</button>
+        <button type="button" id="auraAiClearFile">مسح الملف والنتيجة</button>
+      </div>
+      <div id="auraAiFileStatus" class="aura-ai-file-status" role="status" aria-live="polite">الملف يبقى على جهازك؛ لا يتم رفعه أو حفظه في ملف الزبون.</div>
+      <label class="aura-ai-label" for="auraAiDocument">أو ألصق نص الوثيقة يدوياً</label>
       <textarea id="auraAiDocument" rows="3" placeholder="ألصق هنا نصاً غير حساس تريد تلخيصه أو مراجعته. لا تلصق كلمات المرور أو رموز SMS أو بيانات بنكية."></textarea>
       <div class="aura-ai-result" id="auraAiResult" aria-live="polite">الاقتراحات والنتائج تظهر هنا. راجع دائماً المعلومات الرسمية قبل اعتماد أي إجراء إداري.</div>
       <div class="aura-ai-foot"><span>نسخة أولية محلية · بدون إرسال بيانات للخارج</span><button type="button" id="auraAiCopy">نسخ النتيجة</button></div>`;
@@ -66,6 +73,18 @@
       run();
     });
     $("auraAiRun").addEventListener("click", run);
+    $("auraAiFile").addEventListener("change",ev=>{
+      selectedDocument=ev.target.files&&ev.target.files[0]||null;
+      $("auraAiFileStatus").textContent=selectedDocument
+        ? "تم اختيار: "+selectedDocument.name+" · "+Math.max(1,Math.round(selectedDocument.size/1024))+" KB. لم يتم رفعه."
+        : "لم يتم اختيار ملف.";
+    });
+    $("auraAiAnalyzeFile").addEventListener("click",analyzeSelectedFile);
+    $("auraAiClearFile").addEventListener("click",()=>{
+      selectedDocument=null; $("auraAiFile").value=""; $("auraAiDocument").value="";
+      $("auraAiFileStatus").textContent="تم مسح الاختيار والنص المؤقت من الصفحة.";
+      $("auraAiResult").textContent="اختَر ملفاً جديداً أو ألصق نصاً للمراجعة.";
+    });
     $("auraAiCopy").addEventListener("click", async () => {
       const value = $("auraAiResult").innerText || "";
       try { await navigator.clipboard.writeText(value); toast("تم نسخ النتيجة"); }
@@ -84,6 +103,101 @@
   function updateContext(){
     const p=currentPage(), el=$("auraAiContext");
     if (el) el.textContent="السياق الحالي: "+p.name+" · قراءة فقط";
+  }
+  let selectedDocument = null;
+  let pdfJsPromise = null;
+  let tesseractPromise = null;
+  function loadScriptOnce(src, globalName, current){
+    if(window[globalName]) return Promise.resolve(window[globalName]);
+    if(current) return current;
+    return new Promise(resolve=>{
+      const script=document.createElement("script");
+      script.src=src; script.async=true;
+      script.onload=()=>resolve(window[globalName]||null);
+      script.onerror=()=>resolve(null);
+      document.head.appendChild(script);
+    });
+  }
+  function loadPdfJs(){
+    if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if(!pdfJsPromise) pdfJsPromise=loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","pdfjsLib",null).then(lib=>{
+      if(lib) lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      return lib;
+    });
+    return pdfJsPromise;
+  }
+  function loadTesseract(){
+    if(window.Tesseract) return Promise.resolve(window.Tesseract);
+    if(!tesseractPromise) tesseractPromise=loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js","Tesseract",null);
+    return tesseractPromise;
+  }
+  function classifyDocument(text){
+    const t=String(text||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+    const rules=[
+      ["شهادة ميلاد",["شهادة ميلاد","acte de naissance","extrait de naissance","naissance"]],
+      ["بطاقة التعريف",["بطاقة التعريف","carte nationale d'identite","carte d'identite","identity card"]],
+      ["جواز سفر",["جواز سفر","passeport","passport"]],
+      ["شهادة إقامة",["شهادة إقامة","شهادة اقامة","certificat de residence","residence certificate"]],
+      ["شهادة عمل",["شهادة عمل","certificat de travail","attestation de travail"]],
+      ["كشف النقاط",["كشف النقاط","releve de notes","bulletin de notes"]],
+      ["شهادة مدرسية",["شهادة مدرسية","certificat de scolarite","attestation de scolarite"]]
+    ];
+    for(const [name,keys] of rules) if(keys.some(k=>t.includes(k.toLowerCase()))) return name;
+    return "نوع غير محدد — يلزم التحقق يدوياً";
+  }
+  async function analyzeSelectedFile(){
+    const status=$("auraAiFileStatus"), out=$("auraAiResult"), doc=$("auraAiDocument");
+    if(!selectedDocument){if(status)status.textContent="اختَر صورة أو ملف PDF أولاً.";return;}
+    if(selectedDocument.size>10*1024*1024){status.textContent="حجم الملف أكبر من 10 MB. اختَر ملفاً أصغر.";return;}
+    if(!navigator.onLine){status.textContent="يلزم اتصال أول مرة لتحميل مكتبات القراءة؛ محتوى الوثيقة يُعالج محلياً بعد تحميلها.";return;}
+    const file=selectedDocument, isPdf=file.type==="application/pdf"||/\\.pdf$/i.test(file.name);
+    status.textContent="جارٍ تجهيز محرك القراءة المحلي...";
+    out.textContent="جارٍ تحليل الملف... لا تغلق الصفحة.";
+    try{
+      let extracted="";
+      if(isPdf){
+        const pdfjs=await loadPdfJs();
+        if(!pdfjs) throw new Error("تعذر تحميل قارئ PDF. تحقق من الاتصال ثم أعد المحاولة.");
+        const bytes=new Uint8Array(await file.arrayBuffer());
+        const pdf=await pdfjs.getDocument({data:bytes}).promise;
+        const pages=Math.min(pdf.numPages,2);
+        for(let n=1;n<=pages;n++){
+          const page=await pdf.getPage(n), content=await page.getTextContent();
+          let pageText=(content.items||[]).map(x=>x.str||"").join(" ").trim();
+          if(!pageText){
+            const T=await loadTesseract();
+            if(!T) throw new Error("تعذر تحميل OCR. أعد المحاولة مع اتصال بالإنترنت.");
+            const viewport=page.getViewport({scale:1.5});
+            const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d");
+            canvas.width=Math.ceil(viewport.width); canvas.height=Math.ceil(viewport.height);
+            await page.render({canvasContext:ctx,viewport}).promise;
+            const result=await T.recognize(canvas,"ara+eng");
+            pageText=String(result?.data?.text||"").trim();
+            canvas.width=canvas.height=1;
+          }
+          extracted+="\\n[الصفحة "+n+"]\\n"+pageText;
+        }
+        if(pdf.numPages>2) status.textContent="تمت قراءة أول صفحتين فقط من أصل "+pdf.numPages+" صفحات.";
+      }else if(file.type.startsWith("image/")){
+        const T=await loadTesseract();
+        if(!T) throw new Error("تعذر تحميل محرك OCR. تحقق من الاتصال ثم أعد المحاولة.");
+        const url=URL.createObjectURL(file);
+        try{
+          const result=await T.recognize(url,"ara+eng");
+          extracted=String(result?.data?.text||"").trim();
+        }finally{URL.revokeObjectURL(url);}
+      }else throw new Error("الصيغة غير مدعومة. اختَر صورة أو PDF.");
+      if(!extracted) extracted="لم يتم استخراج نص واضح. جرّب صورة أوضح أو راجع الوثيقة يدوياً.";
+      doc.value=extracted;
+      const dates=extracted.match(/\\b(?:\\d{1,2}[\\/.-]){2}\\d{2,4}\\b/g)||[];
+      const longNums=extracted.match(/\\b\\d{8,}\\b/g)||[];
+      const kind=classifyDocument(extracted);
+      out.textContent="نتيجة القراءة الأولية\\n\\nنوع الوثيقة المحتمل: "+kind+
+        "\\nالتواريخ التي ظهرت: "+(dates.length?dates.join("، "):"لم يُتعرف على تاريخ واضح")+
+        "\\nأرقام طويلة: "+(longNums.length?"تم رصد أرقام قد تكون حساسة؛ لم نعرضها هنا.":"لم تُرصد أرقام طويلة.")+
+        "\\n\\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\\nهذه نتيجة آلية غير رسمية؛ لا تثبت صحة الوثيقة ولا تعوّض مراجعة الأصل.";
+      status.textContent="اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه في سجلات المكتب.";
+    }catch(err){status.textContent=err.message||"تعذر تحليل الملف.";out.textContent="لم يكتمل التحليل. يمكنك المحاولة مجدداً أو لصق النص يدوياً.";}
   }
   function localResponse(prompt, lang, doc){
     const p=currentPage(), q=(prompt||"").trim(), lower=q.toLowerCase();
