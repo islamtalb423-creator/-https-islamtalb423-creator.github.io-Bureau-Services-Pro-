@@ -47,4 +47,34 @@ assert.match(protectedValues, /12345678/);
 const formatted = tools.formatText("  عنوان الوثيقة   \n\n\nالنص   هنا  ", "ar");
 assert.equal(formatted, "عنوان الوثيقة\n\nالنص هنا");
 
-console.log("AURA AI text tools and Core router: 10 tests passed.");
+
+const writer = window.AURA_AI_WRITER;
+assert.ok(writer, "AURA Writer should be exposed for local unit tests");
+const arDraft = writer.buildAdministrativeLetter({
+  type: "job",
+  name: "سليم بن أحمد",
+  recipient: "مدير المؤسسة",
+  subject: "طلب المشاركة في مسابقة التوظيف",
+  request: "أرغب في المشاركة في المسابقة المعلن عنها.",
+  placeDate: "تيسمسيلت، 30/12/2026"
+}, "ar");
+assert.ok(arDraft.text.includes("30/12/2026"));
+assert.ok(arDraft.text.includes("30/12/2026"));
+assert.equal(arDraft.missing.length, 0);
+const frDraft = writer.buildAdministrativeLetter({
+  type: "certificate",
+  name: "Nadia Benali",
+  recipient: "Monsieur le Directeur",
+  subject: "Demande de certificat",
+  request: "Je sollicite la délivrance du document.",
+  placeDate: "Tissemsilt, le 30/12/2026"
+}, "fr");
+assert.ok(frDraft.text.includes("Signature : [Signature]"));
+assert.ok(frDraft.text.includes("Signature : [Signature]"));
+const incompleteDraft = writer.buildAdministrativeLetter({type:"general",name:"",recipient:"",subject:"",request:"",placeDate:""}, "ar");
+assert.equal(incompleteDraft.missing.length, 5);
+assert.ok(incompleteDraft.text.includes("[الاسم واللقب]"));
+assert.ok(incompleteDraft.text.includes("[موضوع الطلب]"));
+
+console.log("AURA AI text tools, Core router and Writer: 17 assertions passed.");
+
