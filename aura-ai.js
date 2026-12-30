@@ -92,6 +92,18 @@
       if (lower.includes("lettre") || lower.includes("طلب") || lower.includes("خطّي") || lower.includes("خطي")) return "Modèle à compléter —\n\nNom et prénom : [Nom complet]\nAdresse : [Adresse]\nTéléphone : [Téléphone]\n\nÀ Monsieur/Madame [Responsable]\n\nObjet : Demande de [objet]\n\nJ’ai l’honneur de solliciter votre bienveillance afin de [préciser la demande].\n\nVeuillez agréer, Madame/Monsieur, l’expression de mon profond respect.\n\nFait à [Ville], le [Date]\nSignature : [Signature]\n\nVérifiez l’intitulé exact et les pièces exigées dans l’annonce officielle.";
       return "Contexte : "+p.name+".\n\n1. Vérifier l’annonce ou la source officielle.\n2. Confirmer les conditions et les pièces exigées.\n3. Préparer le dossier sans inventer d’informations.\n4. Faire relire les données par le client.\n5. Ne valider aucune opération sans confirmation explicite.\n\nAssistant local : cette réponse est une aide de travail, pas une confirmation administrative.";
     }
+    if (lang==="dz") {
+      if (lower.includes("طلب خطي") || lower.includes("طلب كتابي") || lower.includes("lettre") || lower.includes("خطي")) {
+        return "نموذج طلب خطي — بدّل المعلومات بين المعقوفين:\\n\\nالاسم واللقب: [الاسم الكامل]\\nالعنوان: [العنوان]\\n\\nإلى السيد/السيدة: [المسؤول]\\n\\nالموضوع: طلب [موضوع الطلب]\\n\\nيشرفني نتقدم لسيادتكم بهذا الطلب من أجل [اكتب واش راك تطلب باختصار].\\n\\nوفي انتظار ردكم، تقبلوا مني فائق الاحترام والتقدير.\\n\\nحرر بـ [المدينة] في [التاريخ]\\nالإمضاء: [الإمضاء]\\n\\nراجع الصيغة والوثائق المطلوبة في الإعلان الرسمي قبل استعمال النموذج.";
+      }
+      if (lower.includes("وثيقة") || lower.includes("document") || lower.includes("حلل") || lower.includes("تحليل")) {
+        if (!doc.trim()) return "ألصق نص الوثيقة في الخانة المخصصة، ونراجعوهالك مراجعة أولية. ما تبعثش كلمات السر ولا رموز SMS ولا معلومات بنكية.";
+        const lines=doc.split(/\\r?\\n/).map(x=>x.trim()).filter(Boolean);
+        const dates=doc.match(/\\b(?:\\d{1,2}[\\/.-]){2}\\d{2,4}\\b/g)||[];
+        return "مراجعة أولية للنص:\\n• الأسطر: "+lines.length+"\\n• التواريخ المحتملة: "+(dates.length?dates.join("، "):"ما بان حتى تاريخ واضح")+"\\n• بداية النص: "+(lines.slice(0,3).join(" / ").slice(0,350)||"ما كاينش نص")+"\\n\\nهذي مراجعة نصية فقط، ماشي تحقق رسمي من صحة الوثيقة.";
+      }
+      return "نخدم معاك في سياق «"+p.name+"».\\n\\nنقدر نعاونك في ترتيب خطوات الخدمة، صياغة طلب خطي، مراجعة نص وثيقة، واقتراح تحسينات.\\n\\nالنسخة الحالية محلية وبقواعد بسيطة، ما فيهاش بعد نموذج ذكاء اصطناعي لغوي متصل. ما تبدّل حتى سجل ولا فاتورة ولا سعر، وأي عملية تبقى بموافقتك.";
+    }
     if (lower.includes("طلب خطي") || lower.includes("طلب كتابي") || lower.includes("lettre") || lower.includes("خطّي") || lower.includes("خطي")) {
       return "نموذج طلب خطي قابل للتعديل\n\nالاسم واللقب: [الاسم الكامل]\nالعنوان: [العنوان]\nرقم الهاتف: [اختياري]\n\nإلى السيد/السيدة: [صفة المسؤول]\n\nالموضوع: طلب [موضوع الطلب]\n\nلي عظيم الشرف أن أتقدم إلى سيادتكم المحترمة بهذا الطلب، والمتمثل في [شرح مختصر وواضح للطلب].\n\nوفي انتظار ردكم، تقبلوا مني فائق عبارات الاحترام والتقدير.\n\nحرر بـ: [المدينة] في: [التاريخ]\nالإمضاء: [الإمضاء]\n\nملاحظة: عوّض الخانات بمعلومات صحيحة، وتأكد من الصيغة والوثائق المطلوبة في الإعلان أو الجهة الرسمية.";
     }
