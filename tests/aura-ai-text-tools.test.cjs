@@ -88,6 +88,24 @@ assert.ok(extractedFields.some(x => x.key === "documentType" && x.value === "ش�
 const noFields = documentAI.extractDocumentFields("Texte sans champs administratifs identifiables");
 assert.equal(noFields.some(x => x.key === "name"), false);
 
+
+const expertWindow = {};
+const expertDocument = {
+  readyState: "loading",
+  addEventListener() {},
+  getElementById() { return null; }
+};
+vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname, "..", "aura-services-expert.js"), "utf8"), {
+  window: expertWindow, document: expertDocument
+});
+const expert = expertWindow.AURA_SERVICES_EXPERT;
+assert.ok(expert, "AURA Services Expert should expose its local knowledge API");
+assert.ok(expert.records.length >= 4, "the initial knowledge pack should include reviewed service cards");
+assert.ok(expert.records.some(x => x.id === "cnas-elhanaa" && x.url === "https://elhanaa.cnas.dz/"));
+assert.ok(expert.records.some(x => x.id === "fnpos-rural-2027" && x.status === "pending-official-details"));
+assert.match(expert.answer("كيف نعاون في ملف FNPOS السكن الريفي؟"), /تفاصيل الدورة تنتظر الإعلان الرسمي/);
+assert.equal(expert.answer("اكتب طلب خطي عام"), "");
+
 console.log("AURA AI text tools, Core, Writer and Document AI assertions passed.");
 
 
