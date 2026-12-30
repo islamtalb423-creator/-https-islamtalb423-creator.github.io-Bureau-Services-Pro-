@@ -22,6 +22,15 @@ vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname, "..", "a
 const tools = window.AURA_AI_TEXT_TOOLS;
 assert.ok(tools, "text tools should be exposed for local unit tests");
 
+const core = window.AURA_AI_CORE;
+assert.ok(core, "AURA Core router should be exposed for local unit tests");
+assert.equal(core.detectIntent("حضّرلي طلب خطي", ""), "letter");
+assert.equal(core.detectIntent("حلل هذه الوثيقة", ""), "document");
+assert.equal(core.detectIntent("اشرحلي خطوات التسجيل", ""), "steps");
+assert.equal(core.detectIntent("اقترح تحسينات للصفحة", ""), "page_help");
+assert.equal(core.detectIntent("ساعدني", ""), "general");
+assert.equal(core.buildContextSummary().mode, "read-only");
+
 const arabic = tools.correctText("الجمهوريه الجزائريه الديمقراطيه الشعبيه   وزاره التربيه الوطنيه", "ar");
 assert.equal(arabic, "الجمهورية الجزائرية الديمقراطية الشعبية وزارة التربية الوطنية");
 
@@ -37,4 +46,4 @@ assert.match(protectedValues, /12345678/);
 const formatted = tools.formatText("  عنوان الوثيقة   \n\n\nالنص   هنا  ", "ar");
 assert.equal(formatted, "عنوان الوثيقة\n\nالنص هنا");
 
-console.log("AURA AI text tools: 4 tests passed.");
+console.log("AURA AI text tools and Core router: 10 tests passed.");
