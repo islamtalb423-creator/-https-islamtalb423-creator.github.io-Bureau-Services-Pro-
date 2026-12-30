@@ -338,11 +338,44 @@
     }
     return "فهمت طلبك في سياق «"+p.name+"».\n\nنقدر نعاونك في: تنظيم خطوات الخدمة، صياغة طلب خطي، مراجعة نص وثيقة، أو اقتراح تحسينات.\n\nملاحظة النسخة الحالية: المساعد محلي وبسيط، يعتمد على قواعد ونص يقدمه المستخدم؛ مازال ما فيهش نموذج لغوي سحابي. ما يغيّرش السجلات أو الأسعار أو الفواتير، وأي إجراء يبقى بيدك.";
   }
+  function detectIntent(prompt, documentText){
+    const q=String(prompt||"").toLocaleLowerCase("ar");
+    const doc=String(documentText||"").trim();
+    if(/طلب\s*خطي|طلب\s*كتابي|lettre|demande\s+administrative|courrier/.test(q)) return "letter";
+    if(doc || /حلل|تحليل|راجع|مراجعة|اقرأ|استخراج|وثيقة|مستند|document|ocr|releve|certificat/.test(q)) return "document";
+    if(/خطوات|كيف|إجراء|اجراء|مراحل|تسجيل|inscription|procedure|étapes|etapes/.test(q)) return "steps";
+    if(/اقتراح|تحسين|مساعدة|عاون|aide|suggestion|amélior|amelior/.test(q)) return "page_help";
+    return "general";
+  }
+  const intentNames={
+    letter:"صياغة وثيقة إدارية",
+    document:"تحليل ومراجعة وثيقة",
+    steps:"توجيه خطوات الخدمة",
+    page_help:"مساعدة مرتبطة بالصفحة",
+    general:"مساعدة عامة"
+  };
+  function buildContextSummary(){
+    const p=currentPage();
+    return {pageId:p.id,pageName:p.name,mode:"read-only"};
+  }
   function run(){
     const prompt=$("auraAiPrompt"), doc=$("auraAiDocument"), lang=$("auraAiLanguage"), out=$("auraAiResult");
     if (!prompt || !out) return;
-    out.textContent=localResponse(prompt.value,lang.value,doc ? doc.value : "");
+    const context=buildContextSummary();
+    const documentText=doc ? doc.value : "";
+    const intent=detectIntent(prompt.value,documentText);
+    const answer=localResponse(prompt.value,lang.value,documentText);
+    out.textContent="AURA CORE · "+(intentNames[intent]||intentNames.general)+
+      "\\nالسياق: "+context.pageName+" ("+context.pageId+")"+
+      "\\nوضع التشغيل: قراءة واقتراح فقط — لا يتم تعديل سجلات المكتب."+
+      "\\n\\n"+answer+
+      "\\n\\nمراجعة بشرية مطلوبة قبل اعتماد أي وثيقة أو إجراء.";
   }
+  window.AURA_AI_CORE = {
+    detectIntent,
+    buildContextSummary,
+    intentNames
+  };
   if (document.readyState==="loading") document.addEventListener("DOMContentLoaded",mount); else mount();
   const observer=new MutationObserver(updateContext);
   observer.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["class"]});
