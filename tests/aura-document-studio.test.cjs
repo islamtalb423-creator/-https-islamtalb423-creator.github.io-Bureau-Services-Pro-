@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs"),vm=require("node:vm");
+const window={addEventListener(){}},document={readyState:"loading",addEventListener(){}};
+vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname,"..","aura-document-studio.js"),"utf8"),{window,document});
+const studio=window.AURA_DOCUMENT_STUDIO;assert.ok(studio);
+const cv=studio.buildDocument("cv",{name:"Nadia Benali",education:"Licence RH",skills:"Word\nExcel"},"fr");
+assert.match(cv.text,/Nadia Benali/);assert.match(cv.text,/Licence RH/);assert.equal(cv.missing.length,0);
+const motivation=studio.buildDocument("motivation",{name:"Ali",position:"Assistant administratif",organization:"Etablissement X",motivation:"Je souhaite postuler."},"fr");
+assert.match(motivation.text,/Assistant administratif/);assert.equal(motivation.missing.length,0);
+const school=studio.buildDocument("school",{title:"الطاقات المتجددة",subject:"علوم",question:"ما هي الطاقات المتجددة؟",outline:"تعريف\nأنواع\nفوائد",references:"كتاب العلوم، طبعة 2024"},"ar");
+assert.match(school.text,/المراجع/);assert.match(school.text,/كتاب العلوم/);assert.equal(school.missing.length,0);
+const university=studio.buildDocument("university",{title:"Gestion RH",problem:"Comment améliorer la gestion ?",outline:"Chapitre 1\nChapitre 2",references:"Ouvrage fourni par l'étudiant"},"fr");
+assert.match(university.text,/Bibliographie/);assert.match(university.text,/Ouvrage fourni/);assert.equal(university.missing.length,0);
+const incomplete=studio.buildDocument("university",{},"ar");assert.ok(incomplete.missing.length>=4);assert.match(incomplete.text,/\[عنوان البحث\]/);
+console.log("AURA Document Studio assertions passed.");
