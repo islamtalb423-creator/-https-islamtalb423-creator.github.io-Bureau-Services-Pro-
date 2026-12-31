@@ -354,54 +354,72 @@
   async function analyzeFile(file, onProgress) {
     if (!file) throw new Error("اختَر صورة أو PDF أولاً.");
     if (file.size > 10 * 1024 * 1024) throw new Error("الحد الأقصى للملف 10 MB.");
-    if (!(file.type.startsWith("image/") || file.type === "application/pdf" || /\.pdf$/i.test(file.name))) {
+    if (!(file.type.startsWith("image/") || file.type === "application/pdf" || /\\.pdf$/i.test(file.name))) {
       throw new Error("الصيغة المدعومة هي الصور وPDF فقط.");
     }
     var T = await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", "Tesseract");
+    if (!T || typeof T.createWorker !== "function") {
+      throw new Error("نسخة محرك OCR غير متوافقة. حدّث الصفحة ثم أعد المحاولة.");
+    }
     var pdfjs = null;
-    if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+    if (file.type === "application/pdf" || /\\.pdf$/i.test(file.name)) {
       pdfjs = await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "pdfjsLib");
       pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
     var pages = await filePages(file, pdfjs);
     var results = [];
-    for (var i = 0; i < pages.length; i++) {
-      var pageNo = i + 1;
-      if (onProgress) onProgress("تحليل الصفحة " + pageNo + " من " + pages.length + "...");
-      var arabicResult = await T.recognize(pages[i], "ara", {
+    var worker = null;
+    var activeLanguage = "ara";
+    var pageNo = 0;
+    try {
+      worker = await T.createWorker("ara", 1, {
         logger: function (message) {
-          if (onProgress && message && message.status) {
-            var percent = Number.isFinite(message.progress) ? Math.round(message.progress * 100) + "%" : "";
-            onProgress("قراءة العربية — صفحة " + pageNo + ": " + message.status + " " + percent);
-          }
+          if (!onProgress || !message || !message.status) return;
+          var percent = Number.isFinite(message.progress) ? " " + Math.round(message.progress * 100) + "%" : "";
+          onProgress("OCR " + activeLanguage + " — صفحة " + pageNo + ": " + message.status + percent);
         }
       });
-      var latinResult = await T.recognize(pages[i], "fra+eng", {
-        logger: function (message) {
-          if (onProgress && message && message.status) {
-            var percent = Number.isFinite(message.progress) ? Math.round(message.progress * 100) + "%" : "";
-            onProgress("قراءة الفرنسية والأرقام — صفحة " + pageNo + ": " + message.status + " " + percent);
-          }
+      for (var i = 0; i < pages.length; i++) {
+        pageNo = i + 1;
+        if (onProgress) onProgress("قراءة العربية — الصفحة " + pageNo + "...");
+        activeLanguage = "ara";
+        var arabicResult = await worker.recognize(pages[i]);
+        var arabicData = arabicResult && arabicResult.data || {};
+
+        if (onProgress) onProgress("قراءة الفرنسية والأرقام — الصفحة " + pageNo + "...");
+        activeLanguage = "fra+eng";
+        await worker.reinitialize("fra+eng", 1);
+        var latinResult = await worker.recognize(pages[i]);
+        var latinData = latinResult && latinResult.data || {};
+
+        var mergedWords = mergeLanguageWords(getWords(arabicData), getWords(latinData));
+        var data = { words: mergedWords };
+        var text = buildReadableText(mergedWords, pages[i].height);
+        var layout = analyzeLayout(data, pages[i].width, pages[i].height);
+        results.push({
+          page: pageNo,
+          text: text,
+          layout: layout,
+          cues: detectTextCues(text),
+          fields: extractFields(text),
+          textQuality: layout.quality,
+          passes: ["ara", "fra+eng"]
+        });
+        pages[i].width = pages[i].height = 1;
+        if (i < pages.length - 1) {
+          activeLanguage = "ara";
+          await worker.reinitialize("ara", 1);
         }
+      }
+    } finally {
+      if (worker) {
+        try { await worker.terminate(); } catch (_) {}
+      }
+      pages.forEach(function (canvas) {
+        if (canvas) { canvas.width = 1; canvas.height = 1; }
       });
-      var arabicData = arabicResult && arabicResult.data || {};
-      var latinData = latinResult && latinResult.data || {};
-      var mergedWords = mergeLanguageWords(getWords(arabicData), getWords(latinData));
-      var data = { words: mergedWords };
-      var text = buildReadableText(mergedWords, pages[i].height);
-      var layout = analyzeLayout(data, pages[i].width, pages[i].height);
-      results.push({
-        page: pageNo,
-        text: text,
-        layout: layout,
-        cues: detectTextCues(text),
-        fields: extractFields(text),
-        textQuality: layout.quality,
-        passes: ["ara", "fra+eng"]
-      });
-      pages[i].width = pages[i].height = 1;
     }
-    return { pages: results, pageLimit: 2, source: "local-dual-ocr" };
+    return { pages: results, pageLimit: 2, source: "local-dual-ocr-reused-worker" };
   }
 
   function mount() {
