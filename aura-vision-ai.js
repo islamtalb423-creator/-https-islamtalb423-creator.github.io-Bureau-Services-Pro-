@@ -28,6 +28,46 @@
     return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(value || ""));
   }
 
+  function boxOverlap(a, b) {
+    var aa = wordBox(a), bb = wordBox(b);
+    if (!aa || !bb) return 0;
+    var x = Math.max(0, Math.min(aa.x1, bb.x1) - Math.max(aa.x0, bb.x0));
+    var y = Math.max(0, Math.min(aa.y1, bb.y1) - Math.max(aa.y0, bb.y0));
+    var intersection = x * y;
+    var areaA = Math.max(1, (aa.x1 - aa.x0) * (aa.y1 - aa.y0));
+    var areaB = Math.max(1, (bb.x1 - bb.x0) * (bb.y1 - bb.y0));
+    return intersection / Math.max(1, areaA + areaB - intersection);
+  }
+
+  function mergeLanguageWords(arabicWords, latinWords) {
+    var candidates = [];
+    (arabicWords || []).forEach(function (word) { candidates.push({ word: word, pass: "ara" }); });
+    (latinWords || []).forEach(function (word) { candidates.push({ word: word, pass: "latin" }); });
+    var groups = [];
+    candidates.forEach(function (candidate) {
+      var group = groups.find(function (entry) {
+        return entry.some(function (item) { return boxOverlap(item.word, candidate.word) >= 0.28; });
+      });
+      if (!group) groups.push([candidate]);
+      else group.push(candidate);
+    });
+    return groups.map(function (group) {
+      group.sort(function (a, b) {
+        var aArabic = isArabicText(a.word.text);
+        var bArabic = isArabicText(b.word.text);
+        var aMatch = (a.pass === "ara") === aArabic;
+        var bMatch = (b.pass === "ara") === bArabic;
+        if (aMatch !== bMatch) return aMatch ? -1 : 1;
+        return Number(b.word.confidence || 0) - Number(a.word.confidence || 0);
+      });
+      return group[0].word;
+    }).filter(function (word) { return String(word.text || "").trim(); });
+  }
+
+  function buildReadableText(words, height) {
+    return groupRows(words || [], height || 1000).map(function (row) { return row.text; }).join("\n");
+  }
+
   function groupRows(words, height) {
     var items = words.map(function (word) {
       var box = wordBox(word);
@@ -131,7 +171,7 @@
     return cues;
   }
 
-  function render(panel, report, cues) {
+  function render(panel, report, cues, recognizedText) {
     panel.textContent = "";
     function add(tag, className, value) {
       var node = document.createElement(tag);
@@ -156,6 +196,31 @@
         add("p", "aura-vision-row", item.text + " · ثقة OCR: " + item.confidence + "%");
       });
     } else add("p", "aura-vision-summary", "لم يرجع محرك OCR كلمات منخفضة الثقة؛ هذا لا يضمن خلو النص من الأخطاء.");
+    add("strong", "", "النص المستخرج — راجعه وصححه قبل الاستعمال");
+    var textArea = document.createElement("textarea");
+    textArea.className = "aura-vision-text";
+    textArea.value = String(recognizedText || "");
+    textArea.dir = "auto";
+    textArea.rows = 8;
+    textArea.setAttribute("aria-label", "النص المستخرج القابل للتصحيح");
+    textArea.placeholder = "النص المستخرج سيظهر هنا للمراجعة والتصحيح...";
+    panel.appendChild(textArea);
+    var copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.className = "aura-vision-copy";
+    copyButton.textContent = "نسخ النص بعد المراجعة";
+    copyButton.addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(textArea.value).then(function () {
+          copyButton.textContent = "تم نسخ النص";
+        }).catch(function () { textArea.focus(); textArea.select(); });
+      } else {
+        textArea.focus();
+        textArea.select();
+        try { document.execCommand("copy"); copyButton.textContent = "تم نسخ النص"; } catch (error) {}
+      }
+    });
+    panel.appendChild(copyButton);
     add("strong", "", "مؤشرات إدارية");
     if (cues.length) cues.forEach(function (cue) { add("p", "aura-vision-row", cue); });
     else add("p", "aura-vision-summary", "لم تظهر كلمات تشير إلى ختم أو إمضاء أو تاريخ.");
@@ -227,40 +292,53 @@
   async function analyzeFile(file, onProgress) {
     if (!file) throw new Error("اختَر صورة أو PDF أولاً.");
     if (file.size > 10 * 1024 * 1024) throw new Error("الحد الأقصى للملف 10 MB.");
-    if (!(file.type.startsWith("image/") || file.type === "application/pdf" || /\.pdf$/i.test(file.name))) {
+    if (!(file.type.startsWith("image/") || file.type === "application/pdf" || /\\.pdf$/i.test(file.name))) {
       throw new Error("الصيغة المدعومة هي الصور وPDF فقط.");
     }
     var T = await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", "Tesseract");
     var pdfjs = null;
-    if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
+    if (file.type === "application/pdf" || /\\.pdf$/i.test(file.name)) {
       pdfjs = await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "pdfjsLib");
       pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
     var pages = await filePages(file, pdfjs);
     var results = [];
     for (var i = 0; i < pages.length; i++) {
-      if (onProgress) onProgress("تحليل الصفحة " + (i + 1) + " من " + pages.length + "...");
-      var result = await T.recognize(pages[i], "ara+fra+eng", {
+      var pageNo = i + 1;
+      if (onProgress) onProgress("تحليل الصفحة " + pageNo + " من " + pages.length + "...");
+      var arabicResult = await T.recognize(pages[i], "ara", {
         logger: function (message) {
           if (onProgress && message && message.status) {
             var percent = Number.isFinite(message.progress) ? Math.round(message.progress * 100) + "%" : "";
-            onProgress("قراءة الصفحة " + (i + 1) + ": " + message.status + " " + percent);
+            onProgress("قراءة العربية — صفحة " + pageNo + ": " + message.status + " " + percent);
           }
         }
       });
-      var data = result && result.data || {};
-      var text = String(data.text || "").trim();
+      var latinResult = await T.recognize(pages[i], "fra+eng", {
+        logger: function (message) {
+          if (onProgress && message && message.status) {
+            var percent = Number.isFinite(message.progress) ? Math.round(message.progress * 100) + "%" : "";
+            onProgress("قراءة الفرنسية والأرقام — صفحة " + pageNo + ": " + message.status + " " + percent);
+          }
+        }
+      });
+      var arabicData = arabicResult && arabicResult.data || {};
+      var latinData = latinResult && latinResult.data || {};
+      var mergedWords = mergeLanguageWords(getWords(arabicData), getWords(latinData));
+      var data = { words: mergedWords };
+      var text = buildReadableText(mergedWords, pages[i].height);
       var layout = analyzeLayout(data, pages[i].width, pages[i].height);
       results.push({
-        page: i + 1,
+        page: pageNo,
         text: text,
         layout: layout,
         cues: detectTextCues(text),
-        textQuality: layout.quality
+        textQuality: layout.quality,
+        passes: ["ara", "fra+eng"]
       });
       pages[i].width = pages[i].height = 1;
     }
-    return { pages: results, pageLimit: 2, source: "local-ocr" };
+    return { pages: results, pageLimit: 2, source: "local-dual-ocr" };
   }
 
   function mount() {
@@ -313,7 +391,7 @@
           var pageTitle = document.createElement("h4");
           pageTitle.textContent = "الصفحة " + page.page;
           pagePanel.appendChild(pageTitle);
-          render(pagePanel, page.layout, page.cues);
+          render(pagePanel, page.layout, page.cues, page.text);
           output.appendChild(pagePanel);
         });
         status.textContent = "اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه. " +
@@ -329,6 +407,8 @@
   window.AURA_VISION_AI = {
     analyzeLayout: analyzeLayout,
     detectTextCues: detectTextCues,
+    mergeLanguageWords: mergeLanguageWords,
+    buildReadableText: buildReadableText,
     analyzeFile: analyzeFile
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
