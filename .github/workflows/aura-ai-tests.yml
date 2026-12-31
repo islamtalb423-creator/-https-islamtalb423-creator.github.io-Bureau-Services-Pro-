@@ -18,6 +18,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check AURA Vision OCR syntax
+        run: node --check aura-vision-ai.js
       - name: Run AURA AI tests
         run: node tests/aura-ai-text-tools.test.cjs
       - name: Run AURA Document Studio tests
