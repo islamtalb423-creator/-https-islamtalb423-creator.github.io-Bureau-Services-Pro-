@@ -383,6 +383,36 @@ main{max-width:1120px;padding:17px 15px 28px}
    <a class="item official-portal" data-search="FNPOS إعانة السكن الريفي 2027 ملف ريفي مساعدة مالية تسجيل وثائق سكن ريفي" href="https://aide-rurale.fnpos.dz/" target="_blank" rel="noopener noreferrer"><strong>🏡 إعانة السكن الريفي – FNPOS 2027</strong><p class="muted">منصة التسجيل الرسمية؛ راجع إعلان الصندوق للتأكد من فتح الدورة والشروط والوثائق النهائية.</p></a>
    <a class="item official-portal" data-search="الجريدة الرسمية قوانين مراسيم قرارات الجزائر" href="https://www.joradp.dz/" target="_blank" rel="noopener noreferrer"><strong>⚖️ الجريدة الرسمية الجزائرية</strong><p class="muted">التحقق من النصوص القانونية والمراسيم.</p></a>
    <a class="item official-portal" data-search="فضاء الأولياء awlya تسجيلات مدرسية تسجيل التلاميذ السنة الأولى ابتدائي أولى ابتدائي تحضيري قسم تحضيري إعفاء السن" href="https://awlya.education.dz" target="_blank" rel="noopener noreferrer"><strong>👨‍👩‍👧‍👦 فضاء الأولياء – تسجيلات التحضيري والسنة الأولى ابتدائي</strong><p class="muted">الدخول إلى فضاء الأولياء لمتابعة خدمات التمدرس والتسجيلات المدرسية؛ تحقق من فتح التسجيلات وشروطها عبر الإعلانات الرسمية.</p></a>
+   <section class="card" id="primarySchoolFileCheck" style="grid-column:1/-1;margin:4px 0 0;background:#fff;border:1px solid #dce6f5">
+    <div class="row" style="gap:10px;flex-wrap:wrap"><strong>📋 قائمة التحقق من ملف السنة الأولى ابتدائي</strong><span class="tag orange">قائمة أولية</span></div>
+    <p class="muted" style="margin:7px 0 10px">علّم على الوثائق الموجودة عند الزبون. القائمة تساعدك في المراجعة الأولية فقط؛ الوثائق النهائية تتحدد حسب ما تطلبه منصة فضاء الأولياء والإعلان الرسمي للدورة.</p>
+    <div class="chk-row"><input type="checkbox" class="primary-doc-check" id="psDocId"><label for="psDocId">نسخة بطاقة تعريف الأب أو الولي</label></div>
+    <div class="chk-row"><input type="checkbox" class="primary-doc-check" id="psDocBirth"><label for="psDocBirth">شهادة ميلاد الطفل</label></div>
+    <div class="chk-row"><input type="checkbox" class="primary-doc-check" id="psDocRelation"><label for="psDocRelation">وثيقة تثبت صلة الطفل بالولي عند الحاجة (مثل الدفتر العائلي أو وثيقة تطلبها المنصة)</label></div>
+    <div class="chk-row"><input type="checkbox" class="primary-doc-check" id="psDocResidence"><label for="psDocResidence">إثبات الإقامة أو العمل ضمن القطاع المدرسي حسب الحالة (مثلاً شهادة إقامة إذا طُلبت)</label></div>
+    <div class="chk-row"><input type="checkbox" class="primary-doc-check" id="psDocOther"><label for="psDocOther">أي وثيقة إضافية تظهر في حساب الولي أو يطلبها النظام</label></div>
+    <div class="progress-wrap" aria-label="نسبة الوثائق المراجعة"><div class="progress-bar" id="psDocProgress" style="width:0%"></div></div>
+    <div class="row" style="flex-wrap:wrap"><strong id="psDocCount" aria-live="polite">0 من 5 وثائق متوفرة</strong><span class="tag red" id="psDocStatus">الملف يحتاج مراجعة</span></div>
+    <p id="psDocMissing" class="muted" aria-live="polite" style="margin:8px 0">الوثائق غير المؤشر عليها: بطاقة تعريف الأب أو الولي، شهادة ميلاد الطفل، إثبات صلة الطفل بالولي، إثبات الإقامة أو العمل، وثائق إضافية إن طلبتها المنصة.</p>
+    <div class="actions" style="margin-top:9px"><button class="btn small secondary" type="button" id="psDocReset">إعادة ضبط القائمة</button></div>
+    <div class="notice-banner info" style="margin-top:10px">تنبيه للمكتب: لا تعتبر الملف كاملاً لمجرد توفر هذه الوثائق. افتح المنصة مع الولي وراجع قائمة الوثائق الفعلية وشروط السن والقطاع المدرسي وتاريخ التسجيل. الولي يحتفظ بكلمة المرور ورمز التحقق ويدخلهما بنفسه.</div>
+   </section>
+   <script>
+   (function(){
+    const root=document.getElementById('primarySchoolFileCheck');if(!root||root.dataset.ready)return;root.dataset.ready='1';
+    const checks=[...root.querySelectorAll('.primary-doc-check')],progress=root.querySelector('#psDocProgress'),count=root.querySelector('#psDocCount'),status=root.querySelector('#psDocStatus'),missing=root.querySelector('#psDocMissing');
+    function update(){
+     const done=checks.filter(x=>x.checked).length,labels=checks.map(x=>x.nextElementSibling.textContent.trim()),left=checks.filter(x=>!x.checked).map(x=>x.nextElementSibling.textContent.trim());
+     progress.style.width=(done/checks.length*100)+'%';count.textContent=done+' من '+checks.length+' وثائق مؤشرة';
+     status.textContent=left.length?'باقي '+left.length+' للمراجعة':'تمت مراجعة القائمة الأولية';
+     status.className='tag '+(left.length?'orange':'green');
+     missing.textContent=left.length?'غير المؤشر عليها: '+left.join('، '):'كل عناصر القائمة الأولية مؤشرة. تأكد الآن من مطابقتها مع طلبات المنصة الرسمية.';
+    }
+    checks.forEach(x=>x.addEventListener('change',update));
+    root.querySelector('#psDocReset').addEventListener('click',()=>{checks.forEach(x=>x.checked=false);update();});
+    update();
+   })();
+   </script>
   </div>
   <p class="muted" style="font-size:11px;margin-top:10px">تنبيه أمني: لا تطلب من الزبون كلمة المرور أو رمز SMS/OTP ولا تحتفظ بهما. خليه يدخل بياناته السرية بنفسه، وراجع دائماً الإعلانات الرسمية لأن الروابط وشروط التسجيل قد تتغير.</p>
  </details>
