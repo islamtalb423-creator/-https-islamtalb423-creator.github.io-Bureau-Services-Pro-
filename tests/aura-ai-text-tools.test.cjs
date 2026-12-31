@@ -140,4 +140,33 @@ assert.equal(expert.answer("اكتب طلب خطي عام"), "");
 
 console.log("AURA AI text tools, Core, Writer and Document AI assertions passed.");
 
-
+const checkerWindow = { AURA_AI_DOCUMENT: documentAI };
+const checkerDocument = { readyState: "loading", addEventListener() {} };
+vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname, "..", "aura-file-checker.js"), "utf8"), {
+  window: checkerWindow, document: checkerDocument
+});
+const checker = checkerWindow.AURA_FILE_CHECKER;
+assert.ok(checker, "AURA File Checker API should be exposed");
+const checklistReport = checker.checkDocuments(
+  ["شهادة مدرسية", "شهادة إقامة", "بطاقة التعريف"],
+  [
+    { type: "شهادة مدرسية", text: "Certificat de scolarité\nNom et prénom : Nadia Benali\nDate de délivrance : 12/04/2025" },
+    { type: "وثيقة غير مصنفة", text: "Attestation de résidence" }
+  ],
+  documentAI.extractDocumentFields
+);
+assert.equal(checklistReport.found, 1);
+assert.equal(checklistReport.missing, 1);
+assert.equal(checklistReport.review, 1);
+assert.equal(checklistReport.documentsCount, 2);
+const conflictReport = checker.checkDocuments(
+  ["شهادة مدرسية"],
+  [
+    { type: "شهادة مدرسية", text: "Nom et prénom : Nadia Benali" },
+    { type: "شهادة إقامة", text: "Nom et prénom : Nadia B." }
+  ],
+  documentAI.extractDocumentFields
+);
+assert.equal(conflictReport.conflicts.length, 1);
+assert.equal(checker.checkDocuments([], [], documentAI.extractDocumentFields).status, "no-checklist");
+console.log("AURA File Checker assertions passed.");
