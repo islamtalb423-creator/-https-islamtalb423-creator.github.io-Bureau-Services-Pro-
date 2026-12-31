@@ -81,8 +81,7 @@
       sourceLabel: "وكالة الأنباء الجزائرية APS — 24 ديسمبر 2026",
       sourceUrl: "https://www.aps.dz/fr/algerie/actualite-nationale/my1snfo7-hattab-annonce-l-approbation-du-president-de-la-republique-pour-le-lancement-de-la-2eme-tranche-de-l-aide-au-logement-rural",
       sourceNote: "يؤكد الخبر الإطار العام وموعداً أسبوعياً تقريبياً فقط، ولا يحدد اليوم أو الملف النهائي أو رابط التسجيل."
-    }
-
+    },
     {
       id: "onefd-distance-learning",
       title: "التعليم عن بعد — ONEFD",
