@@ -1,0 +1,98 @@
+.aura-ai-hub{margin:14px 0 20px;padding:17px;border:1px solid #cbdcf8;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f0f5ff 100%);box-shadow:0 10px 28px #183c6b12;color:#17243a}
+.aura-ai-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.aura-ai-head h2{font-size:18px;margin:5px 0 6px;color:#142e50}
+.aura-ai-head p{font-size:12px;line-height:1.7;color:#60718a;margin:0}
+.aura-ai-kicker{font-size:10px;font-weight:800;letter-spacing:.5px;color:#2457d6}
+.aura-ai-mark{width:42px;height:42px;flex:none;border-radius:14px;background:#e5edff;color:#2457d6;display:grid;place-items:center;font-size:25px}
+.aura-ai-context{margin:13px 0 10px;padding:8px 10px;border-radius:10px;background:#f2f6fd;color:#53657e;font-size:11px}
+.aura-ai-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0 13px}
+.aura-ai-actions button{border:1px solid #dbe5f5;border-radius:11px;background:#fff;color:#28466e;padding:10px 7px;font-size:12px;font-weight:700;min-height:42px}
+.aura-ai-label{display:block;font-size:12px;font-weight:700;color:#344863;margin:12px 0 6px}
+#auraAiPrompt,#auraAiDocument{width:100%;border:1px solid #dce5f1;border-radius:12px;background:#fff;padding:11px;color:#17243a;resize:vertical;min-height:74px;line-height:1.6;font:inherit;font-size:13px}
+.aura-ai-tools{display:flex;gap:8px;margin-top:8px}
+#auraAiLanguage{min-width:110px;border:1px solid #dce5f1;border-radius:10px;background:#fff;padding:9px;color:#263c59;font-size:12px}
+.aura-ai-run{flex:1;border:0;border-radius:11px;background:#2457d6;color:#fff;font-weight:700;padding:10px 14px}
+.aura-ai-result{margin-top:12px;padding:13px;border:1px solid #dbe5f5;border-radius:13px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;min-height:80px;font-size:13px;line-height:1.8;color:#263b58}
+.aura-ai-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:9px;color:#74839a;font-size:10px}
+#auraAiCopy{border:1px solid #dbe5f5;border-radius:9px;background:#fff;padding:7px 10px;color:#31517c;font-size:11px;font-weight:700}
+.aura-ai-toast{position:fixed;z-index:100;bottom:100px;left:50%;transform:translateX(-50%);padding:10px 15px;background:#17243a;color:#fff;border-radius:10px;font-size:12px;box-shadow:0 8px 22px #0002}
+@media(min-width:700px){.aura-ai-hub{padding:20px}.aura-ai-actions{grid-template-columns:repeat(4,minmax(0,1fr))}.aura-ai-head h2{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.aura-ai-hub *{transition:none!important}}
+.aura-ai-file{display:block;width:100%;padding:11px;border:1px dashed #9db4d4;border-radius:12px;background:#fff;color:#263b58;font-size:12px}
+.aura-ai-file-actions{display:flex;gap:8px;margin-top:8px}
+.aura-ai-file-actions button{flex:1;border:1px solid #dbe5f5;border-radius:10px;padding:10px;background:#fff;color:#31517c;font-size:12px;font-weight:700}
+#auraAiAnalyzeFile{background:#2457d6;color:#fff;border-color:#2457d6}
+.aura-ai-file-status{margin-top:7px;padding:9px 10px;border-radius:10px;background:#f2f6fd;color:#53657e;font-size:11px;line-height:1.6}
+.aura-ai-text-actions{display:flex;gap:8px;margin-top:8px}
+.aura-ai-text-actions select{flex:1;min-width:0;min-height:40px;border:1px solid #cbdcf8;border-radius:10px;background:#fff;color:#244b91;padding:8px 10px;font-size:12px;font-weight:700}
+.aura-ai-text-actions button{flex:1;min-height:40px;border:1px solid #cbdcf8;border-radius:10px;background:#edf3ff;color:#244b91;padding:9px 12px;font-size:12px;font-weight:800}
+.aura-ai-text-actions button:first-child{background:#2457d6;color:#fff;border-color:#2457d6}
+.aura-ai-text-note{margin:7px 2px 0;color:#718096;font-size:10px;line-height:1.6}
+@media(max-width:420px){.aura-ai-text-actions{flex-direction:column}}
+@media(max-width:420px){.aura-ai-file-actions{flex-direction:column}}
+
+.aura-writer{margin:14px 0;padding:12px;border:1px solid #dbe5f5;border-radius:14px;background:#f8faff}
+.aura-writer summary{cursor:pointer;color:#244b91;font-size:13px;font-weight:800}
+.aura-writer-note{margin:8px 0;color:#65758d;font-size:11px;line-height:1.7}
+.aura-writer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.aura-writer-grid label{display:block;min-width:0;color:#344863;font-size:11px;font-weight:700}
+.aura-writer-wide{grid-column:1/-1}
+.aura-writer-input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;border:1px solid #dce5f1;border-radius:10px;background:#fff;color:#17243a;font:inherit;font-size:12px;line-height:1.6}
+.aura-writer-generate{width:100%;margin-top:10px;min-height:42px}
+@media(max-width:420px){.aura-writer-grid{grid-template-columns:1fr}.aura-writer-wide{grid-column:auto}}
+
+.aura-doc-fields{margin:12px 0;padding:12px;border:1px solid #cbdcf8;border-radius:14px;background:#f7faff}
+.aura-doc-fields[hidden]{display:none}
+.aura-doc-fields h3{margin:0;color:#244b91;font-size:13px}
+.aura-doc-fields-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.aura-doc-field{display:flex;flex-direction:column;gap:4px;min-width:0;padding:9px;border:1px solid #e1e9f5;border-radius:10px;background:#fff}
+.aura-doc-field strong{font-size:11px;color:#435873}
+.aura-doc-field span{font-size:12px;color:#17243a;overflow-wrap:anywhere}
+.aura-doc-field small{font-size:10px;color:#78879a;overflow-wrap:anywhere}
+#auraAiUseWriter{width:100%;min-height:42px}
+@media(max-width:420px){.aura-doc-fields-list{grid-template-columns:1fr}}
+
+/* AURA File Checker — mobile-first local checklist review */
+.aura-file-checker{margin:14px 0;padding:13px;border:1px solid #d6e2f2;border-radius:15px;background:#f8faff;color:#20334f}
+.aura-file-checker h3{margin:0 0 7px;color:#244b91;font-size:14px}
+.aura-file-checker>label{display:block;margin:10px 0 5px;color:#344863;font-size:11px;font-weight:800}
+.aura-file-note{margin:6px 0;color:#66778e;font-size:10px;line-height:1.7}
+.aura-checker-input{display:block;width:100%;box-sizing:border-box;margin:0 0 5px;padding:10px;border:1px solid #d5dfed;border-radius:10px;background:#fff;color:#17243a;font:inherit;font-size:12px;line-height:1.6}
+.aura-file-checker textarea{resize:vertical}
+.aura-checker-primary,.aura-checker-secondary{width:100%;min-height:42px;margin-top:9px;padding:10px 12px;border:1px solid #2457d6;border-radius:10px;background:#2457d6;color:#fff;font-size:12px;font-weight:800}
+.aura-checker-secondary{background:#fff;color:#31517c;border-color:#d5dfed}
+.aura-checker-documents{display:grid;gap:7px;margin-top:10px}
+.aura-checker-doc{display:flex;flex-direction:column;gap:4px;padding:9px 10px;border:1px solid #dce5f1;border-radius:10px;background:#fff}
+.aura-checker-doc strong{font-size:11px;color:#244b91}
+.aura-checker-doc small{font-size:10px;color:#74839a;overflow-wrap:anywhere}
+.aura-checker-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aura-checker-result{margin-top:11px;padding:11px;border:1px solid #dce5f1;border-radius:11px;background:#fff;color:#263b58;font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+.aura-checker-result ul{margin:7px 0;padding-inline-start:20px}
+.aura-checker-result li{margin:4px 0}
+@media(max-width:420px){.aura-checker-actions{grid-template-columns:1fr}}
+
+
+/* AURA Vision AI — mobile-first visual layout review */
+.aura-vision-ai{margin:14px 0;padding:13px;border:1px solid #cbdcf8;border-radius:15px;background:#f5f8ff;color:#20334f}
+.aura-vision-ai h3{margin:0 0 7px;color:#244b91;font-size:14px}
+.aura-vision-ai label{display:block;margin:10px 0 5px;color:#344863;font-size:11px;font-weight:800}
+.aura-vision-note{margin:7px 0;color:#66778e;font-size:10px;line-height:1.7}
+.aura-vision-input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px dashed #9db4d4;border-radius:10px;background:#fff;color:#263b58;font-size:12px}
+.aura-vision-run{width:100%;min-height:42px;margin-top:9px;padding:10px 12px;border:0;border-radius:10px;background:#2457d6;color:#fff;font-size:12px;font-weight:800}
+.aura-vision-run:disabled{opacity:.6}
+.aura-vision-result{display:grid;gap:7px;margin-top:10px}
+.aura-vision-page{padding:10px;border:1px solid #dce5f1;border-radius:11px;background:#fff}
+.aura-vision-page h4{margin:0 0 8px;color:#244b91;font-size:12px}
+.aura-vision-page strong{display:block;margin:8px 0 4px;color:#344863;font-size:11px}
+.aura-vision-summary,.aura-vision-row{margin:3px 0;padding:7px 8px;border-radius:8px;background:#f6f8fc;color:#465a74;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
+.aura-vision-warning{margin:8px 0 0;padding:8px;border-radius:8px;background:#fff8e8;color:#805b16;font-size:10px;line-height:1.7}
+
+/* AURA Vision AI — RTL, mixed-script and OCR confidence review */
+.aura-vision-ai,.aura-vision-page{direction:rtl;text-align:start}
+.aura-vision-summary,.aura-vision-row{direction:auto;unicode-bidi:plaintext;text-align:start}
+.aura-vision-warning{direction:rtl;text-align:start}
+.aura-vision-page [dir="ltr"]{direction:ltr;unicode-bidi:plaintext}
+
+/* AURA Vision OCR — editable text review */
+.aura-vision-text{display:block;width:100%;box-sizing:border-box;min-height:170px;margin-top:8px;padding:11px;border:1px solid #cbd8ea;border-radius:10px;background:#fff;color:#263b58;font:inherit;font-size:12px;line-height:1.9;direction:auto;unicode-bidi:plaintext;resize:vertical}
+.aura-vision-copy{width:100%;min-height:40px;margin-top:7px;padding:9px 12px;border:1px solid #cbdcf8;border-radius:10px;background:#edf3ff;color:#244b91;font-size:12px;font-weight:800}
