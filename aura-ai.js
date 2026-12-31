@@ -268,41 +268,41 @@
   window.AURA_AI_CONVERTER={escapeWordXml,buildWordDocumentXml};
   function normalizeDocumentText(value){
     return String(value||"").toLowerCase()
-      .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
       .replace(/[أإآٱ]/g,"ا").replace(/[ىي]/g,"ي")
       .replace(/ة/g,"ه").replace(/[ـًٌٍَُِّْٰ]/g,"")
-      .replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();
+      .replace(/[^\\p{L}\\p{N}]+/gu," ").replace(/\\s+/g," ").trim();
   }
   function classifyDocument(text){
     const normalized=normalizeDocumentText(text);
-    const compact=normalized.replace(/\s/g,"");
+    const compact=normalized.replace(/\\s/g,"");
     const rules=[
       {name:"شهادة طبية لطب الأمراض الصدرية (Phtisiologie)",strong:["certificat medical de phtisiologie","certificat medical phtisiologie","certificat de phtisiologie","phtisiologie"],support:["tuberculose","medecin","affection","examine","etablissement public de sante de proximite"]},
-      {name:"شهادة طبية",strong:["certificat medical","certificat medical general","attestation medicale"],support:["medecin","examine","maladie","infirmité","emploi","etablissement public de sante"]},
-      {name:"شهادة مدرسية",strong:["شهاده مدرسيه","شهاده تمدرس","certificat de scolarite","attestation de scolarite","certificat de frequentation scolaire","attestation de frequentation scolaire"],support:["annee scolaire","annee academique","eleve","etablissement scolaire","inscription scolaire","scolarite"]},
-      {name:"كشف النقاط",strong:["كشف النقاط","releve de notes","bulletin de notes","releve scolaire"],support:["moyenne generale","moyenne","trimestre","semestre","note"]},
-      {name:"شهادة ميلاد",strong:["شهاده ميلاد","acte de naissance","extrait de naissance"],support:["date de naissance","lieu de naissance","ne le","nee le"]},
-      {name:"بطاقة التعريف",strong:["بطاقه التعريف","carte nationale d identite","carte d identite","identity card"],support:["republique algerienne","numero d identite"]},
+      {name:"شهادة طبية",strong:["certificat medical","attestation medicale","شهادة طبية"],support:["medecin","examine","maladie","infirmité","emploi","etablissement public de sante"]},
+      {name:"شهادة مدرسية",strong:["شهادة مدرسية","شهادة تمدرس","شهادة مدرسية للتلميذ","certificat de scolarite","attestation de scolarite","certificat de frequentation scolaire","attestation de frequentation scolaire"],support:["annee scolaire","annee academique","eleve","etablissement scolaire","inscription scolaire","scolarite","classe","niveau scolaire"]},
+      {name:"كشف النقاط",strong:["كشف النقاط","كشف نقاط","releve de notes","bulletin de notes","releve scolaire"],support:["moyenne generale","moyenne","trimestre","semestre","note","matiere"]},
+      {name:"شهادة ميلاد",strong:["شهادة ميلاد","مستخرج من شهادة الميلاد","acte de naissance","extrait de naissance"],support:["date de naissance","lieu de naissance","ne le","nee le"]},
+      {name:"بطاقة التعريف",strong:["بطاقة التعريف","بطاقة التعريف الوطنية","carte nationale d identite","carte d identite","identity card"],support:["republique algerienne","numero d identite"]},
       {name:"جواز سفر",strong:["جواز سفر","passeport","passport"],support:["passport number","numero du passeport"]},
-      {name:"شهادة إقامة",strong:["شهاده اقامه","certificat de residence","attestation de residence","residence certificate"],support:["demeurant a","adresse"]},
-      {name:"شهادة عمل",strong:["شهاده عمل","certificat de travail","attestation de travail"],support:["employeur","fonction","date de recrutement"]}
+      {name:"شهادة إقامة",strong:["شهادة إقامة","شهادة السكن","certificat de residence","attestation de residence","residence certificate"],support:["demeurant a","adresse","commune"]},
+      {name:"شهادة عمل",strong:["شهادة عمل","certificat de travail","attestation de travail"],support:["employeur","fonction","date de recrutement"]}
     ];
     let best=null;
     for(const rule of rules){
-      let score=0, evidence=[];
+      let score=0, evidence=[], strongHit=false;
       for(const key of rule.strong){
         const k=normalizeDocumentText(key);
-        if(normalized.includes(k)||compact.includes(k.replace(/\s/g,""))){score+=5;evidence.push(key);}
+        if(normalized.includes(k)||compact.includes(k.replace(/\\s/g,""))){score+=6;strongHit=true;evidence.push(key);}
       }
       for(const key of rule.support){
         const k=normalizeDocumentText(key);
-        if(normalized.includes(k)){score+=1;evidence.push(key);}
+        if(k&&normalized.includes(k)){score+=2;evidence.push(key);}
       }
-      if(score && (!best||score>best.score)) best={name:rule.name,score,evidence};
+      if(score&&(!best||score>best.score))best={name:rule.name,score,evidence,strongHit};
     }
-    if(!best||best.score<5) return {name:"نوع غير محدد — يلزم التحقق يدوياً",confidence:0,evidence:[]};
-    const confidence=Math.min(96,best.score>=10?94:82);
-    return {name:best.name,confidence,evidence:best.evidence.slice(0,4)};
+    if(!best||best.score<4)return {name:"نوع غير محدد — يلزم التحقق يدوياً",confidence:0,evidence:[],reason:"النص لا يحتوي على عنوان وثيقة واضح أو مجموعة مؤشرات متوافقة."};
+    const confidence=best.strongHit?Math.min(92,76+Math.max(0,best.score-6)*2):Math.min(68,48+best.score*3);
+    return {name:best.name,confidence,evidence:best.evidence.slice(0,5),reason:best.strongHit?"تم العثور على عبارة عنوان مباشرة أو مرادف واضح.":"تم ترشيح النوع من عدة مؤشرات داخل النص؛ يلزم تأكيد العنوان يدوياً."};
   }
   function hasUsablePdfText(value){
     const s=String(value||"").trim();
@@ -372,65 +372,82 @@
     if(writer)writer.scrollIntoView({behavior:"smooth",block:"center"});
     toast("تم نقل الاسم والتاريخ المتاحين إلى الخانات الفارغة فقط. راجعها قبل الاستعمال.");
   }
+  let auraVisionPromise = null;
+  async function loadAuraVisionAI(){
+    if(window.AURA_VISION_AI && typeof window.AURA_VISION_AI.analyzeFile === "function") return window.AURA_VISION_AI;
+    if(!auraVisionPromise) auraVisionPromise=loadScriptOnce("./aura-vision-ai.js","AURA_VISION_AI",null);
+    const vision=await auraVisionPromise;
+    if(!vision || typeof vision.analyzeFile !== "function") throw new Error("تعذر تشغيل AURA Vision. حدّث الصفحة وتأكد من تحميل ملفات المشروع.");
+    return vision;
+  }
   async function analyzeSelectedFile(){
     const status=$("auraAiFileStatus"), out=$("auraAiResult"), doc=$("auraAiDocument");
     if(!selectedDocument){if(status)status.textContent="اختَر صورة أو ملف PDF أولاً.";return;}
     if(selectedDocument.size>10*1024*1024){status.textContent="حجم الملف أكبر من 10 MB. اختَر ملفاً أصغر.";return;}
-    const file=selectedDocument, isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+    const file=selectedDocument, isPdf=file.type==="application/pdf"||/\\.pdf$/i.test(file.name);
     status.textContent="جارٍ تجهيز محرك القراءة المحلي...";
     out.textContent="جارٍ تحليل الملف... لا تغلق الصفحة.";
     try{
-      let extracted="", pageLimitNote="";
+      let extracted="", pageLimitNote="", visionQuality=[];
       if(isPdf){
         const pdfjs=await loadPdfJs();
         if(!pdfjs) throw new Error("تعذر تحميل قارئ PDF. تحقق من الاتصال ثم أعد المحاولة.");
         const bytes=new Uint8Array(await file.arrayBuffer());
         const pdf=await pdfjs.getDocument({data:bytes}).promise;
-        const pages=Math.min(pdf.numPages,2);
-        for(let n=1;n<=pages;n++){
+        const pageCount=Math.min(pdf.numPages,2), nativePages=[];
+        let needsVisionOcr=false;
+        for(let n=1;n<=pageCount;n++){
           const page=await pdf.getPage(n), content=await page.getTextContent();
-          let pageText=(content.items||[]).map(x=>x.str||"").join(" ").trim();
+          const pageText=(content.items||[]).map(x=>x.str||"").join(" ").replace(/\\s+/g," ").trim();
+          nativePages.push(pageText);
+          if(!hasUsablePdfText(pageText)) needsVisionOcr=true;
+        }
+        let visionPages=[];
+        if(needsVisionOcr){
+          const vision=await loadAuraVisionAI();
+          const result=await vision.analyzeFile(file,message=>{if(status)status.textContent=message;});
+          visionPages=result.pages||[];
+        }
+        for(let i=0;i<pageCount;i++){
+          let pageText=nativePages[i];
           if(!hasUsablePdfText(pageText)){
-            const T=await loadTesseract();
-            if(!T) throw new Error("تعذر تحميل OCR. أعد المحاولة مع اتصال بالإنترنت.");
-            const viewport=page.getViewport({scale:1.8});
-            const canvas=document.createElement("canvas"), ctx=canvas.getContext("2d",{willReadFrequently:true});
-            canvas.width=Math.ceil(viewport.width); canvas.height=Math.ceil(viewport.height);
-            await page.render({canvasContext:ctx,viewport}).promise;
-            const result=await T.recognize(canvas,"ara+fra+eng");
-            const ocrText=String(result?.data?.text||"").trim();
-            if(ocrText.length>pageText.length) pageText=ocrText;
-            canvas.width=canvas.height=1;
+            const visionPage=visionPages.find(x=>x.page===i+1)||visionPages[i];
+            const visionText=String(visionPage&&visionPage.text||"").trim();
+            if(visionText.length>pageText.length) pageText=visionText;
+            if(visionPage) visionQuality.push("الصفحة "+(i+1)+": جودة OCR "+(visionPage.textQuality||"غير محددة"));
           }
-          extracted+="\n[الصفحة "+n+"]\n"+pageText;
+          extracted+="\\n[الصفحة "+(i+1)+"]\\n"+pageText;
         }
         if(pdf.numPages>2) pageLimitNote=" تمت قراءة أول صفحتين فقط من أصل "+pdf.numPages+" صفحات.";
       }else if(file.type.startsWith("image/")){
-        const T=await loadTesseract();
-        if(!T) throw new Error("تعذر تحميل محرك OCR. تحقق من الاتصال ثم أعد المحاولة.");
-        const url=URL.createObjectURL(file);
-        try{
-          const result=await T.recognize(url,"ara+fra+eng");
-          extracted=String(result?.data?.text||"").trim();
-        }finally{URL.revokeObjectURL(url);}
+        const vision=await loadAuraVisionAI();
+        const result=await vision.analyzeFile(file,message=>{if(status)status.textContent=message;});
+        const page=(result.pages||[])[0];
+        extracted=String(page&&page.text||"").trim();
+        if(page) visionQuality.push("جودة OCR: "+(page.textQuality||"غير محددة")+
+          " · كلمات موثوقة: "+(page.layout&&page.layout.reliableWordCount!=null?page.layout.reliableWordCount:"غير متاح"));
       }else throw new Error("الصيغة غير مدعومة. اختَر صورة أو PDF.");
-      if(!extracted) extracted="لم يتم استخراج نص واضح. جرّب صورة أوضح أو راجع الوثيقة يدوياً.";
+      if(!extracted.trim()) throw new Error("لم يستخرج OCR أي نص. جرّب صورة أوضح، مستقيمة، وبإضاءة جيدة؛ أو ألصق النص يدوياً.");
       doc.value=extracted;
       renderExtractedFields(extractDocumentFields(extracted));
-      const dates=extracted.match(/\b(?:\d{1,2}[\/.-]){2}\d{2,4}\b/g)||[];
-      const longNums=extracted.match(/\b\d{8,}\b/g)||[];
+      const dates=extracted.match(/\\b(?:\\d{1,2}[\\/.-]){2}\\d{2,4}\\b/g)||[];
       const classification=classifyDocument(extracted);
-      const schoolYear=(extracted.match(/\b(?:19|20)\d{2}\s*[\/-]\s*(?:19|20)\d{2}\b/)||[])[0]||"لم يُستخرج";
-      const signals=classification.evidence.length?classification.evidence.join("، "):"لا توجد كلمات دالة كافية";
-      out.textContent="نتيجة القراءة الأولية\n\nنوع الوثيقة المحتمل: "+classification.name+
-        (classification.confidence?"\nدرجة ثقة التصنيف التقريبية: "+classification.confidence+"%":"\nدرجة الثقة: غير كافية")+
-        "\nمؤشرات التصنيف: "+signals+
-        (classification.name==="شهادة مدرسية"?"\nالسنة الدراسية المحتملة: "+schoolYear:"")+
-        "\nالتواريخ التي ظهرت: "+(dates.length?dates.slice(0,8).join("، "):"لم يُتعرف على تاريخ واضح")+
-        "\nأرقام طويلة: "+(longNums.length?"تم رصد أرقام قد تكون حساسة؛ لم نعرضها هنا.":"لم تُرصد أرقام طويلة.")+
-        "\n\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\nدرجة الثقة مؤشر آلي تقريبي وليست احتمالاً إحصائياً. هذه النتيجة غير رسمية ولا تثبت صحة الوثيقة.";
+      const schoolYear=(extracted.match(/\\b(?:19|20)\\d{2}\\s*[\\/-]\\s*(?:19|20)\\d{2}\\b/)||[])[0]||"لم يُستخرج";
+      const signals=classification.evidence.length?classification.evidence.join("، "):"لم تظهر مؤشرات كافية";
+      const readWarning=visionQuality.length?"\\n"+visionQuality.join("\\n"):"";
+      out.textContent="نتيجة القراءة الأولية\\n\\nنوع الوثيقة المحتمل: "+classification.name+
+        (classification.confidence?"\\nقوة المؤشرات التقريبية: "+classification.confidence+"%":"\\nالتصنيف غير محسوم")+
+        "\\nسبب الترشيح: "+(classification.reason||"لا توجد مؤشرات تصنيف كافية")+
+        "\\nمؤشرات التصنيف: "+signals+
+        (classification.name==="شهادة مدرسية"?"\\nالسنة الدراسية المحتملة: "+schoolYear:"")+
+        "\\nالتواريخ التي ظهرت: "+(dates.length?dates.slice(0,8).join("، "):"لم يُتعرف على تاريخ واضح")+
+        readWarning+
+        "\\n\\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\\nدرجة القوة مؤشر آلي تقريبي وليست احتمالاً إحصائياً. هذه النتيجة غير رسمية ولا تثبت صحة الوثيقة.";
       status.textContent="اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه في سجلات المكتب."+pageLimitNote;
-    }catch(err){status.textContent=err.message||"تعذر تحليل الملف.";out.textContent="لم يكتمل التحليل. يمكنك المحاولة مجدداً أو لصق النص يدوياً.";}
+    }catch(err){
+      status.textContent=err.message||"تعذر تحليل الملف.";
+      out.textContent="لم يكتمل التحليل. يمكنك المحاولة مجدداً أو لصق النص يدوياً.";
+    }
   }
   const arabicWordFixes = {
     "الجمهوريه":"الجمهورية","الجزائريه":"الجزائرية","الديموقراطيه":"الديمقراطية",
@@ -648,7 +665,7 @@
     if(status)status.textContent=result.missing.length?"تم إنشاء مسودة، وبقيت خانات تحتاج إلى إكمال.":"تم إنشاء المسودة؛ راجعها قبل الاستعمال.";
   }
   window.AURA_AI_WRITER={buildAdministrativeLetter};
-  window.AURA_AI_DOCUMENT={extractDocumentFields,classifyDocument};
+  window.AURA_AI_DOCUMENT={extractDocumentFields,classifyDocument,normalizeDocumentText};
   function run(){
     const prompt=$("auraAiPrompt"), doc=$("auraAiDocument"), lang=$("auraAiLanguage"), out=$("auraAiResult");
     if (!prompt || !out) return;
