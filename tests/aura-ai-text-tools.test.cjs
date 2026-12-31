@@ -111,6 +111,15 @@ assert.ok(extractedFields.some(x => x.key === "schoolYear" && x.value === "2024/
 assert.ok(extractedFields.some(x => x.key === "documentType" && x.value === "شهادة مدرسية"));
 const noFields = documentAI.extractDocumentFields("Texte sans champs administratifs identifiables");
 assert.equal(noFields.some(x => x.key === "name"), false);
+const schoolByCues = documentAI.classifyDocument("Élève inscrit en classe de 3e · année scolaire 2025/2026 · établissement scolaire");
+assert.equal(schoolByCues.name, "شهادة مدرسية");
+assert.ok(schoolByCues.confidence > 0 && schoolByCues.confidence < 70);
+assert.match(schoolByCues.reason, /عدة مؤشرات/);
+const schoolArabicVariant = documentAI.classifyDocument("شهادة التمدرس - السنة الدراسية 2025/2026");
+assert.equal(schoolArabicVariant.name, "شهادة مدرسية");
+const unknownClassification = documentAI.classifyDocument("نص عشوائي لا يحتوي على معلومات إدارية");
+assert.match(unknownClassification.reason, /لا يحتوي/);
+
 
 
 const expertWindow = {};
