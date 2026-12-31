@@ -1,0 +1,20 @@
+.aura-document-studio{margin:14px 0;padding:14px;border:1px solid #cbdcf8;border-radius:16px;background:#f7f9ff;color:#20334f}
+.aura-document-studio>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;list-style:none;color:#244b91;font-weight:800;font-size:14px}
+.aura-document-studio>summary::-webkit-details-marker{display:none}
+.aura-document-studio>summary small{font-size:10px;font-weight:700;color:#657895}
+.aura-studio-note{font-size:11px;line-height:1.8;color:#65758d;margin:9px 0}
+.aura-studio-controls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.aura-studio-controls label{font-size:11px;font-weight:800;color:#405674;align-self:end}
+.aura-studio-controls select,.aura-studio-field input,.aura-studio-field textarea,#auraStudioOutput{box-sizing:border-box;width:100%;min-width:0;border:1px solid #d5dfed;border-radius:10px;background:#fff;color:#17243a;padding:10px;font:inherit;font-size:12px;line-height:1.7}
+.aura-studio-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.aura-studio-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.aura-studio-field span{font-size:11px;font-weight:800;color:#405674}
+.aura-studio-field textarea{resize:vertical}
+.aura-studio-primary,.aura-studio-actions button{min-height:42px;border:1px solid #2457d6;border-radius:10px;background:#2457d6;color:#fff;padding:9px 12px;font-size:12px;font-weight:800}
+.aura-studio-primary{width:100%}
+.aura-studio-output-label{display:block;margin:13px 0 6px;font-size:12px;font-weight:800;color:#405674}
+#auraStudioOutput{min-height:220px;resize:vertical;white-space:pre-wrap;direction:auto;unicode-bidi:plaintext}
+.aura-studio-status{margin:8px 0;padding:9px 10px;border-radius:9px;background:#edf3ff;color:#53657e;font-size:10px;line-height:1.7}
+.aura-studio-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.aura-studio-actions button{background:#fff;color:#31517c;border-color:#d5dfed}
+@media(max-width:480px){.aura-studio-fields,.aura-studio-controls,.aura-studio-actions{grid-template-columns:1fr}}
