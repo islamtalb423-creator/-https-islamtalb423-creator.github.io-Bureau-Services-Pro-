@@ -70,3 +70,19 @@
 .aura-checker-result ul{margin:7px 0;padding-inline-start:20px}
 .aura-checker-result li{margin:4px 0}
 @media(max-width:420px){.aura-checker-actions{grid-template-columns:1fr}}
+
+
+/* AURA Vision AI — mobile-first visual layout review */
+.aura-vision-ai{margin:14px 0;padding:13px;border:1px solid #cbdcf8;border-radius:15px;background:#f5f8ff;color:#20334f}
+.aura-vision-ai h3{margin:0 0 7px;color:#244b91;font-size:14px}
+.aura-vision-ai label{display:block;margin:10px 0 5px;color:#344863;font-size:11px;font-weight:800}
+.aura-vision-note{margin:7px 0;color:#66778e;font-size:10px;line-height:1.7}
+.aura-vision-input{display:block;width:100%;box-sizing:border-box;padding:10px;border:1px dashed #9db4d4;border-radius:10px;background:#fff;color:#263b58;font-size:12px}
+.aura-vision-run{width:100%;min-height:42px;margin-top:9px;padding:10px 12px;border:0;border-radius:10px;background:#2457d6;color:#fff;font-size:12px;font-weight:800}
+.aura-vision-run:disabled{opacity:.6}
+.aura-vision-result{display:grid;gap:7px;margin-top:10px}
+.aura-vision-page{padding:10px;border:1px solid #dce5f1;border-radius:11px;background:#fff}
+.aura-vision-page h4{margin:0 0 8px;color:#244b91;font-size:12px}
+.aura-vision-page strong{display:block;margin:8px 0 4px;color:#344863;font-size:11px}
+.aura-vision-summary,.aura-vision-row{margin:3px 0;padding:7px 8px;border-radius:8px;background:#f6f8fc;color:#465a74;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
+.aura-vision-warning{margin:8px 0 0;padding:8px;border-radius:8px;background:#fff8e8;color:#805b16;font-size:10px;line-height:1.7}
