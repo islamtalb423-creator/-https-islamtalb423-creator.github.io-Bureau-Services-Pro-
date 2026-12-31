@@ -222,6 +222,11 @@ const merged = vision.mergeLanguageWords(
 );
 assert.equal(merged.length, 2);
 assert.equal(merged.find((word) => word.text === "الجمهورية") != null, true);
+const latinPreferred = vision.mergeLanguageWords(
+  [{ text: "مشوش", confidence: 28, bbox: { x0: 600, y0: 300, x1: 660, y1: 325 } }],
+  [{ text: "Lycée", confidence: 89, bbox: { x0: 601, y0: 301, x1: 659, y1: 324 } }]
+);
+assert.equal(latinPreferred[0].text, "Lycée");
 const readable = vision.buildReadableText([
   { text: "الاسم", confidence: 90, bbox: { x0: 500, y0: 400, x1: 560, y1: 420 } },
   { text: "واللقب", confidence: 90, bbox: { x0: 390, y0: 400, x1: 470, y1: 420 } },
