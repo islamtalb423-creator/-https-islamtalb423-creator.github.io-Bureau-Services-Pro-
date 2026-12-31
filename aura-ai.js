@@ -73,6 +73,7 @@
       <input id="auraAiFile" class="aura-ai-file" type="file" accept="image/*,application/pdf,.pdf" />
       <div class="aura-ai-file-actions">
         <button type="button" class="aura-ai-run" id="auraAiAnalyzeFile">قراءة وتحليل الملف محلياً</button>
+        <button type="button" id="auraAiConvertWord">تحويل PDF إلى Word</button>
         <button type="button" id="auraAiClearFile">مسح الملف والنتيجة</button>
       </div>
       <div id="auraAiFileStatus" class="aura-ai-file-status" role="status" aria-live="polite">الملف يبقى على جهازك؛ لا يتم رفعه أو حفظه في ملف الزبون.</div>
@@ -123,6 +124,7 @@
         : "لم يتم اختيار ملف.";
     });
     $("auraAiAnalyzeFile").addEventListener("click",analyzeSelectedFile);
+    $("auraAiConvertWord").addEventListener("click",convertPdfToWord);
     $("auraAiUseWriter").addEventListener("click",applyExtractedFieldsToWriter);
     $("auraAiClearFile").addEventListener("click",()=>{
       selectedDocument=null; $("auraAiFile").value=""; $("auraAiDocument").value="";
@@ -179,6 +181,67 @@
     if(!tesseractPromise) tesseractPromise=loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js","Tesseract",null);
     return tesseractPromise;
   }
+  let jsZipPromise=null;
+  function loadJsZip(){
+    if(window.JSZip) return Promise.resolve(window.JSZip);
+    if(!jsZipPromise) jsZipPromise=loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","JSZip",null);
+    return jsZipPromise;
+  }
+  function escapeWordXml(value){
+    return String(value==null?"":value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+  }
+  function buildWordDocumentXml(text){
+    const paragraphs=String(text||"").replace(/\r/g,"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    const body=paragraphs.map(line=>{
+      const rtl=/[\u0600-\u06FF]/.test(line);
+      const pPr=rtl?"<w:pPr><w:bidi/></w:pPr>":"<w:pPr><w:jc w:val=\"left\"/></w:pPr>";
+      const rPr=rtl?"<w:rPr><w:rtl/><w:lang w:val=\"ar-DZ\"/></w:rPr>":"<w:rPr><w:lang w:val=\"fr-FR\"/></w:rPr>";
+      return "<w:p>"+pPr+"<w:r>"+rPr+"<w:t xml:space=\"preserve\">"+escapeWordXml(line)+"</w:t></w:r></w:p>";
+    }).join("");
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+
+      '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr></w:body></w:document>';
+  }
+  async function convertPdfToWord(){
+    const status=$("auraAiFileStatus"), out=$("auraAiResult");
+    if(!selectedDocument){status.textContent="اختَر ملف PDF أولاً.";return;}
+    const file=selectedDocument, isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
+    if(!isPdf){status.textContent="تحويل Word متاح لملفات PDF فقط في هذه المرحلة.";return;}
+    if(file.size>10*1024*1024){status.textContent="حجم الملف أكبر من 10 MB. اختَر ملفاً أصغر.";return;}
+    status.textContent="جارٍ استخراج النص وإنشاء ملف Word محلياً...";
+    out.textContent="التحويل قيد التنفيذ. لا تغلق الصفحة.";
+    try{
+      const pdfjs=await loadPdfJs();
+      if(!pdfjs)throw new Error("تعذر تحميل قارئ PDF. تحقق من الاتصال ثم أعد المحاولة.");
+      const bytes=new Uint8Array(await file.arrayBuffer());
+      const pdf=await pdfjs.getDocument({data:bytes}).promise;
+      if(pdf.numPages>30)throw new Error("الملف يتجاوز حد 30 صفحة في التحويل الحالي.");
+      const pages=[];
+      for(let n=1;n<=pdf.numPages;n++){
+        const page=await pdf.getPage(n),content=await page.getTextContent();
+        const line=(content.items||[]).map(item=>(item.str||"")+(item.hasEOL?"\n":" ")).join("").replace(/[ \t]+\n/g,"\n").trim();
+        if(line)pages.push("الصفحة "+n+"\n"+line);
+      }
+      const extracted=pages.join("\n\n");
+      if(!extracted.trim())throw new Error("لم يُعثر على نص قابل للاستخراج. يبدو أن الملف ممسوح ضوئياً؛ تحويل OCR إلى Word غير متاح في هذه المرحلة.");
+      const JSZip=await loadJsZip();
+      if(!JSZip)throw new Error("تعذر تحميل أداة إنشاء Word. تحقق من الاتصال ثم أعد المحاولة.");
+      const zip=new JSZip();
+      zip.file("[Content_Types].xml",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+      zip.folder("_rels").file(".rels",'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+      zip.folder("word").file("document.xml",buildWordDocumentXml(extracted));
+      const blob=await zip.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+      const url=URL.createObjectURL(blob),anchor=document.createElement("a");
+      anchor.href=url;anchor.download=(file.name.replace(/\.pdf$/i,"")||"document")+".docx";
+      document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+      status.textContent="تم إنشاء ملف Word وتنزيله. راجع النص مقابل PDF الأصلي.";
+      out.textContent="اكتمل تحويل PDF إلى Word. التحويل يحافظ على النص والفقرات الأساسية فقط؛ لا يضمن الحفاظ على الجداول أو الصور أو التنسيق الأصلي. الملفات الممسوحة ضوئياً تحتاج OCR منفصلاً.";
+    }catch(error){
+      status.textContent="تعذر التحويل: "+(error&&error.message||"خطأ غير معروف");
+      out.textContent="لم يكتمل التحويل. "+(error&&error.message||"خطأ غير معروف");
+    }
+  }
+  window.AURA_AI_CONVERTER={escapeWordXml,buildWordDocumentXml};
   function normalizeDocumentText(value){
     return String(value||"").toLowerCase()
       .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
