@@ -86,10 +86,17 @@
       <label class="aura-ai-label" for="auraAiDocument">أو ألصق نص الوثيقة يدوياً</label>
       <textarea id="auraAiDocument" rows="3" placeholder="ألصق هنا النص المستخرج أو النص الذي تريد تصحيحه. تجنب كلمات المرور ورموز SMS والبيانات البنكية."></textarea>
       <div class="aura-ai-text-actions" aria-label="أدوات تصحيح النص">
-        <button type="button" id="auraAiCorrectText">تصحيح لغوي محافظ</button>
+        <button type="button" id="auraAiCorrectText">تصحيح لغوي</button>
         <button type="button" id="auraAiFormatText">تنسيق إداري</button>
       </div>
-      <p class="aura-ai-text-note">التصحيح محلي وبقواعد محدودة؛ يحافظ على الأسماء والأرقام قدر الإمكان، ولا يعوّض مراجعة النص مقابل الوثيقة الأصلية.</p>
+      <div class="aura-ai-text-actions" aria-label="أداة الترجمة">
+        <select id="auraAiTranslateDirection" aria-label="اتجاه الترجمة">
+          <option value="ar-fr">العربية إلى الفرنسية</option>
+          <option value="fr-ar">الفرنسية إلى العربية</option>
+        </select>
+        <button type="button" id="auraAiTranslateText">ترجمة المصطلحات</button>
+      </div>
+      <p class="aura-ai-text-note">التصحيح محلي ومحافظ. الترجمة تعتمد قاموساً إدارياً للعبارات المعروفة فقط، وليست ترجمة كاملة للنصوص الحرة؛ راجع النتيجة قبل استعمالها.</p>
       <div class="aura-ai-result" id="auraAiResult" aria-live="polite">الاقتراحات والنتائج تظهر هنا. راجع دائماً المعلومات الرسمية قبل اعتماد أي إجراء إداري.</div>
       <div class="aura-ai-foot"><span>نسخة أولية محلية · بدون إرسال بيانات للخارج</span><button type="button" id="auraAiCopy">نسخ النتيجة</button></div>`;
     main.insertBefore(host, main.firstElementChild);
@@ -140,6 +147,7 @@
     });
     $("auraAiCorrectText").addEventListener("click",()=>processDocumentText("correct"));
     $("auraAiFormatText").addEventListener("click",()=>processDocumentText("format"));
+    $("auraAiTranslateText").addEventListener("click",()=>processDocumentText("translate"));
     document.addEventListener("click", updateContext, true);
     updateContext();
   }
@@ -414,15 +422,65 @@
     "التربيه":"التربية","الوطنيه":"الوطنية","شهاده":"شهادة",
     "مدرسيه":"مدرسية","السنه":"السنة","الدراسيه":"الدراسية",
     "الاداريه":"الإدارية","الاداري":"الإداري","الاجراءات":"الإجراءات",
-    "مسوول":"مسؤول","مسوولة":"مسؤولة","الموول":"المؤول"
+    "مسوول":"مسؤول","مسوولة":"مسؤولة","الموول":"المؤول",
+    "المطلوبه":"المطلوبة","الاستماره":"الاستمارة","المشاركه":"المشاركة",
+    "المسابقه":"المسابقة","الوظيفه":"الوظيفة","المديريه":"المديرية",
+    "الولايه":"الولاية","البلديه":"البلدية","الاقامه":"الإقامة",
+    "الاداره":"الإدارة","الادارة":"الإدارة","الاجتماعيه":"الاجتماعية",
+    "المهنيه":"المهنية","الجامعيه":"الجامعية","الوثيقه":"الوثيقة",
+    "الوثائق":"الوثائق","المرفقات":"المرفقات","المعلومات":"المعلومات"
   };
   const frenchWordFixes = {
     "republique":"république","algerienne":"algérienne","democratique":"démocratique",
     "ministere":"ministère","education":"éducation","scolarite":"scolarité",
     "annee":"année","eleve":"élève","etudes":"études","ecole":"école",
     "etablissement":"établissement","depot":"dépôt","piece":"pièce",
-    "identite":"identité","naissance":"naissance"
+    "identite":"identité","naissance":"naissance",
+    "naisssance":"naissance","etudiant":"étudiant","etudiante":"étudiante",
+    "administration":"administration","inscription":"inscription",
+    "candidature":"candidature","documents":"documents","demande":"demande",
+    "attestation":"attestation","certificat":"certificat","scolaire":"scolaire",
+    "professionnelle":"professionnelle","professionnel":"professionnel",
+    "dossier":"dossier","requis":"requis","requise":"requise"
   };
+  const arabicAdminGlossary = {
+    "الجمهورية الجزائرية الديمقراطية الشعبية":"République algérienne démocratique et populaire",
+    "وزارة التربية الوطنية":"Ministère de l'Éducation nationale",
+    "طلب خطي":"Demande manuscrite","طلب إداري":"Demande administrative",
+    "شهادة مدرسية":"Certificat de scolarité","شهادة عمل":"Certificat de travail",
+    "شهادة ميلاد":"Acte de naissance","كشف النقاط":"Relevé de notes",
+    "ملف الترشح":"Dossier de candidature","الوثائق المطلوبة":"Pièces requises",
+    "تاريخ الميلاد":"Date de naissance","الاسم واللقب":"Nom et prénom",
+    "حرر بـ":"Fait à","الإمضاء":"Signature","مديرية التربية":"Direction de l'éducation",
+    "بلدية":"Commune","ولاية":"Wilaya"
+  };
+  const frenchAdminGlossary = {
+    "république algérienne démocratique et populaire":"الجمهورية الجزائرية الديمقراطية الشعبية",
+    "ministère de l'éducation nationale":"وزارة التربية الوطنية",
+    "demande manuscrite":"طلب خطي","demande administrative":"طلب إداري",
+    "certificat de scolarité":"شهادة مدرسية","certificat de travail":"شهادة عمل",
+    "acte de naissance":"شهادة ميلاد","relevé de notes":"كشف النقاط",
+    "dossier de candidature":"ملف الترشح","pièces requises":"الوثائق المطلوبة",
+    "date de naissance":"تاريخ الميلاد","nom et prénom":"الاسم واللقب",
+    "fait à":"حرر بـ","signature":"الإمضاء","direction de l'éducation":"مديرية التربية",
+    "commune":"بلدية","wilaya":"ولاية"
+  };
+  function replacePhraseIgnoreCase(text, phrase, replacement) {
+    const lower=String(text).toLocaleLowerCase(), needle=phrase.toLocaleLowerCase();
+    let cursor=0, index=0, output="";
+    while((index=lower.indexOf(needle,cursor))!==-1) {
+      output+=String(text).slice(cursor,index)+replacement;
+      cursor=index+phrase.length;
+    }
+    return output?output+String(text).slice(cursor):String(text);
+  }
+  function translateGlossaryLocally(value,direction) {
+    const dictionary=direction==="ar-fr"?arabicAdminGlossary:frenchAdminGlossary;
+    let result=String(value||"");
+    for(const [phrase,replacement] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))
+      result=replacePhraseIgnoreCase(result,phrase,replacement);
+    return result;
+  }
   function preserveWordCase(source,replacement){
     if(source===source.toLocaleUpperCase("fr")) return replacement.toLocaleUpperCase("fr");
     if(/^\p{Lu}/u.test(source)) return replacement.charAt(0).toLocaleUpperCase("fr")+replacement.slice(1);
@@ -455,17 +513,22 @@
     const source=doc?doc.value.trim():"";
     if(!source){toast("ألصق النص أولاً أو استخرج النص من صورة/PDF.");return;}
     const language=lang&&lang.value==="fr"?"fr":"ar";
+    const direction=$("auraAiTranslateDirection")&&$("auraAiTranslateDirection").value||"ar-fr";
     const result=mode==="format"
       ?formatAdministrativeText(source,language)
-      :correctTextLocally(source,language);
-    out.textContent=(mode==="format"?"النص بعد التنسيق الإداري":"النص بعد التصحيح اللغوي")
-      +"\n\n"+result
-      +"\n\nملاحظة: هذه معالجة محلية محدودة وليست تدقيقاً لغوياً بالذكاء الاصطناعي التوليدي. راجع الأسماء والتواريخ والأرقام وكل كلمة غير واضحة مقابل الأصل قبل الاستعمال.";
-    toast(mode==="format"?"تم تنسيق النص للمراجعة":"تم تطبيق التصحيح المحافظ");
+      :mode==="translate"
+        ?translateGlossaryLocally(source,direction)
+        :correctTextLocally(source,language);
+    const heading=mode==="format"?"النص بعد التنسيق الإداري":mode==="translate"?"نتيجة ترجمة المصطلحات":"النص بعد التصحيح اللغوي";
+    out.textContent=heading+"\\n\\n"+result+"\\n\\n"+(mode==="translate"
+      ?"تنبيه: تُرجمت العبارات الموجودة في القاموس فقط؛ الأجزاء الأخرى بقيت كما هي. هذه ليست ترجمة كاملة للنصوص الحرة."
+      :"ملاحظة: هذه معالجة محلية محدودة وليست تدقيقاً لغوياً توليدياً. راجع الأسماء والتواريخ والأرقام مقابل الأصل قبل الاستعمال.");
+    toast(mode==="format"?"تم تنسيق النص للمراجعة":mode==="translate"?"تمت ترجمة المصطلحات المعروفة":"تم تطبيق التصحيح المحافظ");
   }
   window.AURA_AI_TEXT_TOOLS = {
     correctText:correctTextLocally,
-    formatText:formatAdministrativeText
+    formatText:formatAdministrativeText,
+    translateGlossary:translateGlossaryLocally
   };
   function localResponse(prompt, lang, doc){
     const p=currentPage(), q=(prompt||"").trim(), lower=q.toLowerCase();
