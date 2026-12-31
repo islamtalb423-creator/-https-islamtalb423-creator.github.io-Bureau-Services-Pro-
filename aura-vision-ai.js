@@ -24,6 +24,10 @@
     return { x0: x0, y0: y0, x1: x1, y1: y1, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
   }
 
+  function isArabicText(value) {
+    return /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(String(value || ""));
+  }
+
   function groupRows(words, height) {
     var items = words.map(function (word) {
       var box = wordBox(word);
@@ -45,9 +49,12 @@
       row.cy = row.items.reduce(function (sum, part) { return sum + part.box.cy; }, 0) / row.items.length;
     });
     return rows.map(function (row) {
-      row.items.sort(function (a, b) { return a.box.x0 - b.box.x0; });
+      var arabicCount = row.items.filter(function (item) { return isArabicText(item.word.text); }).length;
+      var rtl = arabicCount > row.items.length / 2;
+      row.items.sort(function (a, b) { return rtl ? b.box.x0 - a.box.x0 : a.box.x0 - b.box.x0; });
       return {
         y: Math.round(row.cy),
+        direction: rtl ? "rtl" : "ltr",
         text: row.items.map(function (item) { return String(item.word.text || "").trim(); }).filter(Boolean).join(" "),
         words: row.items,
         left: Math.min.apply(null, row.items.map(function (item) { return item.box.x0; })),
@@ -57,28 +64,40 @@
   }
 
   function detectColumns(rows, width) {
-    var centers = [];
-    rows.forEach(function (row) {
+    var clusters = [];
+    var tolerance = Math.max(18, width * 0.035);
+    rows.forEach(function (row, rowIndex) {
       if (row.words.length < 2) return;
       row.words.forEach(function (item) {
         var x = item.box.cx;
-        var existing = centers.find(function (center) { return Math.abs(center - x) < Math.max(18, width * 0.035); });
-        if (existing == null) centers.push(x);
-        else centers[centers.indexOf(existing)] = (existing + x) / 2;
+        var existing = clusters.find(function (cluster) { return Math.abs(cluster.center - x) < tolerance; });
+        if (!existing) {
+          clusters.push({ center: x, rows: [rowIndex] });
+        } else {
+          existing.center = (existing.center + x) / 2;
+          if (existing.rows.indexOf(rowIndex) === -1) existing.rows.push(rowIndex);
+        }
       });
     });
-    return centers.sort(function (a, b) { return a - b; });
+    return clusters.filter(function (cluster) { return cluster.rows.length >= 2; })
+      .sort(function (a, b) { return a.center - b.center; });
   }
 
   function analyzeLayout(data, width, height) {
     var words = getWords(data);
     var rows = groupRows(words, height);
     var columns = detectColumns(rows, Number(width || 1000));
-    var lowConfidence = words.filter(function (word) {
-      return Number.isFinite(Number(word.confidence)) && Number(word.confidence) < 55 && String(word.text || "").trim();
-    }).slice(0, 30).map(function (word) {
-      return { text: String(word.text || ""), confidence: Math.round(Number(word.confidence)) };
+    var scoredWords = words.filter(function (word) {
+      return Number.isFinite(Number(word.confidence)) && String(word.text || "").trim();
     });
+    var lowConfidence = scoredWords.filter(function (word) { return Number(word.confidence) < 70; })
+      .slice(0, 30).map(function (word) {
+        return { text: String(word.text || ""), confidence: Math.round(Number(word.confidence)) };
+      });
+    var reliableWordCount = scoredWords.filter(function (word) { return Number(word.confidence) >= 70; }).length;
+    var averageConfidence = scoredWords.length
+      ? Math.round(scoredWords.reduce(function (sum, word) { return sum + Number(word.confidence); }, 0) / scoredWords.length)
+      : null;
     var rowCandidates = rows.filter(function (row) { return row.words.length >= 3; });
     var tableLikely = rowCandidates.length >= 2 && columns.length >= 2;
     var pageHeight = Number(height || 1);
@@ -89,6 +108,10 @@
     };
     return {
       wordCount: words.length,
+      reliableWordCount: reliableWordCount,
+      lowConfidenceCount: lowConfidence.length,
+      averageConfidence: averageConfidence,
+      quality: averageConfidence == null ? "unknown" : averageConfidence >= 80 ? "good" : averageConfidence >= 65 ? "review" : "poor",
       rowCount: rows.length,
       columns: columns.length,
       tableLikely: tableLikely,
@@ -114,11 +137,12 @@
       var node = document.createElement(tag);
       if (className) node.className = className;
       node.textContent = value;
+      node.dir = "auto";
       panel.appendChild(node);
       return node;
     }
     add("strong", "", "ملخص التخطيط البصري");
-    add("p", "aura-vision-summary", "كلمات مقروءة: " + report.wordCount + " · أسطر تقريبية: " + report.rowCount + " · مناطق الصفحة: رأس " + report.regions.header + "، وسط " + report.regions.body + "، أسفل " + report.regions.footer);
+    add("p", "aura-vision-summary", "كلمات OCR: " + report.wordCount + " · كلمات بثقة 70% فأكثر: " + report.reliableWordCount + " · كلمات للمراجعة: " + report.lowConfidenceCount + " · متوسط الثقة: " + (report.averageConfidence == null ? "غير متاح" : report.averageConfidence + "%") + " · جودة القراءة: " + (report.quality === "good" ? "جيدة مبدئياً" : report.quality === "review" ? "تحتاج مراجعة" : report.quality === "poor" ? "ضعيفة" : "غير محددة") + " · أسطر: " + report.rowCount);
     add("p", "aura-vision-summary", report.tableLikely
       ? "احتمال وجود جدول: نعم، ظهرت صفوف متعددة ومحاذاة أعمدة محتملة."
       : "لم تظهر مؤشرات كافية على جدول واضح؛ راجع التخطيط يدوياً.");
@@ -169,8 +193,21 @@
     });
   }
 
+  function enhanceCanvas(canvas) {
+    var context = canvas.getContext("2d", { willReadFrequently: true });
+    var imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+    var pixels = imageData.data;
+    for (var i = 0; i < pixels.length; i += 4) {
+      var gray = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
+      var adjusted = clamp((gray - 128) * 1.18 + 128, 0, 255);
+      pixels[i] = pixels[i + 1] = pixels[i + 2] = adjusted;
+    }
+    context.putImageData(imageData, 0, 0);
+    return canvas;
+  }
+
   async function filePages(file, pdfjs) {
-    if (file.type.startsWith("image/")) return [await imageToCanvas(file)];
+    if (file.type.startsWith("image/")) return [enhanceCanvas(await imageToCanvas(file))];
     var bytes = new Uint8Array(await file.arrayBuffer());
     var pdf = await pdfjs.getDocument({ data: bytes }).promise;
     var pages = [];
@@ -182,7 +219,7 @@
       canvas.width = Math.ceil(viewport.width);
       canvas.height = Math.ceil(viewport.height);
       await page.render({ canvasContext: canvas.getContext("2d", { willReadFrequently: true }), viewport: viewport }).promise;
-      pages.push(canvas);
+      pages.push(enhanceCanvas(canvas));
     }
     return pages;
   }
@@ -210,7 +247,8 @@
         page: i + 1,
         text: text,
         layout: analyzeLayout(data, pages[i].width, pages[i].height),
-        cues: detectTextCues(text)
+        cues: detectTextCues(text),
+        textQuality: (analyzeLayout(data, pages[i].width, pages[i].height).quality)
       });
       pages[i].width = pages[i].height = 1;
     }
@@ -227,7 +265,7 @@
     heading.textContent = "👁️ AURA Vision AI · فهم التخطيط البصري";
     var note = document.createElement("p");
     note.className = "aura-vision-note";
-    note.textContent = "قراءة محلية لتوزيع النص، الصفوف، الأعمدة والكلمات غير الواضحة. لا تتحقق من أصالة الأختام أو التوقيعات.";
+    note.textContent = "تحسين تباين الصورة وقراءة التخطيط محلياً، مع فرز تقريبي للعربية من اليمين إلى اليسار وإبراز الكلمات الضعيفة. لا تتحقق الأداة من أصالة الوثائق أو الأختام أو التوقيعات.";
     var label = document.createElement("label");
     label.htmlFor = "auraVisionFile";
     label.textContent = "اختيار صورة أو PDF للتحليل البصري";
