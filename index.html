@@ -220,6 +220,12 @@ main{max-width:1120px;padding:17px 15px 28px}
 @media(max-width:380px){main{padding:12px 11px 24px}.welcome{font-size:21px}.stat{padding:12px 10px}.stat strong{font-size:21px}.nav-btn{font-size:9px}.nav-btn b{font-size:20px}#home .section-title+ .card .actions .btn{font-size:11px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 
+
+/* BSP Smart Assistant */
+.bsp-ai-launch{background:linear-gradient(135deg,#10243e,#2457d6)!important;color:#fff!important;border:1px solid #4775df!important}
+.bsp-ai-launch b{font-size:22px}.bsp-ai-modal{position:fixed;inset:0;z-index:1200;background:#0b1830a8;display:none;align-items:flex-end;justify-content:center;padding:12px}.bsp-ai-modal.open{display:flex}.bsp-ai-panel{width:min(100%,680px);max-height:min(86dvh,780px);background:var(--white,#fff);color:var(--text,#17243a);border-radius:22px 22px 16px 16px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px #06142d55}.bsp-ai-head{padding:15px 17px;background:linear-gradient(120deg,#10243e,#2457d6);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}.bsp-ai-head small{display:block;opacity:.8;margin-top:4px}.bsp-ai-close{background:#ffffff20;border:1px solid #ffffff45;color:#fff;border-radius:10px;padding:8px 12px}.bsp-ai-status{padding:9px 14px;background:#f2f6ff;color:#38527d;font-size:12px;border-bottom:1px solid #e4eaf4}.bsp-ai-messages{padding:14px;overflow:auto;min-height:180px;flex:1;display:flex;flex-direction:column;gap:10px}.bsp-ai-msg{max-width:92%;padding:11px 13px;border-radius:14px;line-height:1.7;white-space:pre-wrap;font-size:14px}.bsp-ai-msg.assistant{background:#f1f5fb;align-self:flex-start;border-bottom-right-radius:4px}.bsp-ai-msg.user{background:#2457d6;color:#fff;align-self:flex-end;border-bottom-left-radius:4px}.bsp-ai-shortcuts{display:flex;gap:7px;flex-wrap:wrap;padding:0 13px 11px}.bsp-ai-shortcuts button{border:1px solid #dce5f2;background:#f8faff;color:#29466e;border-radius:18px;padding:7px 10px;font-size:12px}.bsp-ai-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #e5eaf1}.bsp-ai-compose input{flex:1;min-width:0;border:1px solid #dce4ef;border-radius:12px;padding:12px;font-size:14px;background:var(--white,#fff);color:var(--text,#17243a)}.bsp-ai-compose button{border:0;background:#2457d6;color:#fff;border-radius:12px;padding:0 17px;font-weight:700}.bsp-ai-note{font-size:11px;color:#7b8798;padding:0 14px 12px;line-height:1.5}
+@media(min-width:700px){.bsp-ai-modal{align-items:center}.bsp-ai-panel{border-radius:22px}}
+.bsp-ai-document-tools{border-top:1px solid #e5ebf4;margin-top:12px;padding-top:12px}.bsp-ai-document-tools [hidden]{display:none!important}#bspAiDocEditor textarea{width:100%;border:1px solid #dbe3ef;border-radius:12px;padding:12px;background:#fff;color:#17243a;direction:rtl}
 </style>
 </head>
 <body>
@@ -308,6 +314,7 @@ main{max-width:1120px;padding:17px 15px 28px}
   <div class="actions">
    <button class="btn" onclick="showPage('registrations')">＋ تسجيل (BAC/BEM/عدل)</button>
    <button class="btn secondary" onclick="showPage('files')">＋ ملف جديد</button>
+   <button class="btn secondary" onclick="showPage('files');setTimeout(()=>document.getElementById('customerIntakeCard')?.scrollIntoView({behavior:'smooth',block:'start'}),80)">👤 تسجيل زبون وخدماته</button>
    <button class="btn secondary" onclick="openFinanceTab('quotes')">📝 عرض سعر</button>
    <button class="btn secondary" onclick="openFinanceTab('invoices')">＋ فاتورة</button>
    <button class="btn secondary" onclick="showPage('checklists')">📋 قوائم الوثائق</button>
@@ -327,6 +334,33 @@ main{max-width:1120px;padding:17px 15px 28px}
  <div class="row">
   <div class="section-title">📁 إدارة الملفات والطلبات</div>
   <button class="btn small secondary" onclick="showPage('checklists')">📋 قوائم الوثائق</button>
+ </div>
+ <details open class="card" id="customerIntakeCard" style="margin:12px 0;border:1px solid #c8d8ed">
+  <summary style="font-weight:bold;cursor:pointer;padding:4px 0">👤 تسجيل زبون جديد + اختيار خدماته وملفاتها</summary>
+  <p class="muted" style="font-size:12px;line-height:1.7">سجّل بيانات الزبون، ثم اختر كل خدمة يحتاجها. ستظهر وثائق كل خدمة، وعند الحفظ ينشأ ملف متابعة مستقل لكل خدمة ويرتبط بالزبون نفسه.</p>
+  <div class="field"><label for="intakeCustomerName">اسم ولقب الزبون</label><input id="intakeCustomerName" autocomplete="name" placeholder="الاسم واللقب"></div>
+  <div class="field"><label for="intakeCustomerPhone">رقم الهاتف</label><input id="intakeCustomerPhone" type="tel" autocomplete="tel" placeholder="05 / 06 / 07"></div>
+  <div class="field"><label for="intakeCustomerNotes">ملاحظات عامة (اختياري)</label><textarea id="intakeCustomerNotes" rows="2" placeholder="معلومات عامة عن طلب الزبون، دون كلمات مرور أو رموز سرية"></textarea></div>
+  <div class="row" style="margin:10px 0">
+   <strong>الخدمات والملفات المتاحة</strong>
+   <span class="tag blue" id="intakeServiceCount">0 خدمة</span>
+  </div>
+  <div class="actions" style="margin:0 0 10px">
+   <button class="btn small secondary" type="button" onclick="selectAllCustomerIntakeServices(true)">تحديد كل الخدمات</button>
+   <button class="btn small secondary" type="button" onclick="selectAllCustomerIntakeServices(false)">إلغاء التحديد</button>
+   <button class="btn small secondary" type="button" onclick="showPage('checklists')">إدارة قوائم الخدمات</button>
+  </div>
+  <div id="customerIntakeServices"><div class="empty">جارٍ تحميل الخدمات...</div></div>
+  <div class="notice-banner info" style="margin-top:10px">قوائم الوثائق الحالية مرجعية أولية وقد تختلف حسب الإعلان والجهة والولاية. استعمل زر البحث للتحقق من آخر الشروط، ولا تعتبر القائمة نهائية إلا بعد مراجعة المصدر الرسمي.</div>
+  <button class="btn green" type="button" style="width:100%;margin-top:12px" onclick="saveCustomerIntake()">حفظ الزبون وإنشاء ملف لكل خدمة مختارة</button>
+ </details>
+ <div class="card" id="bspCloudRequestsCard" style="margin:12px 0">
+  <div class="row"><strong>☁️ طلبات الزبائن من BSP Client</strong><button class="btn small secondary" id="bspCloudRefresh" type="button">↻ مزامنة الطلبات</button></div>
+  <p class="muted" id="bspCloudSyncStatus">سجّل الدخول من ربط الأسعار لمزامنة طلبات الزبائن والملفات المقبولة.</p>
+  <div class="section-title">📨 الطلبات الواردة</div>
+  <div id="bspCloudRequestList"><div class="empty">لم تتم المزامنة بعد.</div></div>
+  <div class="section-title">📁 ملفات الخدمات المقبولة</div>
+  <div id="bspCloudFileList"><div class="empty">لم تتم المزامنة بعد.</div></div>
  </div>
  <div class="card" id="fnposRural2027FileCard" style="border:1px solid #b9d4fb;background:linear-gradient(145deg,#f8fbff,#eef5ff)">
   <div class="row" style="align-items:flex-start;gap:10px">
@@ -637,6 +671,7 @@ main{max-width:1120px;padding:17px 15px 28px}
  <div class="toolbar">
   <select class="search" id="archiveType" onchange="renderArchive()"><option value="">كل الأنواع</option><option>ملف</option><option>صورة سكانار</option></select>
   <select class="search" id="archiveCustomerFilter" onchange="renderArchive()"><option value="">كل الزبائن</option></select>
+  <select class="search" id="archiveCategoryFilter" onchange="renderArchive()"><option value="">كل التصنيفات</option><option>هوية وإقامة</option><option>عمل وتوظيف</option><option>دراسة وتكوين</option><option>سكن وعقار</option><option>إدارة ووثائق</option><option>مالية وفواتير</option><option>أخرى</option><option>غير مصنف</option></select>
  </div>
  <div class="toolbar">
   <div class="field" style="margin:0"><label>من تاريخ</label><input class="search" id="archiveDateFrom" type="date" onchange="renderArchive()"></div>
@@ -644,6 +679,7 @@ main{max-width:1120px;padding:17px 15px 28px}
   <select class="search" id="archiveSort" onchange="renderArchive()"><option value="new">الأحدث أولاً</option><option value="old">الأقدم أولاً</option><option value="name">حسب الاسم</option></select>
  </div>
  <div class="actions"><button class="btn small secondary" onclick="exportArchiveIndex761()">⬇️ تصدير فهرس الأرشيف CSV</button></div>
+ <div class="card" id="bspArchiveFolders" style="margin-bottom:10px"></div>
  <div class="card" id="archiveList"></div>
 </section>
 
@@ -710,14 +746,15 @@ main{max-width:1120px;padding:17px 15px 28px}
   <div id="scanResult"></div>
 
   <div class="ai-ocr-box" id="aiOcrBox">
-   <div class="row"><strong>🔍 قراءة نص السكانار محلياً (OCR اختياري)</strong><span class="ai-badge">Tesseract / Offline</span></div>
+   <div class="row"><strong>🔍 قراءة نص السكانار محلياً (OCR اختياري)</strong><span class="ai-badge">OCR محلي · صورة وPDF</span></div>
    <p class="muted" style="margin:5px 0 8px">يستخرج نصاً مبدئياً من الصورة لاقتراح اسم الوثيقة وتنبيه أي بيانات حساسة قبل الحفظ.</p>
    <div class="actions">
     <button type="button" class="btn small secondary" onclick="runLocalOCRPreview()">✨ قراءة النص من الصورة</button>
     <button type="button" class="btn small secondary" onclick="applyOCRTitleSuggestion()">تطبيق الاسم المقترح</button>
    </div>
    <div id="aiOcrStatus" class="muted" style="margin-top:6px"></div>
-   <textarea id="aiOcrText" class="ai-out" style="width:100%;min-height:70px;display:none" placeholder="النص المستخرج..."></textarea>
+   <div class="field"><label for="scanPdfOCR">أو اختر ملف PDF لاستخراج النص محلياً</label><input id="scanPdfOCR" type="file" accept="application/pdf,.pdf" onchange="runPdfOCRPreview(event)"><small class="muted">الملف لا يُرفع إلى الخادم. الحد الأقصى 20MB و15 صفحة في العملية الواحدة.</small></div>
+   <textarea id="aiOcrText" class="ai-out" style="width:100%;min-height:110px;display:none" placeholder="النص المستخرج..."></textarea>
   </div>
 
   <div class="field"><label>أو اختر صورة أو عدة صور (من الهاتف أو مجلد الطابعة)</label><input id="scanUpload" type="file" accept="image/*" multiple capture="environment" onchange="uploadScan(event)"></div>
@@ -1048,6 +1085,7 @@ main{max-width:1120px;padding:17px 15px 28px}
   <button onclick="openBspPage('invoices')"><b>💼</b><span>المالية والفواتير</span></button>
   <button onclick="openBspPage('archive')"><b>🗂️</b><span>الأرشيف</span></button>
   <button onclick="openBspPage('reports')"><b>📈</b><span>التقارير والزبائن</span></button>
+  <button class="bsp-ai-launch" onclick="openBspAssistant()"><b>✦</b><span>المساعد الذكي</span></button>
   <button onclick="openBspPage('checklists')"><b>📋</b><span>قوائم الوثائق</span></button>
   <button onclick="openBspPage('scanner')"><b>📷</b><span>السكانار</span></button>
   <button onclick="openBspPage('appointments')"><b>📅</b><span>المواعيد</span></button>
@@ -1057,6 +1095,35 @@ main{max-width:1120px;padding:17px 15px 28px}
  </div>
 </div>
 
+
+
+<div id="bspAiModal" class="bsp-ai-modal no-print" role="dialog" aria-modal="true" aria-labelledby="bspAiTitle" onclick="if(event.target===this)closeBspAssistant()">
+ <section class="bsp-ai-panel">
+  <header class="bsp-ai-head"><div><strong id="bspAiTitle">✦ مساعد المكتب</strong><small>مساعد تجريبي · يعمل دون إرسال بيانات الزبائن للخارج</small></div><button class="bsp-ai-close" onclick="closeBspAssistant()" aria-label="إغلاق">✕</button></header>
+  <div class="bsp-ai-status" id="bspAiStatus">الوضع الحالي: مساعد إرشادي محلي. ربط نموذج ذكاء اصطناعي خارجي لم يُفعّل بعد.</div>
+  <div id="bspAiMessages" class="bsp-ai-messages" aria-live="polite"><div class="bsp-ai-msg assistant">مرحبا! نقدر نعاونك في استعمال Bureau Services Pro، تنظيم الطلبات، الوثائق، ملفات الزبائن والتقارير. اختار اقتراح أو اكتب سؤالك.</div></div>
+  <div class="bsp-ai-shortcuts"><button onclick="bspAiQuick('كيفاش نعالج طلب زبون من البداية للنهاية؟')">معالجة طلب</button><button onclick="bspAiQuick('كيف ننظم وثائق الزبون؟')">تنظيم الوثائق</button><button onclick="bspAiQuick('كيف نكتب طلب خطي؟')">طلب خطي</button><button onclick="bspAiQuick('كيف نراجع نشاط المكتب؟')">تقارير المكتب</button></div>
+  <form class="bsp-ai-compose" onsubmit="event.preventDefault();bspAiSend()"><input id="bspAiInput" autocomplete="off" placeholder="اكتب سؤالك هنا..." aria-label="اكتب سؤالك"><button type="submit">إرسال</button></form>
+  <div class="bsp-ai-document-tools">
+   <div class="section-title">📄 مركز إنشاء الوثائق الذكي</div>
+   <div class="notice-banner info">اختر قالباً ولغةً وزبوناً لإنشاء مسودة جاهزة للتعديل. راجع المعلومات قبل الطباعة.</div>
+   <div class="field"><label for="bspDocTemplate">نوع الوثيقة</label><select id="bspDocTemplate"><option value="residence">طلب خطي — شهادة إقامة</option><option value="general">طلب خطي إداري عام</option><option value="work">طلب شهادة عمل</option><option value="registration">طلب المشاركة في مسابقة توظيف</option><option value="declaration">تصريح شرفي عام</option><option value="complaint">شكوى إدارية</option></select></div>
+   <div class="field"><label for="bspDocLanguage">لغة الوثيقة</label><select id="bspDocLanguage"><option value="ar">العربية</option><option value="fr">Français</option></select></div>
+   <div class="field"><label for="bspDocCustomer">اختيار الزبون (اختياري)</label><select id="bspDocCustomer"><option value="">بدون زبون — إدخال يدوي</option></select></div>
+   <div id="bspDocDynamicFields" class="card" style="margin:10px 0;padding:12px"><strong style="font-size:13px">بيانات الوثيقة</strong><p class="muted">تظهر الخانات المناسبة حسب نوع الوثيقة واللغة المختارة.</p><div id="bspDocDynamicFieldsList"></div></div>
+   <div class="actions"><button type="button" class="btn" id="bspDocBuildTemplate">إنشاء من القالب</button><button type="button" class="btn secondary" id="bspAiMakeDoc">إنشاء وثيقة من آخر رد AI</button></div>
+   <section id="bspAiDocEditor" hidden style="margin-top:12px">
+    <div class="field"><label for="bspAiDocTitle">عنوان الوثيقة</label><input id="bspAiDocTitle" value="طلب خطي"></div>
+    <div class="field"><label for="bspAiDocText">محتوى الوثيقة — قابل للتعديل</label><textarea id="bspAiDocText" rows="12" style="min-height:240px;line-height:1.9"></textarea><small id="bspAiDocCount" class="muted">0 كلمة · 0 حرف</small></div>
+    <div class="actions"><button type="button" class="btn secondary" id="bspAiDocDate">إدراج تاريخ اليوم</button><button type="button" class="btn secondary" id="bspAiDocCopy">نسخ النص</button><button type="button" class="btn secondary" id="bspAiDocPreviewToggle">معاينة مباشرة</button></div>
+    <div id="bspAiDocPreview" hidden style="white-space:pre-wrap;background:#fff;border:1px solid #dbe3ef;border-radius:12px;padding:16px;line-height:2;margin-top:10px;color:#17243a"></div>
+    <div class="actions"><button type="button" class="btn" id="bspAiDocPrint">طباعة / حفظ PDF</button><button type="button" class="btn secondary" id="bspAiDocDownload">تنزيل TXT</button><button type="button" class="btn green" id="bspAiDocSaveCustomer">حفظ في ملف الزبون</button><button type="button" class="btn secondary" id="bspAiDocClose">إغلاق المحرر</button></div>
+    <p class="muted">الحفظ في ملف الزبون يتم فقط بعد اختيار زبون والضغط على زر الحفظ وتأكيد العملية. تتم مراجعة الوثيقة قبل اعتمادها.</p>
+   </section>
+  </div>
+  <div class="bsp-ai-note">المساعد متصل بخدمة AI عبر خادم آمن. راجع كل وثيقة قبل اعتمادها.</div>
+ </section>
+</div>
 
 <div id="editModal" class="modal-backdrop no-print" onclick="if(event.target===this)closeEditModal()">
  <div class="modal-card">
@@ -1266,6 +1333,128 @@ const DEFAULT_CHECKLISTS=[
    {text:"بطاقة فصيلة الدم",done:false},
    {text:"رخصة السياقة القديمة أو تصريح بالضياع",done:false},
    {text:"وصل دفع الطابع الجبائي",done:false}
+  ]
+ },
+ {
+  id:"dz_passport_first_official_2026",builtin:true,category:"وثائق الهوية والسفر",title:"جواز السفر البيومتري — أول طلب (مرجع رسمي)",
+  sourceName:"وزارة الداخلية — بوابة جواز السفر البيومتري",sourceUrl:"https://passeport.interieur.gov.dz/ar/informations/Pi%C3%A8ces_a_Fournir",sourceCheckedAt:"2026-12-29",sourceStatus:"official",
+  sourceNote:"القائمة حسب بوابة وزارة الداخلية. شهادة الجنسية لأول طلب. راجع الإعفاءات الرقمية، ومتطلبات الصور، وقيمة الطابع قبل الإيداع.",
+  items:[
+   {text:"استمارة طلب مملوءة وممضاة",done:false},
+   {text:"مستخرج شهادة الميلاد الخاص رقم 12-خ (مع مراعاة الإعفاءات الرقمية)",done:false},
+   {text:"شهادة الجنسية الجزائرية — مطلوبة عند أول طلب",done:false},
+   {text:"شهادة إقامة صادرة منذ أقل من 6 أشهر",done:false},
+   {text:"شهادة عمل أو شهادة مدرسية للطلبة والمتمدرسين",done:false},
+   {text:"أربع صور شمسية بيومترية حديثة، بخلفية بيضاء موحدة",done:false},
+   {text:"قسيمة أو طابع جبائي حسب نوع الوثيقة المطلوبة",done:false},
+   {text:"نسخة من بطاقة فصيلة الدم",done:false}
+  ]
+ },
+ {
+  id:"dz_passport_renew_official_2026",builtin:true,category:"وثائق الهوية والسفر",title:"جواز السفر البيومتري — تجديد (مرجع رسمي)",
+  sourceName:"وزارة الداخلية — بوابة جواز السفر البيومتري",sourceUrl:"https://passeport.interieur.gov.dz/ar/informations/Pi%C3%A8ces_a_Fournir",sourceCheckedAt:"2026-12-29",sourceStatus:"official",
+  sourceNote:"عند الضياع أو السرقة أو الإتلاف يضاف التصريح الخاص. تحقّق من الإعفاءات الرقمية ومن قيمة الطابع الحالية.",
+  items:[
+   {text:"استمارة طلب مملوءة وممضاة",done:false},
+   {text:"مستخرج شهادة الميلاد الخاص رقم 12-خ (مع مراعاة الإعفاءات الرقمية)",done:false},
+   {text:"جواز السفر المنتهي الصلاحية",done:false},
+   {text:"شهادة ميلاد الأب أو الأم، أو شهادة وفاة أحدهما عند تعذرها",done:false},
+   {text:"شهادة إقامة صادرة منذ أقل من 6 أشهر",done:false},
+   {text:"شهادة عمل أو شهادة مدرسية للطلبة والمتمدرسين",done:false},
+   {text:"أربع صور شمسية بيومترية حديثة، بخلفية بيضاء موحدة",done:false},
+   {text:"قسيمة أو طابع جبائي حسب نوع الوثيقة المطلوبة",done:false},
+   {text:"نسخة من بطاقة فصيلة الدم",done:false},
+   {text:"تصريح بالضياع أو السرقة أو الإتلاف عند الاقتضاء",done:false}
+  ]
+ },
+ {
+  id:"dz_rc_person_official_2026",builtin:true,category:"التجارة والمؤسسات",title:"السجل التجاري — قيد شخص طبيعي (مرجع CNRC)",
+  sourceName:"المركز الوطني للسجل التجاري — Sidjilcom",sourceUrl:"https://sidjilcom.cnrc.dz/ar/web/sidjilcom/-/dossier-a-fournir/1.8",sourceCheckedAt:"2026-12-29",sourceStatus:"official",
+  sourceNote:"حقوق التسجيل تتغير حسب التنظيم. بطاقة المقيم للأجانب المعنيين، والرخصة أو الاعتماد للنشاطات والمهن المقننة فقط.",
+  items:[
+   {text:"طلب ممضى على استمارات CNRC",done:false},
+   {text:"إثبات المحل: سند ملكية أو عقد إيجار أو امتياز أو قرار تخصيص من هيئة عمومية",done:false},
+   {text:"وصل دفع حقوق الطابع الجبائي — تحقق من القيمة الحالية لدى CNRC",done:false},
+   {text:"وصل دفع حقوق القيد في السجل التجاري",done:false},
+   {text:"نسخة بطاقة المقيم — للأجانب المعنيين فقط",done:false},
+   {text:"رخصة أو اعتماد مؤقت — إذا كان النشاط منظماً فقط",done:false}
+  ]
+ },
+ {
+  id:"dz_license_first_official_2026",builtin:true,category:"النقل والوثائق",title:"رخصة السياقة — إصدار الرخصة النهائية (مرجع رسمي)",
+  sourceName:"وزارة الداخلية — رخص السياقة",sourceUrl:"https://interieur.gov.dz/2025/03/17/رخص-السياقة/",sourceCheckedAt:"2026-12-29",sourceStatus:"official",
+  sourceNote:"هذه القائمة تخص طلب الرخصة النهائية بعد الرخصة الاختبارية، وليست ملف التسجيل في مدرسة السياقة أو اجتياز الامتحان.",
+  items:[
+   {text:"استمارة طلب الحصول على رخصة السياقة مملوءة وموقعة",done:false},
+   {text:"بطاقة إقامة سارية المفعول",done:false},
+   {text:"شهادة طبية وفق التنظيم المعمول به",done:false},
+   {text:"صورتان شمسيتان للهوية",done:false},
+   {text:"طابع جبائي أو وصل دفع حسب نوع الرخصة — تحقق من القيمة الحالية",done:false},
+   {text:"رخصة السياقة الاختبارية المنتهية الصلاحية",done:false}
+  ]
+ },
+ {
+  id:"dz_license_renew_official_2026",builtin:true,category:"النقل والوثائق",title:"رخصة السياقة — تجديد بسبب انتهاء الصلاحية (مرجع رسمي)",
+  sourceName:"وزارة الداخلية — رخص السياقة",sourceUrl:"https://interieur.gov.dz/2025/03/17/رخص-السياقة/",sourceCheckedAt:"2026-12-29",sourceStatus:"official",
+  sourceNote:"تجديد انتهاء الصلاحية يختلف عن تغيير الإقامة أو الضياع. تذكر الوزارة إمكانية إيداع الملف قبل شهر من انتهاء الصلاحية.",
+  items:[
+   {text:"استمارة طلب مملوءة وموقعة",done:false},
+   {text:"بطاقة إقامة",done:false},
+   {text:"شهادة طبية وفق التنظيم المعمول به",done:false},
+   {text:"صورتان شمسيتان للهوية",done:false},
+   {text:"طابع جبائي أو وصل دفع حسب نوع الرخصة — تحقق من القيمة الحالية",done:false},
+   {text:"رخصة السياقة المنتهية الصلاحية",done:false}
+  ]
+ },
+ {
+  id:"dz_casnos_affiliation_official_2026",builtin:true,category:"الضمان الاجتماعي",title:"CASNOS — الانتساب لغير الأجراء",
+  sourceName:"CASNOS — بوابة الانتساب الرسمية",sourceUrl:"https://guichet.casnos.dz/affiliation",sourceCheckedAt:"2026-12-29",sourceStatus:"official",
+  sourceNote:"يُصرّح بالنشاط خلال 10 أيام من بداية ممارسته. الوثيقة المثبتة تختلف حسب النشاط؛ بطاقة المقاول الذاتي غير إلزامية حسب البوابة، إذ تسترجع CASNOS المعلومات من ANAE. الشركات لها إثباتات إضافية حسب الشكل القانوني.",
+  items:[
+   {text:"وثيقة إثبات النشاط حسب الصفة: سجل تجاري أو اعتماد أو بطاقة حرفي أو بطاقة فلاح أو تصريح/ترخيص مهني",done:false},
+   {text:"بطاقة المقاول الذاتي — اختيارية حسب بوابة CASNOS",done:false},
+   {text:"معلومات الهوية والحالة المدنية المطلوبة في استمارة الانتساب",done:false},
+   {text:"معلومات الاتصال والعنوان والولاية والبلدية",done:false},
+   {text:"معلومات النشاط: التسمية، الشكل القانوني، تاريخ الإنشاء وبداية النشاط، ومكان ممارسته",done:false},
+   {text:"وثائق الشركة/القانون الأساسي عند الانتساب بصفة شريك أو مسيّر، حسب الحالة",done:false}
+  ]
+ },
+ {
+  id:"dz_casier_judiciaire_03_official_2026",builtin:true,category:"الحالة المدنية والوثائق القضائية",title:"صحيفة السوابق القضائية — القسيمة رقم 03",
+  sourceName:"وزارة العدل الجزائرية",sourceUrl:"https://www.mjustice.dz/ar/على-مستوى-المحاكم-2-2-2-2/",sourceCheckedAt:"2026-12-29",sourceStatus:"official",
+  sourceNote:"الطلب الإلكتروني متاح للمواطنين داخل الوطن وفق شروط البوابة، والقسيمة الإلكترونية معفاة من الرسوم. عند السحب الحضوري: بطاقة تعريف، وشهادة ميلاد للجزائري حسب صفحة الوزارة؛ ويمكن لحاملي بطاقة/جواز/رخصة بيومترية استخراجها بتقديم الوثيقة البيومترية فقط وفق إعلان الوزارة.",
+  items:[
+   {text:"الطلب الإلكتروني: بيانات الهوية ورقم الهاتف لتأكيد التسجيل برمز SMS",done:false},
+   {text:"للسحب الحضوري: بطاقة التعريف الوطنية",done:false},
+   {text:"شهادة ميلاد للجزائري عند طلبها في الإجراء الحضوري",done:false},
+   {text:"للأجنبي المقيم: إثبات الإقامة القانونية بالجزائر",done:false},
+   {text:"لحاملي وثيقة بيومترية: بطاقة التعريف أو جواز السفر أو رخصة السياقة البيومترية وفق إعلان وزارة العدل",done:false}
+  ]
+ },
+ {
+  id:"dz_residence_certificate_official_2026",builtin:true,category:"وثائق الإقامة",title:"شهادة الإقامة — الحالات والوثائق المثبتة",
+  sourceName:"وزارة الداخلية والجماعات المحلية",sourceUrl:"https://interieur.gov.dz/شهادة-الإقامة-وبطاقة-الإقامة/",sourceCheckedAt:"2026-12-29",sourceStatus:"official",
+  sourceNote:"شهادة الإقامة تُسلّم حسب صفحة الوزارة لملفات بطاقة التعريف وجواز السفر وبعض الحالات المحددة. لباقي الإجراءات قد تكون الوثيقة المناسبة هي بطاقة الإقامة/إثبات السكن وليس شهادة الإقامة. صلاحية شهادة الإقامة سنة وبطاقة الإقامة 3 أشهر حسب الصفحة.",
+  items:[
+   {text:"تحديد الغرض: بطاقة تعريف أو جواز سفر أو ملف آخر تقبله البلدية",done:false},
+   {text:"آخر وصلين للكراء، أو عقد إيجار/استفادة من مسكن",done:false},
+   {text:"أو آخر وصل للكهرباء والغاز",done:false},
+   {text:"أو آخر وصل لمصلحة المياه",done:false},
+   {text:"أو قرار تخصيص مسكن وظيفي",done:false},
+   {text:"أو نسخة من عقد الملكية",done:false},
+   {text:"التأكد من نوع الوثيقة المطلوبة: شهادة إقامة أم بطاقة إقامة",done:false}
+  ]
+ },
+ {
+  id:"dz_cnibe_online_official_2026",builtin:true,category:"وثائق الهوية والسفر",title:"طلب بطاقة التعريف البيومترية إلكترونياً — لحاملي جواز بيومتري",
+  sourceName:"وزارة الداخلية — خدمة طلب بطاقة التعريف البيومترية",sourceUrl:"https://passeport.interieur.gov.dz/Ar/DemandeCNIBE/Demander%20la%20carte%20d%27identit%C3%AF%C2%BF%C2%BD%20en%20ligne",sourceCheckedAt:"2026-12-29",sourceStatus:"official",
+  sourceNote:"هذه القائمة خاصة بالخدمة الإلكترونية لمن يملك جواز سفر بيومتري، وليست ملف أول طلب عام لدى البلدية. يجب أن تطابق بيانات البطاقة بيانات جواز السفر.",
+  items:[
+   {text:"امتلاك جواز سفر بيومتري",done:false},
+   {text:"تأكيد أن بيانات الهوية المراد طباعتها مطابقة لبيانات جواز السفر البيومتري",done:false},
+   {text:"إدخال عنوان الإقامة الحالي",done:false},
+   {text:"إدخال رقم هاتف محمول لاستقبال SMS بموعد ومكان الاستلام",done:false},
+   {text:"إدخال رقم التعريف الوطني ورقم جواز السفر للتحقق من الهوية",done:false}
   ]
  }
 ];
@@ -1695,11 +1884,16 @@ function showCustomerProfile(id){
  const c=(data.clients||[]).find(x=>x.id===id);if(!c)return;
  const safe=escapeHTML,fmt=n=>Number(n||0).toLocaleString("fr-FR")+" دج";
  const files=(data.files||[]).filter(x=>x.clientId===id),regs=(data.registrations||[]).filter(x=>x.clientId===id),invs=(data.invoices||[]).filter(x=>x.clientId===id),quotes=(data.quotes||[]).filter(x=>x.clientId===id);
+ const phoneKey=String(c.phone||"").replace(/\\D/g,""),nameKey=String(c.name||"").trim().toLocaleLowerCase("ar");
+ const transactions=typeof allPayments==="function"?allPayments().filter(p=>{
+  const pp=String(p.phone||"").replace(/\\D/g,""),pn=String(p.client||"").trim().toLocaleLowerCase("ar");
+  return (phoneKey&&pp===phoneKey)||(!phoneKey&&pn===nameKey);
+ }).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))):[];
  const paid=invs.filter(x=>x.payment!=="غير مدفوع").reduce((a,x)=>a+(Number(x.amount)||0),0)+regs.reduce((a,x)=>a+(Number(x.paid)||0),0);
  const debt=invs.filter(x=>x.payment==="غير مدفوع").reduce((a,x)=>a+(Number(x.amount)||0),0)+regs.reduce((a,x)=>a+Math.max(0,(Number(x.fee)||0)-(Number(x.paid)||0)),0);
  const panel=document.getElementById("customerProfilePanel");if(!panel)return;
  const section=(title,arr,render)=>`<div class="section-title">${title} (${arr.length})</div>${arr.length?arr.map(render).join(""):'<div class="muted">لا توجد سجلات</div>'}`;
- panel.innerHTML=`<div class="row"><strong>👤 ${safe(c.name)}</strong><button class="btn small secondary" onclick="document.getElementById('customerProfilePanel').innerHTML=''">إغلاق ✕</button></div><p class="muted">${safe(c.phone||"بدون هاتف")} · تاريخ الإضافة: ${safe((c.createdAt||"").slice(0,10))}</p><div class="stats-grid"><div class="stat">الملفات<strong>${files.length}</strong></div><div class="stat">التسجيلات<strong>${regs.length}</strong></div><div class="stat">الفواتير<strong>${invs.length}</strong></div><div class="stat">عروض الأسعار<strong>${quotes.length}</strong></div></div><p>المدفوع: <strong>${fmt(paid)}</strong> · المتبقي: <strong>${fmt(debt)}</strong></p>${section("📁 الملفات",files,x=>`<div class="item">${safe(x.type||"ملف")} · ${safe(x.status||"")} · ${safe(x.date||"")}</div>`)}${section("🎓 التسجيلات",regs,x=>`<div class="item">${safe(x.type||"تسجيل")} · المستحق ${fmt(x.fee)} · المدفوع ${fmt(x.paid)}</div>`)}${section("🧾 الفواتير",invs,x=>`<div class="item">${safe(x.number||"")} · ${safe(x.service||"")} · ${fmt(x.amount)} · ${safe(x.payment||"")}</div>`)}${section("📝 عروض الأسعار",quotes,x=>`<div class="item">${safe(x.number||"")} · ${fmt(x.amount)} · ${safe(x.status||"")}</div>`)}`;
+ panel.innerHTML=`<div class="row"><strong>👤 ${safe(c.name)}</strong><button class="btn small secondary" onclick="document.getElementById('customerProfilePanel').innerHTML=''">إغلاق ✕</button></div><p class="muted">${safe(c.phone||"بدون هاتف")} · تاريخ الإضافة: ${safe((c.createdAt||"").slice(0,10))}</p><div class="stats-grid"><div class="stat">الملفات<strong>${files.length}</strong></div><div class="stat">التسجيلات<strong>${regs.length}</strong></div><div class="stat">الفواتير<strong>${invs.length}</strong></div><div class="stat">عروض الأسعار<strong>${quotes.length}</strong></div></div><p>المدفوع: <strong>${fmt(paid)}</strong> · المتبقي: <strong>${fmt(debt)}</strong></p>${section("📁 الملفات",files,x=>`<div class="item">${safe(x.type||"ملف")} · ${safe(x.status||"")} · ${safe(x.date||"")}</div>`)}${section("🎓 التسجيلات",regs,x=>`<div class="item">${safe(x.type||"تسجيل")} · المستحق ${fmt(x.fee)} · المدفوع ${fmt(x.paid)}</div>`)}${section("🧾 الفواتير",invs,x=>`<div class="item">${safe(x.number||"")} · ${safe(x.service||"")} · ${fmt(x.amount)} · ${safe(x.payment||"")}</div>`)}${section("📝 عروض الأسعار",quotes,x=>`<div class="item">${safe(x.number||"")} · ${fmt(x.amount)} · ${safe(x.status||"")}</div>`)}${section("💳 سجل التعاملات والمدفوعات",transactions,x=>`<div class="item"><strong>${safe(x.service||"خدمة")}</strong> · ${fmt(x.amount)}<div class="muted">${safe(x.number||"")} · ${safe(x.payment||"")} · ${safe(x.date||"")}</div></div>`)}`;
  panel.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
@@ -1994,6 +2188,7 @@ function renderFiles(){
  <div class="row"><strong>${escapeHTML(f.name)}</strong><span class="tag ${f.status==="مكتمل"?"green":"orange"}">${escapeHTML(f.status)}</span></div>
  <p class="muted">${escapeHTML(f.type)} · ${escapeHTML(f.date)} ${f.due?"· الاستحقاق: "+escapeHTML(f.due):""}</p>
  <p class="muted">${escapeHTML(f.notes||"")}</p>
+ ${Array.isArray(f.checklistItems)&&f.checklistItems.length?'<details class="details-box" style="margin:8px 0"><summary style="cursor:pointer;font-weight:bold">📋 وثائق الملف ('+f.checklistItems.filter(x=>x.done).length+'/'+f.checklistItems.length+')</summary><div style="margin-top:8px">'+f.checklistItems.map((it,idx)=>'<label class="chk-row '+(it.done?'checked':'')+'"><input type="checkbox" '+(it.done?'checked':'')+' onchange="toggleFileChecklistItem('+f.id+','+idx+',this.checked)"><span style="font-size:12px">'+escapeHTML(it.text||'')+'</span></label>').join('')+'</div></details>':''}
  <div class="actions">
  <button class="btn small green" onclick="completeFile(${f.id})">إتمام</button>
  <button class="btn small secondary" onclick="editFileQuick(${f.id})">تعديل</button>
@@ -3291,6 +3486,119 @@ function renderQuotes(){
  }).join(""):'<div class="empty">لا توجد عروض أسعار بعد</div>';
 }
 
+// ---------- Phase 7.76: Customer Intake + Multi-Service File Creation ----------
+let customerIntakeSelection=Object.create(null);
+function renderCustomerIntake(){
+ const host=document.getElementById("customerIntakeServices");
+ if(!host)return;
+ const services=Array.isArray(data.serviceChecklists)?data.serviceChecklists:[];
+ const count=document.getElementById("intakeServiceCount");
+ if(count)count.textContent=services.length+" خدمة";
+ if(!services.length){host.innerHTML='<div class="empty">لا توجد خدمات بعد. أضف خدمة من قوائم الوثائق.</div>';return;}
+ host.innerHTML=services.map(chk=>{
+  const id=String(chk.id||"");
+  const selected=!!customerIntakeSelection[id];
+  const items=Array.isArray(chk.items)?chk.items:[];
+  const safeId=escapeHTML(id);
+  const doneCount=items.filter((it,idx)=>!!(customerIntakeSelection[id]&&customerIntakeSelection[id].docs&&customerIntakeSelection[id].docs[idx])).length;
+  return '<article class="item" style="margin:8px 0;border:1px solid '+(selected?'#8bb6ed':'var(--line)')+';background:'+(selected?'#f4f8ff':'var(--white)')+'">'+
+   '<div class="row" style="align-items:flex-start;gap:8px">'+
+    '<label style="display:flex;align-items:flex-start;gap:8px;flex:1;min-width:0"><input type="checkbox" '+(selected?'checked':'')+' onchange="toggleCustomerIntakeService(\''+safeId+'\',this.checked)" style="margin-top:3px"><span><strong>'+escapeHTML(chk.title||"خدمة بدون اسم")+'</strong><small class="muted" style="display:block">'+escapeHTML(chk.category||"خدمات عامة")+' · '+items.length+' وثيقة'+(selected?' · تم جمع '+doneCount:'')+'</small></span></label>'+
+   '</div>'+
+   (chk.sourceNote?'<div class="notice-banner info" style="margin-top:8px;font-size:11px">'+escapeHTML(chk.sourceNote)+'<small style="display:block;margin-top:4px">مصدر: '+escapeHTML(chk.sourceName||"مصدر رسمي")+' · آخر تحقق: '+escapeHTML(chk.sourceCheckedAt||"")+'</small><a href="'+escapeHTML(chk.sourceUrl||"#")+'" target="_blank" rel="noopener">فتح المصدر الرسمي</a></div>':'')+
+   (selected?'<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:8px"><div class="muted" style="font-size:11px;margin-bottom:6px">علّم الوثائق التي استلمتها من الزبون:</div>'+
+    (items.length?items.map((it,idx)=>'<label class="chk-row '+(customerIntakeSelection[id].docs[idx]?'checked':'')+'"><input type="checkbox" '+(customerIntakeSelection[id].docs[idx]?'checked':'')+' onchange="toggleCustomerIntakeDoc(\''+safeId+'\','+idx+',this.checked)"><span style="font-size:12px">'+escapeHTML(it.text||"وثيقة")+'</span></label>').join(''):'<div class="empty">لم تُضف وثائق لهذه الخدمة بعد.</div>')+
+    '</div>':'')+
+  '</article>';
+ }).join("");
+}
+function toggleCustomerIntakeService(id,checked){
+ const chk=(data.serviceChecklists||[]).find(x=>String(x.id)===String(id));
+ if(!chk)return;
+ if(checked){
+  if(!customerIntakeSelection[id])customerIntakeSelection[id]={docs:{}};
+  (chk.items||[]).forEach((it,idx)=>{if(typeof customerIntakeSelection[id].docs[idx]!=="boolean")customerIntakeSelection[id].docs[idx]=false;});
+ }else delete customerIntakeSelection[id];
+ renderCustomerIntake();
+}
+function toggleCustomerIntakeDoc(id,index,checked){
+ if(!customerIntakeSelection[id])customerIntakeSelection[id]={docs:{}};
+ customerIntakeSelection[id].docs[index]=!!checked;
+ renderCustomerIntake();
+}
+function selectAllCustomerIntakeServices(checked){
+ (data.serviceChecklists||[]).forEach(chk=>{
+  const id=String(chk.id||"");
+  if(checked){
+   if(!customerIntakeSelection[id])customerIntakeSelection[id]={docs:{}};
+   (chk.items||[]).forEach((it,idx)=>{if(typeof customerIntakeSelection[id].docs[idx]!=="boolean")customerIntakeSelection[id].docs[idx]=false;});
+  }else delete customerIntakeSelection[id];
+ });
+ renderCustomerIntake();
+}
+function saveCustomerIntake(){
+ const name=(document.getElementById("intakeCustomerName")?.value||"").trim();
+ const phone=(document.getElementById("intakeCustomerPhone")?.value||"").trim();
+ const notes=(document.getElementById("intakeCustomerNotes")?.value||"").trim();
+ if(!name)return notify("أدخل اسم ولقب الزبون");
+ const selected=(data.serviceChecklists||[]).filter(chk=>!!customerIntakeSelection[String(chk.id||"")]);
+ if(!selected.length)return notify("اختر خدمة واحدة على الأقل");
+ const customer=ensureCustomer(name,phone);
+ if(!customer)return notify("تعذر تسجيل الزبون");
+ customer.notes=notes||customer.notes||"";
+ customer.serviceIds=Array.isArray(customer.serviceIds)?customer.serviceIds:[];
+ const now=Date.now();
+ const created=[];
+ selected.forEach((chk,idx)=>{
+  const selection=customerIntakeSelection[String(chk.id||"")]||{docs:{}};
+  const checklistItems=(chk.items||[]).map((it,itemIndex)=>({text:String(it.text||""),done:!!selection.docs[itemIndex]}));
+  const missing=checklistItems.filter(it=>!it.done).map(it=>it.text);
+  const file={
+   id:now+idx,
+   clientId:customer.id,
+   name:customer.name,
+   type:chk.title||"طلب إداري",
+   serviceCategory:chk.category||"خدمات عامة",
+   phone:customer.phone||"",
+   due:"",
+   notes:"خدمة: "+String(chk.title||"")+
+    "\nالوثائق المستلمة: "+(checklistItems.length-missing.length)+"/"+checklistItems.length+
+    (missing.length?"\nالوثائق الناقصة:\n- "+missing.join("\n- "):"\nكل الوثائق المحددة مستلمة.")+
+    (notes?"\nملاحظات الزبون: "+notes:""),
+   status:"قيد الانتظار",
+   date:dateToday(),
+   checklistId:chk.id,
+   checklistTitle:chk.title,
+   checklistItems,
+   checklistSource:chk.sourceName||"قائمة مرجعية داخل التطبيق — يلزم التحقق من الشروط الرسمية الخاصة بالخدمة",
+   checklistSourceUrl:chk.sourceUrl||"",
+   checklistVerifiedAt:chk.sourceCheckedAt||"",
+   checklistSourceNote:chk.sourceNote||""
+  };
+  data.files.unshift(file);
+  created.push(file);
+  if(!customer.serviceIds.includes(chk.id))customer.serviceIds.push(chk.id);
+  logActivity("create","file",file.id,file.name,"فتح ملف خدمة للزبون: "+String(chk.title||""),{clientId:customer.id,serviceId:chk.id,missingDocuments:missing.length});
+ });
+ customer.updatedAt=new Date().toISOString();
+ logActivity("create","client",customer.id,customer.name,"تسجيل زبون وربطه بـ "+created.length+" خدمة");
+ ["intakeCustomerName","intakeCustomerPhone","intakeCustomerNotes"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+ customerIntakeSelection=Object.create(null);
+ saveData();
+ renderCustomerIntake();
+ notify("تم تسجيل الزبون وإنشاء "+created.length+" ملف خدمة مستقل");
+}
+function toggleFileChecklistItem(fileId,index,checked){
+ const file=(data.files||[]).find(x=>String(x.id)===String(fileId));
+ if(!file||!Array.isArray(file.checklistItems)||!file.checklistItems[index])return;
+ file.checklistItems[index].done=!!checked;
+ const missing=file.checklistItems.filter(x=>!x.done).length;
+ logActivity("update","file",file.id,file.name,"تحديث وثائق ملف "+String(file.checklistTitle||file.type),{missingDocuments:missing});
+ saveData(false);
+ renderFiles();
+}
+// ---------- End Phase 7.76 ----------
+
 // ---------- Phase 7.45: Document Checklists ----------
 function toggleNewChecklistBox(){
  const box=document.getElementById("newChecklistBox");
@@ -4177,7 +4485,7 @@ function renderAll(forceAll=false){
  renderActivityCounters();
  if(forceAll||activePage==="home")renderHome();
  if(forceAll||activePage==="registrations")renderRegistrations();
- if(forceAll||activePage==="files")renderFiles();
+ if(forceAll||activePage==="files"){renderFiles();renderCustomerIntake();}
  if(forceAll||activePage==="printcenter")renderPrintCenter();
  if(forceAll||activePage==="invoices"){
   const ci=document.getElementById("tabInvoicesCount");if(ci)ci.textContent=data.invoices.length;
@@ -5317,6 +5625,76 @@ async function runLocalOCRPreview(){
  }
 }
 
+
+let _pdfJsLoaderPromise = null;
+function ensurePdfJsLoaded(){
+ if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+ if(!navigator.onLine)return Promise.resolve(null);
+ if(_pdfJsLoaderPromise)return _pdfJsLoaderPromise;
+ _pdfJsLoaderPromise=new Promise(resolve=>{
+  const script=document.createElement("script");
+  script.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  script.async=true;
+  script.onload=()=>{
+   const lib=window.pdfjsLib||null;
+   if(lib)lib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+   resolve(lib);
+  };
+  script.onerror=()=>resolve(null);
+  document.head.appendChild(script);
+ });
+ return _pdfJsLoaderPromise;
+}
+
+async function runPdfOCRPreview(event){
+ const file=event?.target?.files?.[0];
+ const status=document.getElementById("aiOcrStatus");
+ const output=document.getElementById("aiOcrText");
+ if(!file)return;
+ if(file.type!=="application/pdf"&&!/\\.pdf$/i.test(file.name||"")){
+  if(status)status.textContent="اختر ملف PDF صالحاً.";
+  event.target.value="";
+  return;
+ }
+ if(file.size>20*1024*1024){
+  if(status)status.textContent="حجم الملف يتجاوز 20MB. اختر ملفاً أصغر.";
+  event.target.value="";
+  return;
+ }
+ if(status)status.textContent="جارٍ تحميل أدوات قراءة PDF وOCR...";
+ let worker=null,pdf=null;
+ try{
+  const [T,pdfjs]=await Promise.all([ensureTesseractLoaded(),ensurePdfJsLoaded()]);
+  if(!T||!pdfjs)throw new Error("تعذر تحميل أدوات OCR. تحقق من الاتصال بالإنترنت.");
+  pdf=await pdfjs.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;
+  if(pdf.numPages>15)throw new Error("الملف يتجاوز 15 صفحة. قسّمه إلى ملفات أصغر.");
+  worker=await T.createWorker("ara+eng");
+  const extracted=[];
+  const canvas=document.createElement("canvas");
+  const context=canvas.getContext("2d",{willReadFrequently:true});
+  for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
+   if(status)status.textContent="جارٍ استخراج النص من الصفحة "+pageNumber+" من "+pdf.numPages+"...";
+   const page=await pdf.getPage(pageNumber);
+   const viewport=page.getViewport({scale:1.5});
+   canvas.width=Math.ceil(viewport.width);
+   canvas.height=Math.ceil(viewport.height);
+   await page.render({canvasContext:context,viewport}).promise;
+   const result=await worker.recognize(canvas);
+   extracted.push("— الصفحة "+pageNumber+" —\n"+String(result?.data?.text||"").trim());
+   canvas.width=0;canvas.height=0;
+  }
+  const textValue=extracted.join("\n\n").trim();
+  if(output){output.style.display="block";output.value=textValue||"لم يتم التعرف على نص واضح في الملف.";}
+  if(status)status.textContent="اكتمل OCR محلياً لـ "+pdf.numPages+" صفحة. راجع النص لأن التعرف الآلي قد يخطئ.";
+ }catch(error){
+  if(status)status.textContent=error?.message||"تعذر استخراج النص من ملف PDF.";
+ }finally{
+  if(worker){try{await worker.terminate();}catch(_){}}
+  if(pdf){try{await pdf.destroy();}catch(_){}}
+  event.target.value="";
+ }
+}
+
 function applyOCRTitleSuggestion(){
  if(!_lastOCRSuggestedName)return notify("لا يوجد اسم مقترح من OCR بعد");
  const inp = document.getElementById("scanName");
@@ -5468,8 +5846,8 @@ function syncPayments(){
 }
 function allPayments(){
  const docs={};
- (data.invoices||[]).forEach(d=>docs["inv"+d.id]={client:d.client,number:d.number,service:d.service});
- (data.registrations||[]).forEach(d=>docs["reg"+d.id]={client:d.name,number:d.ref||"تسجيل",service:d.type});
+ (data.invoices||[]).forEach(d=>docs["inv"+d.id]={client:d.client,phone:d.phone,number:d.number,service:d.service});
+ (data.registrations||[]).forEach(d=>docs["reg"+d.id]={client:d.name,phone:d.phone,number:d.ref||"تسجيل",service:d.type});
  return (data.payments||[]).filter(p=>docs[p.src+p.ref]).map(p=>({...docs[p.src+p.ref],amount:p.amount,payment:p.method,date:p.date}));
 }
 function payRows(day){return allPayments().filter(p=>p.date===day);}
@@ -5489,7 +5867,7 @@ function renderHub(){
  (data.invoices||[]).forEach(d=>{const x=get(d.client,d.phone);x.invs++;if(d.payment==="غير مدفوع")x.debt+=Number(d.amount)||0;else x.paid+=Number(d.amount)||0;});
  (data.registrations||[]).forEach(d=>{const x=get(d.name,d.phone);x.regs++;x.paid+=Number(d.paid)||0;x.debt+=Math.max(0,(Number(d.fee)||0)-(Number(d.paid)||0));});
  const customerRows=(data.clients||[]).map(cl=>{const x={name:cl.name,phone:cl.phone,files:0,regs:0,invs:0,paid:0,debt:0};(data.files||[]).filter(z=>z.clientId===cl.id).forEach(()=>x.files++);(data.registrations||[]).filter(z=>z.clientId===cl.id).forEach(z=>{x.regs++;x.paid+=Number(z.paid)||0;x.debt+=Math.max(0,(Number(z.fee)||0)-(Number(z.paid)||0));});(data.invoices||[]).filter(z=>z.clientId===cl.id).forEach(z=>{x.invs++;if(z.payment==="غير مدفوع")x.debt+=Number(z.amount)||0;else x.paid+=Number(z.amount)||0;});return {id:cl.id,...x};});
- list("custList",customerRows.filter(hit).slice(0,100).map(x=>`<div class="item"><div class="row"><strong>${escapeHTML(x.name)}</strong><button class="btn small secondary" onclick="showCustomerProfile('${String(x.id).replace(/[^\w-]/g,'')}')">فتح الملف الشخصي</button></div><span class="muted">${escapeHTML(x.phone||"بدون هاتف")}</span><div class="muted">ملفات ${x.files} · تسجيلات ${x.regs} · فواتير ${x.invs} · مدفوع ${f(x.paid)} · دين ${f(x.debt)}</div></div>`));
+ list("custList",customerRows.filter(hit).slice(0,500).map(x=>`<div class="item"><div class="row"><strong>${escapeHTML(x.name)}</strong><button class="btn small secondary" onclick="showCustomerProfile('${String(x.id).replace(/[^\w-]/g,'')}')">فتح الملف الشخصي</button></div><span class="muted">${escapeHTML(x.phone||"بدون هاتف")}</span><div class="muted">ملفات ${x.files} · تسجيلات ${x.regs} · فواتير ${x.invs} · مدفوع ${f(x.paid)} · دين ${f(x.debt)}</div></div>`));
  let er=[];try{er=JSON.parse(localStorage.getItem("BSP_ERRORS"))||[];}catch(_){}
  list("errList",er.map(e=>`<div class="item">${escapeHTML(e)}</div>`));
 }
@@ -5638,6 +6016,7 @@ function renderArchive761(){
  const search=(document.getElementById("archiveSearch")?.value||"").trim();
  const type=document.getElementById("archiveType")?.value||"";
  const clientId=document.getElementById("archiveCustomerFilter")?.value||"";
+ const category=document.getElementById("archiveCategoryFilter")?.value||"";
  const from=document.getElementById("archiveDateFrom")?.value||"";
  const to=document.getElementById("archiveDateTo")?.value||"";
  const sort=document.getElementById("archiveSort")?.value||"new";
@@ -5647,13 +6026,20 @@ function renderArchive761(){
   const hay=[x.name,x.type,x.notes,x.phone,c?.name,c?.phone].join(" ");
   const d=String(x.date||"");
   return (!search||fuzzyMatchText(hay,search))&&(!type||x.type===type)&&
-   (!clientId||String(x.clientId)===String(clientId))&&
+   (!clientId||String(x.clientId)===String(clientId))&&(!category||String(x.category||"غير مصنف")===category)&&
    (!from||d>=from)&&(!to||d<=to)&&(!legacyDate||d===legacyDate);
  });
  list.sort((a,b)=>{
   if(sort==="name")return String(a.name||"").localeCompare(String(b.name||""),"ar");
   return sort==="old"?String(a.date||"").localeCompare(String(b.date||"")):String(b.date||"").localeCompare(String(a.date||""));
  });
+ const folderPanel=document.getElementById("bspArchiveFolders");
+ if(folderPanel){
+  const cats=["هوية وإقامة","عمل وتوظيف","دراسة وتكوين","سكن وعقار","إدارة ووثائق","مالية وفواتير","أخرى","غير مصنف"];
+  const counts=cats.map(cat=>({cat,count:(data.scans||[]).filter(x=>(x.category||"غير مصنف")===cat).length}));
+  const years=[...new Set((data.scans||[]).map(x=>String(x.date||"").slice(0,4)).filter(y=>y.length===4&&Number.isFinite(Number(y))))].sort().reverse();
+  folderPanel.innerHTML='<strong>📂 مجلدات الأرشيف حسب التصنيف</strong><div class="actions" style="margin-top:8px">'+counts.map(x=>'<button type="button" class="btn small '+(category===x.cat?'green':'secondary')+'" onclick="filterArchiveCategory761(\''+x.cat+'\')">'+escapeHTML(x.cat)+' ('+x.count+')</button>').join('')+'</div><p class="muted" style="margin-top:8px">السنوات المتوفرة: '+(years.length?years.map(escapeHTML).join(' · '):'لا توجد تواريخ مسجلة')+'</p>';
+ }
  const el=document.getElementById("archiveList");if(!el)return;
  const pending=[];
  el.innerHTML=list.length?list.map(x=>{
@@ -5666,12 +6052,13 @@ function renderArchive761(){
    else{img=`<img id="${domId}" alt="${escapeHTML(x.name)}" style="display:none;width:100%;max-height:180px;object-fit:contain;border-radius:10px">`;pending.push([domId,x.imageRef]);}
   }else if(isSafeImageDataUrl(x.image))img=`<img src="${x.image}" alt="${escapeHTML(x.name)}" style="width:100%;max-height:180px;object-fit:contain;border-radius:10px">`;
   return `<div class="item">
-   <div class="row"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" ${selectedArchiveIds.has(x.id)?"checked":""} onchange="toggleArchiveSelect(${Number(x.id)||0})"><strong>${escapeHTML(x.name||"وثيقة")}</strong></label><span class="tag">${escapeHTML(x.type||"وثيقة")}</span></div>
+   <div class="row"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" ${selectedArchiveIds.has(x.id)?"checked":""} onchange="toggleArchiveSelect(${Number(x.id)||0})"><strong>${escapeHTML(x.name||"وثيقة")}</strong></label><span class="tag">${escapeHTML(x.type||"وثيقة")} · ${escapeHTML(x.category||"غير مصنف")}</span></div>
    <p class="muted">${escapeHTML(x.date||"بدون تاريخ")} · ${c?"👤 "+escapeHTML(c.name):"غير مربوط بزبون"}</p>
    ${x.notes?`<p class="muted">${escapeHTML(x.notes)}</p>`:""}
    ${img}
    <div class="actions"><button class="btn small secondary" onclick="exportArchiveScanToPDF(${Number(x.id)||0})">📄 PDF</button>
    <button class="btn small secondary" onclick="linkArchiveToCustomer761(${Number(x.id)||0})">👤 ربط بزبون</button>
+   <button class="btn small secondary" onclick="setArchiveCategory761(${Number(x.id)||0})">📂 تصنيف</button>
    <button class="btn small secondary" onclick="editArchiveNote761(${Number(x.id)||0})">📝 تعديل ملاحظة</button>
    <button class="btn small danger" onclick="deleteScan(${Number(x.id)||0})">حذف الوثيقة</button></div>
   </div>`;
@@ -5702,10 +6089,10 @@ function editArchiveNote761(id){
 }
 function exportArchiveIndex761(){
  const scans=data.scans||[];
- const rows=[["اسم الوثيقة","النوع","التاريخ","الزبون","الهاتف","الملاحظة"]];
+ const rows=[["اسم الوثيقة","النوع","التصنيف","التاريخ","الزبون","الهاتف","الملاحظة"]];
  scans.forEach(x=>{
   const c=(data.clients||[]).find(z=>String(z.id)===String(x.clientId));
-  rows.push([x.name||"",x.type||"",x.date||"",c?.name||"",c?.phone||"",x.notes||""]);
+  rows.push([x.name||"",x.type||"",x.category||"غير مصنف",x.date||"",c?.name||"",c?.phone||"",x.notes||""]);
  });
  const cell=v=>{let s=String(v??"");if(/^[=+@\\t\\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
  const blob=new Blob(["\\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\\n")],{type:"text/csv;charset=utf-8"});
@@ -6314,6 +6701,97 @@ const CFG={url:"https://ldzkzsgvsxxnwmehirxh.supabase.co",key:"sb_publishable_Mm
 if(!window.supabase||typeof data==="undefined")return;
 const authDb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
 let session=null,syncing=false;
+let cloudRequests=[],cloudFiles=[],cloudRequestsByClient=new Map(),cloudFilesByClient=new Map(),cloudSyncing=false;
+const phoneDigits=v=>String(v||"").replace(/\D/g,"").replace(/^00/,"");
+const cloudEsc=v=>typeof escapeHTML==="function"?escapeHTML(String(v??"")):String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cloudStatusName=s=>({"new":"جديد","reviewing":"قيد المراجعة","waiting_documents":"انتظار الوثائق","accepted":"مقبول","in_progress":"قيد المعالجة","ready":"جاهز","completed":"مكتمل","rejected":"مرفوض"}[s]||s||"—");
+function cloudLocalCustomer(name,phone){
+ const digits=phoneDigits(phone);
+ if(digits.length<8)return null;
+ data.clients=Array.isArray(data.clients)?data.clients:[];
+ let c=data.clients.find(x=>phoneDigits(x.phone)===digits);
+ if(!c&&typeof ensureCustomer==="function")c=ensureCustomer(name,phone);
+ return c||null;
+}
+function cloudGroup(map,id,item){
+ if(!id)return;
+ const key=String(id),arr=map.get(key)||[];
+ arr.push(item);map.set(key,arr);
+}
+function renderCloudDocsButton(code){
+ return '<button class="btn small secondary" type="button" data-cloud-action="docs" data-code="'+cloudEsc(code)+'">عرض الوثائق</button><div class="muted" id="bspCloudDocs-'+cloudEsc(code)+'"></div>';
+}
+function renderCloudRequests(){
+ const root=$("bspCloudRequestList"),filesRoot=$("bspCloudFileList");
+ if(root){
+  root.innerHTML=cloudRequests.slice(0,60).map(r=>{
+   const c=cloudLocalCustomer(r.customer_name,r.phone);
+   const id=c?String(c.id):"";
+   const status=cloudStatusName(r.status);
+   return '<article class="item"><div class="row"><strong>'+cloudEsc(r.customer_name)+' · '+cloudEsc(r.service_title)+'</strong><span class="tag">'+cloudEsc(status)+'</span></div><p class="muted">🔖 '+cloudEsc(r.tracking_code)+' · 📞 '+cloudEsc(r.phone)+'<br>تاريخ الإرسال: '+cloudEsc(r.created_at?String(r.created_at).slice(0,16).replace("T"," "):"—")+' · الإنجاز المتوقع: '+cloudEsc(r.expected_completion_at||"—")+'</p><div class="actions">'+(id?'<button class="btn small secondary" type="button" data-cloud-action="customer" data-client-id="'+cloudEsc(id)+'">ملف الزبون</button>':"")+renderCloudDocsButton(r.tracking_code)+'</div></article>';
+  }).join("")||'<div class="empty">لا توجد طلبات سحابية حالياً.</div>';
+ }
+ if(filesRoot){
+  filesRoot.innerHTML=cloudFiles.slice(0,60).map(f=>{
+   const d=f.data||{},c=cloudLocalCustomer(d.customer_name||f.title,d.phone),id=c?String(c.id):"";
+   return '<article class="item"><div class="row"><strong>'+cloudEsc(d.customer_name||f.title||"ملف خدمة")+' · '+cloudEsc(d.service_title||"خدمة")+'</strong><span class="tag">'+cloudEsc(d.office_status||f.status||"قيد المعالجة")+'</span></div><p class="muted">📁 '+cloudEsc(d.file_reference||"—")+' · 🔖 '+cloudEsc(d.source_request_code||"—")+'<br>تاريخ القبول: '+cloudEsc(d.accepted_at?String(d.accepted_at).slice(0,16).replace("T"," "):"—")+'</p>'+(id?'<button class="btn small secondary" type="button" data-cloud-action="customer" data-client-id="'+cloudEsc(id)+'">فتح ملف الزبون</button>':"")+'</article>';
+  }).join("")||'<div class="empty">لا توجد ملفات خدمات مقبولة بعد.</div>';
+ }
+}
+async function loadCloudDocs(code){
+ const target=$("bspCloudDocs-"+code);if(!target)return;
+ target.textContent="جارٍ تحميل الوثائق...";
+ try{
+  const result=await api("documents-list",{tracking_code:code});
+  const docs=Array.isArray(result.documents)?result.documents:[];
+  target.innerHTML=docs.length?docs.map(d=>'<div class="muted">📄 '+cloudEsc(d.document_type||d.file_name)+' · '+cloudEsc(d.file_name||"وثيقة")+(d.signed_url?' · <a href="'+cloudEsc(d.signed_url)+'" target="_blank" rel="noopener">فتح / تنزيل</a>':" · غير متاح حالياً")+'</div>').join(""):'لا توجد وثائق مرفوعة لهذا الطلب.';
+ }catch(e){target.textContent="تعذر تحميل الوثائق: "+e.message;}
+}
+function renderCloudCustomerSection(id){
+ const panel=$("customerProfilePanel");if(!panel)return;
+ const requests=cloudRequestsByClient.get(String(id))||[],files=cloudFilesByClient.get(String(id))||[];
+ const reqHtml=requests.length?requests.map(r=>'<article class="item"><div class="row"><strong>'+cloudEsc(r.service_title||"طلب خدمة")+'</strong><span class="tag">'+cloudEsc(cloudStatusName(r.status))+'</span></div><p class="muted">🔖 '+cloudEsc(r.tracking_code)+' · '+cloudEsc(r.created_at?String(r.created_at).slice(0,10):"—")+' · الإنجاز المتوقع: '+cloudEsc(r.expected_completion_at||"—")+'</p>'+renderCloudDocsButton(r.tracking_code)+'</article>').join(""):'<div class="muted">لا توجد طلبات BSP Client مرتبطة بهذا الزبون.</div>';
+ const fileHtml=files.length?files.map(f=>{const d=f.data||{};return '<article class="item"><strong>'+cloudEsc(d.file_reference||"ملف خدمة")+' · '+cloudEsc(d.service_title||"")+'</strong><p class="muted">'+cloudEsc(d.office_status||f.status||"")+' · '+cloudEsc(d.accepted_at?String(d.accepted_at).slice(0,10):"")+'</p></article>';}).join(""):'<div class="muted">لا توجد ملفات مقبولة من واجهة الزبون.</div>';
+ panel.insertAdjacentHTML("beforeend",'<div class="section-title">☁️ طلبات الزبون من BSP Client ('+requests.length+')</div>'+reqHtml+'<div class="section-title">📁 ملفات الخدمات المقبولة ('+files.length+')</div>'+fileHtml);
+}
+async function syncCloudRequests(){
+ if(cloudSyncing)return;
+ if(!session)throw new Error("سجّل الدخول أولاً من ربط الأسعار.");
+ cloudSyncing=true;
+ const el=$("bspCloudSyncStatus");if(el)el.textContent="جارٍ جلب الطلبات والملفات السحابية...";
+ try{
+  const results=await Promise.all([api("list"),api("office-files-list")]);
+  cloudRequests=Array.isArray(results[0].requests)?results[0].requests:[];
+  cloudFiles=Array.isArray(results[1].files)?results[1].files:[];
+  cloudRequestsByClient=new Map();cloudFilesByClient=new Map();
+  let added=0;
+  cloudRequests.forEach(r=>{const before=data.clients.length,c=cloudLocalCustomer(r.customer_name,r.phone);if(c){if(data.clients.length>before)added++;cloudGroup(cloudRequestsByClient,c.id,r);}});
+  cloudFiles.forEach(f=>{const d=f.data||{},before=data.clients.length,c=cloudLocalCustomer(d.customer_name||f.title,d.phone);if(c){if(data.clients.length>before)added++;cloudGroup(cloudFilesByClient,c.id,f);}});
+  if(added&&typeof saveData==="function"){saveData(false);if(typeof renderHub==="function")renderHub();}
+  renderCloudRequests();
+  if(el)el.textContent="تمت المزامنة: "+cloudRequests.length+" طلب و"+cloudFiles.length+" ملف خدمة. ملفات الزبائن رُبطت محلياً بالهاتف المطابق.";
+  return true;
+ }catch(e){if(el)el.textContent="تعذرت مزامنة الطلبات: "+e.message;throw e;}
+ finally{cloudSyncing=false;}
+}
+async function syncAll(){
+ const catalogOk=await syncCatalog();
+ try{await syncCloudRequests();if(!catalogOk)status("تمت مزامنة الطلبات والملفات، لكن مزامنة الأسعار تعذرت.");}
+ catch(e){status("تعذر إكمال المزامنة: "+e.message);}
+}
+const cloudRoot=$("bspCloudRequestList");
+if(cloudRoot)cloudRoot.addEventListener("click",e=>{
+ const b=e.target.closest("button[data-cloud-action]");if(!b)return;
+ const action=b.dataset.cloudAction;
+ if(action==="docs")loadCloudDocs(b.dataset.code);
+ if(action==="customer"){if(typeof showPage==="function")showPage("reports");if(typeof window.showCustomerProfile==="function")window.showCustomerProfile(b.dataset.clientId);}
+});
+$("bspCloudRefresh")?.addEventListener("click",()=>syncCloudRequests().catch(e=>notify(e.message)));
+const baseCustomerProfile=window.showCustomerProfile;
+if(typeof baseCustomerProfile==="function"){
+ window.showCustomerProfile=function(id){baseCustomerProfile(id);renderCloudCustomerSection(id);};
+}
+
 const $=id=>document.getElementById(id),status=s=>{const e=$("bspCatalogSyncStatus");if(e)e.textContent=s;};
 async function api(action,extra={}){if(!session)throw new Error("سجّل الدخول أولاً");const res=await fetch(CFG.endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":CFG.key,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...extra})});let body={};try{body=await res.json()}catch(_){}if(!res.ok||!body.ok)throw new Error(body.error||"تعذر مزامنة الأسعار");return body;}
 function toRemote(x,i){return {id:String(x.id),title:String(x.title||"").trim(),price:Number(x.price)||0,unit:x.unit||"خدمة",category:x.category||"",url:x.url||"",active:x.active!==false,sort_order:i};}
@@ -6330,14 +6808,301 @@ async function syncCatalog(){if(syncing)return;syncing=true;try{
  $("bspCatalogSync").style.display="";$("bspCatalogLogout").style.display="";
  }catch(e){status("تعذر المزامنة: "+e.message);}finally{syncing=false;}}
 async function syncOne(item){if(!session)return;try{await api("catalog-save",{items:[toRemote(item)]});status("تم حفظ السعر ومزامنته مع واجهة الزبون.");}catch(e){status("حُفظ محلياً لكن تعذرت المزامنة: "+e.message);}}
-$("bspCatalogLogin").onclick=async()=>{const b=$("bspCatalogLogin");b.disabled=true;b.textContent="جارٍ تسجيل الدخول...";try{const {data:a,error}=await authDb.auth.signInWithPassword({email:$("bspCatalogEmail").value.trim(),password:$("bspCatalogPassword").value});if(error||!a.session)throw new Error("تعذر الدخول. تحقق من البريد وكلمة المرور.");session=a.session;$("bspCatalogPassword").value="";b.style.display="none";$("bspCatalogEmail").readOnly=true;await syncCatalog();}catch(e){status(e.message);}finally{b.disabled=false;b.textContent="دخول ومزامنة الأسعار";}};
-$("bspCatalogSync").onclick=syncCatalog;
-$("bspCatalogLogout").onclick=async()=>{await authDb.auth.signOut();session=null;$("bspCatalogLogin").style.display="";$("bspCatalogEmail").readOnly=false;$("bspCatalogSync").style.display="none";$("bspCatalogLogout").style.display="none";status("تم تسجيل الخروج. التعديلات لن تتزامن حتى تسجيل الدخول.");};
+$("bspCatalogLogin").onclick=async()=>{const b=$("bspCatalogLogin");b.disabled=true;b.textContent="جارٍ تسجيل الدخول...";try{const {data:a,error}=await authDb.auth.signInWithPassword({email:$("bspCatalogEmail").value.trim(),password:$("bspCatalogPassword").value});if(error||!a.session)throw new Error("تعذر الدخول. تحقق من البريد وكلمة المرور.");session=a.session;$("bspCatalogPassword").value="";b.style.display="none";$("bspCatalogEmail").readOnly=true;await syncAll();}catch(e){status(e.message);}finally{b.disabled=false;b.textContent="دخول ومزامنة الأسعار";}};
+$("bspCatalogSync").onclick=syncAll;
+$("bspCatalogLogout").onclick=async()=>{await authDb.auth.signOut();session=null;$("bspCatalogLogin").style.display="";$("bspCatalogEmail").readOnly=false;$("bspCatalogSync").style.display="none";$("bspCatalogLogout").style.display="none";cloudRequests=[];cloudFiles=[];cloudRequestsByClient.clear();cloudFilesByClient.clear();renderCloudRequests();const cloudEl=$("bspCloudSyncStatus");if(cloudEl)cloudEl.textContent="تم تسجيل الخروج.";status("تم تسجيل الخروج. التعديلات لن تتزامن حتى تسجيل الدخول.");};
 const oldAdd=window.addCatalogItem;window.addCatalogItem=function(){if(!session)return notify("سجّل الدخول بحساب المكتب قبل تعديل كتالوج الأسعار");oldAdd();const item=(data.pricingCatalog||[]).slice(-1)[0];if(item){item.updatedAt=new Date().toISOString();syncOne(item);}};
 const oldEdit=window.xEdit;window.xEdit=function(id){if(!session)return notify("سجّل الدخول بحساب المكتب قبل تعديل الأسعار");oldEdit(id);const item=(data.pricingCatalog||[]).find(x=>String(x.id)===String(id));if(item){item.updatedAt=new Date().toISOString();if(typeof saveData==="function")saveData(false);syncOne(item);}};
 const oldDelete=window.xDel;window.xDel=function(key,id){if(key==="pricingCatalog"&&!session)return notify("سجّل الدخول بحساب المكتب قبل حذف خدمة");oldDelete(key,id);if(key==="pricingCatalog"&&session)api("catalog-delete",{id:String(id)}).then(()=>status("تم حذف الخدمة من كتالوج المكتب وواجهة الزبون.")).catch(e=>status("تعذر حذف الخدمة من الخادم: "+e.message));};
-authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bspCatalogLogin").style.display="none";$("bspCatalogEmail").readOnly=true;syncCatalog();}});
+authDb.auth.getSession().then(({data:a})=>{if(a.session){session=a.session;$("bspCatalogLogin").style.display="none";$("bspCatalogEmail").readOnly=true;syncAll();}});
 })();
 </script>
+
+<script>
+/* BSP Smart Assistant - safe local pilot; external model integration is intentionally not enabled yet. */
+(function(){
+ const modal=document.getElementById('bspAiModal');
+ const box=document.getElementById('bspAiMessages');
+ const input=document.getElementById('bspAiInput');
+ if(!modal||!box||!input)return;
+ function add(text,who){const el=document.createElement('div');el.className='bsp-ai-msg '+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;}
+ function answer(q){const t=String(q||'').toLowerCase();
+  if(/طلب|معالج|حالة|جديد|جاهز|مكتمل/.test(t))return 'لمعالجة طلب بشكل منظم:\n1) افتح قسم الملفات والطلبات أو طلبات الزبائن.\n2) راجع بيانات الزبون والوثائق المرفقة.\n3) حدّد الحالة المناسبة وسبب الرفض إن وجد.\n4) سجّل الملاحظات الداخلية والتاريخ المتوقع.\n5) راجع النتيجة قبل تحويل الطلب إلى مكتمل.\nالمساعد لا يغيّر حالة الطلب نيابةً عنك.';
+  if(/وثيق|ملف|سكان|scan|pdf/.test(t))return 'لتنظيم الوثائق: افتح ملف الزبون، احتفظ بالملفات الأصلية، سمِّ كل وثيقة باسم واضح، ثم صنّفها حسب نوع الخدمة والتاريخ. قبل مشاركة أو طباعة أي وثيقة، تأكد من هوية صاحب الملف ومن صحة المحتوى.';
+  if(/خطي|رسالة|طلب|فرنسي|فرنسية/.test(t))return 'نقدر نعاونك في صياغة طلب خطي. جهّز الجهة الموجّه إليها، موضوع الطلب، اسم صاحب الطلب، والوقائع الصحيحة فقط. لا نخترع معلومات شخصية أو قانونية؛ راجع النص والجهة المختصة قبل الطباعة.';
+  if(/تقرير|مداخيل|مصاريف|نشاط|ربح|مالي/.test(t))return 'لمراجعة نشاط المكتب، افتح التقارير والزبائن ثم حدّد الفترة. قارن التحصيلات المسجلة بالمصاريف المسجلة، وراجع العمليات الناقصة أو المكررة. الأرقام تعتمد على ما تم تسجيله فعلياً داخل التطبيق.';
+  if(/زبون|هاتف|عميل|عملا/.test(t))return 'افتح التقارير والزبائن ثم ابحث باسم الزبون أو رقم هاتفه. استعمل ملفاً موحداً لكل زبون، وتأكد من مطابقة رقم الهاتف قبل ربط طلب جديد بملف قديم.';
+  if(/مساعدة|واش تقدر|شنو|مهامك|تقدر/.test(t))return 'نقدر حالياً نشرح لك أقسام المكتب، نقترح خطوات معالجة الطلبات، ونساعدك في تنظيم الوثائق والتقارير. الربط بنموذج AI خارجي ما زال غير مفعّل، لذلك لا أدّعي أنني أفهم كل سؤال أو أقرأ الوثائق آلياً.';
+  return 'فهمت سؤالك، لكن النسخة الحالية ما زالت مساعداً إرشادياً محدوداً وليست نموذج ذكاء اصطناعي متصلاً. جرّب تسأل عن معالجة الطلبات، تنظيم الوثائق، الطلب الخطي، ملفات الزبائن أو التقارير. المرحلة القادمة هي ربط نموذج AI من خلال خادم آمن بعد إعداد مفتاح الخدمة.';
+ }
+ window.openBspAssistant=function(){modal.classList.add('open');input.focus();};
+ window.closeBspAssistant=function(){modal.classList.remove('open');};
+ window.bspAiSend=function(){const q=input.value.trim();if(!q)return;add(q,'user');input.value='';setTimeout(()=>add(answer(q),'assistant'),120);};
+ window.bspAiQuick=function(q){input.value=q;window.bspAiSend();};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))window.closeBspAssistant();});
+})();
+</script>
+
+
+<script>
+/* BSP AI live bridge: authenticated office members only; no customer records are sent. */
+(function(){
+ const modal=document.getElementById('bspAiModal');
+ const box=document.getElementById('bspAiMessages');
+ const input=document.getElementById('bspAiInput');
+ const status=document.getElementById('bspAiStatus');
+ if(!modal||!box||!input||!status||!window.supabase)return;
+ const SUPABASE_URL='https://ldzkzsgvsxxnwmehirxh.supabase.co';
+ const SUPABASE_KEY='sb_publishable_MmVxrlPtidzqXNGbXFaaig_IcRWOTIz';
+ const aiClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ const history=[];
+ let busy=false;
+ const add=(text,who)=>{const el=document.createElement('div');el.className='bsp-ai-msg '+who;el.textContent=text;box.appendChild(el);box.scrollTop=box.scrollHeight;return el;};
+ window.bspAiSend=async function(){
+  const question=input.value.trim();if(!question||busy)return;
+  input.value='';add(question,'user');history.push({role:'user',text:question});
+  const pending=add('جاري التفكير والرد...','assistant');busy=true;
+  const sendBtn=modal.querySelector('.bsp-ai-compose button');if(sendBtn)sendBtn.disabled=true;
+  try{
+   const {data,error}=await aiClient.auth.getSession();
+   const token=data?.session?.access_token;
+   if(error||!token)throw new Error('AUTH_REQUIRED');
+   const response=await fetch(SUPABASE_URL+'/functions/v1/bsp-ai-assistant',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+token},body:JSON.stringify({message:question,history:history.slice(-9,-1)})});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok){if(result.error==='AI_NOT_CONFIGURED')throw new Error('AI_NOT_CONFIGURED');if(response.status===401||response.status===403)throw new Error('AUTH_REQUIRED');throw new Error(result.message||'تعذر الاتصال بالمساعد الذكي.');}
+   if(!result.answer)throw new Error('لم يصل رد من المساعد.');
+   pending.textContent=result.answer;history.push({role:'model',text:result.answer});
+   status.textContent='متصل بالذكاء الاصطناعي · '+(result.model||'Gemini');
+  }catch(e){
+   const msg=e.message==='AI_NOT_CONFIGURED'?'الخادم جاهز، لكن مفتاح Gemini لم يُضف بعد في أسرار Supabase.':e.message==='AUTH_REQUIRED'?'سجّل الدخول بحساب المكتب المصرّح له ثم أعد المحاولة.':(e.message||'حدث خطأ غير متوقع.');
+   pending.textContent=msg;status.textContent='المساعد يحتاج إلى إعداد أو تسجيل دخول.';
+  }finally{busy=false;if(sendBtn)sendBtn.disabled=false;input.focus();}
+ };
+ window.bspAiQuick=function(q){input.value=q;window.bspAiSend();};
+ 
+ let lastAnswer='';
+ const makeDoc=document.getElementById('bspAiMakeDoc'),editor=document.getElementById('bspAiDocEditor');
+ const docText=document.getElementById('bspAiDocText'),docTitle=document.getElementById('bspAiDocTitle');
+ const templateSelect=document.getElementById('bspDocTemplate'),languageSelect=document.getElementById('bspDocLanguage'),customerSelect=document.getElementById('bspDocCustomer');
+ const docTemplates={
+  ar:{
+   residence:{title:'طلب خطي لاستخراج شهادة إقامة',body:'إلى السيد/ رئيس المجلس الشعبي البلدي لبلدية [البلدية]\n\nالموضوع: طلب استخراج شهادة إقامة\n\nلي الشرف أن أتقدم إلى سيادتكم المحترمة بهذا الطلب، راجياً منكم تمكيني من شهادة إقامة، وذلك لاستعمالها في ملف إداري.\n\nالاسم واللقب: [اسم الزبون]\nرقم الهاتف: [الهاتف]\nالعنوان: [العنوان]\n\nوتفضلوا بقبول فائق عبارات الاحترام والتقدير.\n\nحرر بـ [المكان] في: [التاريخ]\nالإمضاء: ................'},
+   general:{title:'طلب خطي إداري عام',body:'إلى السيد/ [صفة المسؤول]\n\nالموضوع: طلب [موضوع الطلب]\n\nلي الشرف أن أتقدم إلى سيادتكم بهذا الطلب، والمتمثل في [اشرح الطلب باختصار ووضوح].\n\nالاسم واللقب: [اسم الزبون]\nرقم الهاتف: [الهاتف]\nالعنوان: [العنوان]\n\nأرجو من سيادتكم دراسة طلبي والرد عليه وفق الإجراءات المعمول بها.\n\nوتفضلوا بقبول فائق الاحترام والتقدير.\n\nحرر بـ [المكان] في: [التاريخ]\nالإمضاء: ................'},
+   work:{title:'طلب شهادة عمل',body:'إلى السيد/ مسؤول الموارد البشرية بـ [اسم المؤسسة]\n\nالموضوع: طلب استخراج شهادة عمل\n\nلي الشرف أن أتقدم إلى سيادتكم بطلب استخراج شهادة عمل تثبت فترة عملي لدى مؤسستكم، وذلك لاستعمالها في ملف إداري.\n\nالاسم واللقب: [اسم الزبون]\nالمنصب: [المنصب]\nالفترة المعنية: [الفترة]\nرقم الهاتف: [الهاتف]\n\nوتفضلوا بقبول فائق الاحترام والتقدير.\n\nحرر بـ [المكان] في: [التاريخ]\nالإمضاء: ................'},
+   registration:{title:'طلب المشاركة في مسابقة توظيف',body:'إلى السيد/ [صفة المسؤول أو مدير المؤسسة]\n\nالموضوع: طلب المشاركة في مسابقة توظيف لمنصب [اسم المنصب]\n\nيشرفني أن أتقدم إلى سيادتكم بطلبي هذا قصد المشاركة في مسابقة التوظيف الخاصة بمنصب [اسم المنصب]، وأرفق طلبي بالوثائق المطلوبة حسب الإعلان الرسمي للمسابقة.\n\nالاسم واللقب: [اسم الزبون]\nرقم الهاتف: [الهاتف]\nالعنوان: [العنوان]\n\nوتفضلوا بقبول فائق عبارات الاحترام والتقدير.\n\nحرر بـ [المكان] في: [التاريخ]\nالإمضاء: ................'},
+   declaration:{title:'تصريح شرفي',body:'تصريح شرفي\n\nأنا الممضي(ة) أسفله: [اسم الزبون]\nالحامل(ة) لبطاقة التعريف الوطنية رقم: [رقم الوثيقة]\nالساكن(ة) بـ: [العنوان]\n\nأصرح بشرفي أن: [اكتب موضوع التصريح والوقائع الصحيحة هنا].\n\nوأتحمل مسؤوليتي عن صحة المعلومات الواردة في هذا التصريح، وقد حررته للإدلاء به عند الحاجة.\n\nحرر بـ [المكان] في: [التاريخ]\nالإمضاء: ................'},
+   complaint:{title:'شكوى إدارية',body:'إلى السيد/ [صفة المسؤول أو الجهة المعنية]\n\nالموضوع: شكوى بخصوص [موضوع الشكوى]\n\nيشرفني أن أتقدم إلى سيادتكم بهذه الشكوى، وأعرض عليكم الوقائع التالية بكل دقة وموضوعية:\n[اكتب الوقائع والتواريخ والوثائق الداعمة هنا].\n\nألتمس منكم دراسة هذه الشكوى واتخاذ الإجراءات المناسبة وفقاً للتنظيم المعمول به، وإفادتي بالرد عند الاقتضاء.\n\nالاسم واللقب: [اسم الزبون]\nرقم الهاتف: [الهاتف]\nالعنوان: [العنوان]\n\nحرر بـ [المكان] في: [التاريخ]\nالإمضاء: ................'}
+  },
+  fr:{
+   residence:{title:'Demande d’un certificat de résidence',body:'À Monsieur le Président de l’Assemblée Populaire Communale de [commune]\n\nObjet : Demande d’un certificat de résidence\n\nJ’ai l’honneur de solliciter de votre bienveillance la délivrance d’un certificat de résidence afin de compléter mon dossier administratif.\n\nNom et prénom : [Nom du client]\nTéléphone : [Téléphone]\nAdresse : [Adresse]\n\nVeuillez agréer, Monsieur, l’expression de ma considération distinguée.\n\nFait à [lieu], le [date]\nSignature : ................'},
+   general:{title:'Demande administrative générale',body:'À Monsieur/Madame [qualité du destinataire]\n\nObjet : Demande de [objet de la demande]\n\nJ’ai l’honneur de solliciter votre bienveillance au sujet de [préciser clairement la demande].\n\nNom et prénom : [Nom du client]\nTéléphone : [Téléphone]\nAdresse : [Adresse]\n\nJe vous prie de bien vouloir examiner ma demande et de m’informer de la suite qui lui sera réservée.\n\nVeuillez agréer, Monsieur/Madame, l’expression de ma considération distinguée.\n\nFait à [lieu], le [date]\nSignature : ................'},
+   work:{title:'Demande d’attestation de travail',body:'À Monsieur/Madame le/la Responsable des ressources humaines de [nom de l’établissement]\n\nObjet : Demande d’attestation de travail\n\nJ’ai l’honneur de vous demander de bien vouloir me délivrer une attestation de travail justifiant ma période d’activité au sein de votre établissement, pour servir dans un dossier administratif.\n\nNom et prénom : [Nom du client]\nPoste occupé : [Poste]\nPériode concernée : [Période]\nTéléphone : [Téléphone]\n\nVeuillez agréer, Monsieur/Madame, l’expression de ma considération distinguée.\n\nFait à [lieu], le [date]\nSignature : ................'},
+   registration:{title:'Demande de participation à un concours de recrutement',body:'À Monsieur/Madame [qualité du destinataire ou responsable de l’établissement]\n\nObjet : Demande de participation au concours de recrutement pour le poste de [intitulé du poste]\n\nJ’ai l’honneur de solliciter votre accord pour participer au concours de recrutement relatif au poste de [intitulé du poste]. Je joins à ma demande les pièces exigées par l’annonce officielle du concours.\n\nNom et prénom : [Nom du client]\nTéléphone : [Téléphone]\nAdresse : [Adresse]\n\nVeuillez agréer, Monsieur/Madame, l’expression de ma considération distinguée.\n\nFait à [lieu], le [date]\nSignature : ................'},
+   declaration:{title:'Déclaration sur l’honneur',body:'DÉCLARATION SUR L’HONNEUR\n\nJe soussigné(e) : [Nom et prénom]\nTitulaire de la pièce d’identité n° : [Numéro du document]\nDemeurant à : [Adresse]\n\nDéclare sur l’honneur que : [Décrire ici l’objet et les faits exacts de la déclaration].\n\nJe certifie l’exactitude des informations mentionnées ci-dessus et établis la présente déclaration pour servir et valoir ce que de droit.\n\nFait à [lieu], le [date]\nSignature : ................'},
+   complaint:{title:'Réclamation administrative',body:'À Monsieur/Madame [Qualité du destinataire]\n\nObjet : Réclamation concernant [objet]\n\nJ’ai l’honneur de vous exposer les faits suivants :\n[Décrire les faits, les dates et les pièces justificatives de manière précise].\n\nJe vous prie de bien vouloir examiner ma réclamation et de prendre les mesures appropriées conformément à la réglementation en vigueur.\n\nNom et prénom : [Nom du client]\nTéléphone : [Téléphone]\nAdresse : [Adresse]\n\nFait à [lieu], le [date]\nSignature : ................'}
+  }
+ };
+ const docFieldDefs={
+  ar:{
+   residence:[['municipality','البلدية','[البلدية]'],['place','المكان','[المكان]']],
+   general:[['recipient','صفة المسؤول','[صفة المسؤول]'],['subject','موضوع الطلب','[موضوع الطلب]'],['details','تفاصيل الطلب','[اشرح الطلب باختصار ووضوح]'],['place','المكان','[المكان]']],
+   work:[['institution','اسم المؤسسة','[اسم المؤسسة]'],['position','المنصب','[المنصب]'],['period','الفترة المعنية','[الفترة]'],['place','المكان','[المكان]']],
+   registration:[['recipient','صفة المسؤول أو مدير المؤسسة','[صفة المسؤول أو مدير المؤسسة]'],['position','اسم المنصب','[اسم المنصب]'],['institution','اسم المؤسسة','[اسم المؤسسة]'],['place','المكان','[المكان]']],
+   declaration:[['identity','رقم الوثيقة','[رقم الوثيقة]'],['details','موضوع التصريح والوقائع الصحيحة','[اكتب موضوع التصريح والوقائع الصحيحة هنا]'],['place','المكان','[المكان]']],
+   complaint:[['recipient','الجهة المعنية','[صفة المسؤول أو الجهة المعنية]'],['subject','موضوع الشكوى','[موضوع الشكوى]'],['details','الوقائع والتواريخ والوثائق الداعمة','[اكتب الوقائع والتواريخ والوثائق الداعمة هنا]'],['place','المكان','[المكان]']]
+  },
+  fr:{
+   residence:[['municipality','Commune','[commune]'],['place','Lieu','[lieu]']],
+   general:[['recipient','Qualité du destinataire','[qualité du destinataire]'],['subject','Objet de la demande','[objet de la demande]'],['details','Précisions sur la demande','[préciser clairement la demande]'],['place','Lieu','[lieu]']],
+   work:[['institution','Nom de l’établissement','[nom de l’établissement]'],['position','Poste occupé','[Poste]'],['period','Période concernée','[Période]'],['place','Lieu','[lieu]']],
+   registration:[['recipient','Qualité du destinataire','[qualité du destinataire ou responsable de l’établissement]'],['position','Intitulé du poste','[intitulé du poste]'],['institution','Établissement','[établissement]'],['place','Lieu','[lieu]']],
+   declaration:[['identity','Numéro du document','[Numéro du document]'],['details','Objet et faits exacts','[Décrire ici l’objet et les faits exacts de la déclaration]'],['place','Lieu','[lieu]']],
+   complaint:[['recipient','Qualité du destinataire','[Qualité du destinataire]'],['subject','Objet de la réclamation','[objet]'],['details','Faits, dates et justificatifs','[Décrire les faits, les dates et les pièces justificatives de manière précise]'],['place','Lieu','[lieu]']]
+  }
+ };
+ const dynamicFieldValues={};
+ const renderDynamicFields=()=>{
+  const host=document.getElementById('bspDocDynamicFieldsList');
+  if(!host)return;
+  const lang=languageSelect?.value==='fr'?'fr':'ar',type=templateSelect?.value||'residence';
+  const defs=docFieldDefs[lang][type]||[];
+  host.replaceChildren();
+  defs.forEach(([key,label,token])=>{
+   const wrap=document.createElement('div');wrap.className='field';
+   const lab=document.createElement('label');lab.textContent=label;
+   const field=document.createElement('input');field.type='text';field.dataset.docField=key;
+   field.placeholder=token;field.value=dynamicFieldValues[lang+'_'+type+'_'+key]||'';
+   field.addEventListener('input',()=>{dynamicFieldValues[lang+'_'+type+'_'+key]=field.value;});
+   wrap.append(lab,field);host.appendChild(wrap);
+  });
+ };
+ templateSelect?.addEventListener('change',renderDynamicFields);
+ languageSelect?.addEventListener('change',renderDynamicFields);
+ renderDynamicFields();
+ const refreshCustomerOptions=()=>{
+  if(!customerSelect)return;
+  const selected=customerSelect.value;
+  customerSelect.replaceChildren(new Option('بدون زبون — إدخال يدوي',''));
+  const clients=(typeof data!=='undefined'&&Array.isArray(data.clients))?data.clients:[];
+  clients.slice().sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'ar')).forEach(c=>{
+   customerSelect.add(new Option(String(c.name||'زبون بدون اسم')+(c.phone?' — '+c.phone:''),String(c.id)));
+  });
+  if([...customerSelect.options].some(o=>o.value===selected))customerSelect.value=selected;
+ };
+ const selectedCustomer=()=>{const clients=(typeof data!=='undefined'&&Array.isArray(data.clients))?data.clients:[];return clients.find(c=>String(c.id)===String(customerSelect?.value||''))||null;};
+ const buildTemplate=()=>{
+  const lang=languageSelect?.value==='fr'?'fr':'ar',type=templateSelect?.value||'residence',tpl=docTemplates[lang][type];
+  const c=selectedCustomer(),today=new Date().toLocaleDateString(lang==='fr'?'fr-DZ':'ar-DZ');
+  const values={'[اسم الزبون]':c?.name||'[اسم الزبون]','[Nom du client]':c?.name||'[Nom du client]','[الهاتف]':c?.phone||'[الهاتف]','[Téléphone]':c?.phone||'[Téléphone]','[العنوان]':c?.address||'[العنوان]','[Adresse]':c?.address||'[Adresse]','[التاريخ]':today,'[date]':today};
+  const defs=docFieldDefs[lang][type]||[];
+  defs.forEach(([key,label,token])=>{const value=dynamicFieldValues[lang+'_'+type+'_'+key]?.trim();if(value)values[token]=value;});
+  let body=tpl.body;Object.entries(values).forEach(([k,v])=>{body=body.split(k).join(v);});
+  docTitle.value=tpl.title;docText.value=body;editor.hidden=false;docText.dispatchEvent(new Event('input',{bubbles:true}));
+  if(typeof status==='function')status(c?'تم إنشاء القالب وإدراج بيانات الزبون المختار. أكمل الحقول الناقصة.':'تم إنشاء القالب. أكمل بيانات الزبون والحقول بين المعقوفين.');
+  docText.focus();
+ };
+ if(customerSelect)refreshCustomerOptions();
+ document.getElementById('bspDocBuildTemplate')?.addEventListener('click',buildTemplate);
+ // Rebuild only on explicit button press; changing selectors never overwrites an edited draft.
+ if(makeDoc&&editor&&docText){
+  makeDoc.addEventListener('click',()=>{
+   if(!lastAnswer.trim()){status.textContent='اطلب من المساعد إنشاء الوثيقة أولاً، ثم اضغط هنا.';return;}
+   docText.value=lastAnswer;editor.hidden=false;docText.focus();status.textContent='تم نقل آخر رد إلى المحرر. يمكنك تعديله قبل الطباعة.';
+  });
+  const count=document.getElementById('bspAiDocCount'),preview=document.getElementById('bspAiDocPreview');
+  const refreshDoc=()=>{const v=docText.value;count.textContent=v.trim().split(/\\s+/).filter(Boolean).length+' كلمة · '+v.length+' حرف';if(!preview.hidden)preview.textContent=v;};
+  docText.addEventListener('input',refreshDoc);
+  document.getElementById('bspAiDocDate')?.addEventListener('click',()=>{const d=new Date().toLocaleDateString('ar-DZ');docText.value+=(docText.value?'\\n':'')+'حرر في: '+d;refreshDoc();});
+  document.getElementById('bspAiDocCopy')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(docText.value);status.textContent='تم نسخ نص الوثيقة.';}catch(e){docText.focus();docText.select();status.textContent='حدّد النص وانسخه يدوياً.';}});
+  document.getElementById('bspAiDocPreviewToggle')?.addEventListener('click',()=>{preview.hidden=!preview.hidden;refreshDoc();});
+  document.getElementById('bspAiDocClose')?.addEventListener('click',()=>editor.hidden=true);
+  document.getElementById('bspAiDocPrint')?.addEventListener('click',()=>{
+   const w=window.open('','_blank');if(!w){status.textContent='اسمح بفتح النوافذ المنبثقة للطباعة.';return;}
+   const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+   w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>'+esc(docTitle.value||'وثيقة')+'</title><style>body{font-family:Arial,Tahoma,sans-serif;padding:28px;line-height:2;color:#111}h2{text-align:center;margin-bottom:28px}pre{white-space:pre-wrap;font:16px/2 Arial,Tahoma,sans-serif}</style><h2>'+esc(docTitle.value||'وثيقة')+'</h2><pre>'+esc(docText.value)+'</pre><script>window.onload=()=>window.print()<\/script></html>');w.document.close();
+  });
+  document.getElementById('bspAiDocSaveCustomer')?.addEventListener('click',()=>{
+   const customerId=customerSelect?.value||'';
+   const customer=(data.clients||[]).find(c=>String(c.id)===String(customerId));
+   const title=String(docTitle.value||'وثيقة').trim(),body=String(docText.value||'').trim();
+   if(!customer){status.textContent='اختر زبوناً من القائمة أولاً حتى تُحفظ الوثيقة في ملفه.';return;}
+   if(!body){status.textContent='لا يمكن حفظ وثيقة فارغة.';return;}
+   if(!window.confirm('حفظ الوثيقة «'+title+'» في ملف الزبون '+customer.name+'؟'))return;
+   const file={id:Date.now(),clientId:customer.id,name:customer.name,type:'وثيقة مولدة',phone:customer.phone||'',due:'',notes:'العنوان: '+title+'\\n\\n'+body,status:'محفوظ',date:dateToday(),source:'BSP_AI_DOCUMENT',language:languageSelect?.value||'ar'};
+   data.files.unshift(file);
+   if(typeof logActivity==='function')logActivity('create','file',file.id,title,'حفظ وثيقة مولدة في ملف الزبون: '+customer.name,{clientId:customer.id,language:file.language,source:file.source});
+   saveData();
+   status.textContent='تم حفظ الوثيقة في ملف الزبون '+customer.name+'.';
+   if(typeof showCustomerProfile==='function')showCustomerProfile(customer.id);
+  });
+  document.getElementById('bspAiDocDownload')?.addEventListener('click',()=>{
+   const blob=new Blob(['\ufeff'+(docTitle.value||'وثيقة')+'\n\n'+docText.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=(docTitle.value||'وثيقة').replace(/[\\/:*?"<>|]/g,'_')+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
+ }
+ const originalSend=window.bspAiSend;
+ window.bspAiSend=async function(){const before=box.children.length;await originalSend();const messages=box.querySelectorAll('.bsp-ai-msg.assistant');const latest=messages[messages.length-1];if(latest&&!/جاري التفكير|تعذر الاتصال|سجّل الدخول|لم يصل رد|الخادم جاهز/.test(latest.textContent)){lastAnswer=latest.textContent;}};
+
+ status.textContent='المساعد متصل بالخادم الآمن؛ يلزم ضبط مفتاح مزود AI لتفعيل الردود.';
+})();
+</script>
+
+
+<script>
+/* 7.70 — unified customer search and chronological dossier timeline */
+(function(){
+ const panel=document.getElementById('customerProfilePanel');
+ const list=document.getElementById('custList');
+ if(!panel||!list)return;
+ const search=document.createElement('input');
+ search.id='bspCustomerUnifiedSearch';
+ search.className='search';
+ search.type='search';
+ search.placeholder='🔎 بحث سريع: اسم الزبون أو رقم الهاتف';
+ search.setAttribute('aria-label','البحث في ملفات الزبائن');
+ list.parentNode.insertBefore(search,list);
+ function applySearch(){
+  const q=String(search.value||'').trim().toLocaleLowerCase('ar').replace(/\\s+/g,' ');
+  Array.from(list.children).forEach(card=>{
+   card.hidden=!!q&&!String(card.textContent||'').toLocaleLowerCase('ar').replace(/\\s+/g,' ').includes(q);
+  });
+  let empty=list.querySelector('[data-bsp-search-empty]');
+  const visible=Array.from(list.children).some(x=>!x.hidden&&!x.hasAttribute('data-bsp-search-empty'));
+  if(q&&!visible){
+   if(!empty){empty=document.createElement('div');empty.className='empty';empty.dataset.bspSearchEmpty='1';empty.textContent='لا توجد نتائج مطابقة.';list.appendChild(empty);}
+   empty.hidden=false;
+  }else if(empty){empty.remove();}
+ }
+ search.addEventListener('input',applySearch);
+ const originalRender=window.renderHub;
+ if(typeof originalRender==='function'){
+  window.renderHub=function(){originalRender.apply(this,arguments);applySearch();};
+ }
+ const originalProfile=window.showCustomerProfile;
+ if(typeof originalProfile==='function'){
+  window.showCustomerProfile=function(id){
+   originalProfile.apply(this,arguments);
+   const c=(Array.isArray(data.clients)?data.clients:[]).find(x=>String(x.id)===String(id));
+   if(!c||!panel)return;
+   const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+   const rows=[];
+   const add=(arr,type,dateFn,titleFn,detailFn)=> (Array.isArray(arr)?arr:[]).forEach(x=>{
+    const belongs=String(x.clientId||'')===String(c.id);
+    const phone=String(c.phone||'').replace(/\\D/g,'');
+    const itemPhone=String(x.phone||x.clientPhone||'').replace(/\\D/g,'');
+    const name=String(c.name||'').trim().toLocaleLowerCase('ar');
+    const itemName=String(x.name||x.client||x.clientName||'').trim().toLocaleLowerCase('ar');
+    const match=belongs||(phone&&itemPhone&&phone===itemPhone)||(!phone&&!itemPhone&&name&&name===itemName);
+    if(!match)return;
+    rows.push({type,date:String(dateFn(x)||'').slice(0,19),title:titleFn(x),detail:detailFn(x)});
+   });
+   const money=v=>(Number(v)||0).toLocaleString('fr-FR')+' دج';
+   add(data.files,'وثيقة',x=>x.date||x.createdAt,x=>x.type||x.name||'وثيقة',x=>x.status||x.notes||'');
+   add(data.registrations,'تسجيل',x=>x.date||x.createdAt,x=>x.type||'تسجيل إداري',x=>'المستحق '+money(x.fee)+' · المدفوع '+money(x.paid));
+   add(data.invoices,'فاتورة',x=>x.date||x.createdAt,x=>x.number||'فاتورة',x=>(x.service||'خدمة')+' · '+money(x.amount)+' · '+(x.payment||''));
+   add(data.quotes,'عرض سعر',x=>x.date||x.createdAt,x=>x.number||'عرض سعر',x=>money(x.amount)+' · '+(x.status||''));
+   add(data.printJobs,'طباعة',x=>x.date||x.createdAt,x=>x.number||x.serviceName||'طلب طباعة',x=>'الإجمالي '+money(x.total)+' · المدفوع '+money(x.paid));
+   const invoiceIds=new Set(rows.filter(x=>x.type==='فاتورة').map(x=>x.title));
+   (Array.isArray(data.payments)?data.payments:[]).forEach(p=>{
+    const related=(data.invoices||[]).some(x=>String(x.id)===String(p.ref)&&p.src==='inv'&&(
+      String(x.clientId||'')===String(c.id)||String(x.phone||'').replace(/\\D/g,'')===String(c.phone||'').replace(/\\D/g,'')
+    ))||(data.registrations||[]).some(x=>String(x.id)===String(p.ref)&&p.src==='reg'&&String(x.clientId||'')===String(c.id))||(data.printJobs||[]).some(x=>String(x.id)===String(p.ref)&&p.src==='prt'&&String(x.clientId||'')===String(c.id));
+    if(related)rows.push({type:'دفعة',date:String(p.date||''),title:'دفعة مالية',detail:money(p.amount)+' · '+(p.method||'')});
+   });
+   (Array.isArray(data.receipts759)?data.receipts759:[]).forEach(r=>{
+    const inv=(data.invoices||[]).find(x=>String(x.id)===String(r.invoiceId));
+    if(inv&&(String(inv.clientId||'')===String(c.id)||String(inv.phone||'').replace(/\\D/g,'')===String(c.phone||'').replace(/\\D/g,'')))rows.push({type:'دفعة',date:String(r.date||''),title:'دفعة فاتورة بالتقسيط',detail:money(r.amount)+' · '+(r.method||'')});
+   });
+   rows.sort((a,b)=>b.date.localeCompare(a.date));
+   const html=rows.slice(0,150).map(r=>'<article class="item"><div class="row"><strong>'+esc(r.title)+'</strong><span class="tag">'+esc(r.type)+'</span></div><div class="muted">'+esc(r.date||'تاريخ غير محدد')+(r.detail?' · '+esc(r.detail):'')+'</div></article>').join('');
+   panel.insertAdjacentHTML('beforeend','<div class="section-title">🕘 الخط الزمني لتعاملات الزبون ('+rows.length+')</div>'+(html||'<div class="muted">لا توجد أحداث إضافية في السجل المحلي.</div>'));
+  };
+ }
+ applySearch();
+})();
+</script>
+
+<script>
+function filterArchiveCategory761(category){
+ const el=document.getElementById("archiveCategoryFilter");
+ if(!el)return;
+ el.value=el.value===category?"":category;
+ renderArchive();
+}
+function setArchiveCategory761(id){
+ const scan=(data.scans||[]).find(x=>Number(x.id)===Number(id));
+ if(!scan)return;
+ const categories=["هوية وإقامة","عمل وتوظيف","دراسة وتكوين","سكن وعقار","إدارة ووثائق","مالية وفواتير","أخرى","غير مصنف"];
+ const current=scan.category||"غير مصنف";
+ const answer=prompt("اختر تصنيف الوثيقة بكتابة رقمه:\n"+categories.map((x,i)=>(i+1)+". "+x).join("\n"),String(Math.max(1,categories.indexOf(current)+1)));
+ if(answer===null)return;
+ const n=Number(answer);
+ if(!Number.isInteger(n)||n<1||n>categories.length)return notify("اختيار غير صحيح");
+ scan.category=categories[n-1];
+ logActivity("update","scan",scan.id,scan.name,"تغيير تصنيف وثيقة الأرشيف",{category:scan.category});
+ saveData();renderArchive();notify("تم تحديث تصنيف الوثيقة");
+}
+</script>
+
 </body>
 </html>
