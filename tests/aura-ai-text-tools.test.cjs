@@ -211,6 +211,23 @@ assert.equal(arabicLine.rows[0].direction, "rtl");
 assert.equal(arabicLine.quality, "good");
 assert.equal(arabicLine.reliableWordCount, 3);
 assert.equal(layout.quality, "good");
+
 assert.ok(layout.lowConfidenceCount >= 1);
+const merged = vision.mergeLanguageWords(
+  [{ text: "الجمهورية", confidence: 86, bbox: { x0: 300, y0: 300, x1: 420, y1: 325 } }],
+  [
+    { text: "Republic", confidence: 94, bbox: { x0: 302, y0: 301, x1: 419, y1: 324 } },
+    { text: "2026", confidence: 91, bbox: { x0: 120, y0: 300, x1: 170, y1: 325 } }
+  ]
+);
+assert.equal(merged.length, 2);
+assert.equal(merged.find((word) => word.text === "الجمهورية") != null, true);
+const readable = vision.buildReadableText([
+  { text: "الاسم", confidence: 90, bbox: { x0: 500, y0: 400, x1: 560, y1: 420 } },
+  { text: "واللقب", confidence: 90, bbox: { x0: 390, y0: 400, x1: 470, y1: 420 } },
+  { text: "Nadia", confidence: 90, bbox: { x0: 200, y0: 400, x1: 270, y1: 420 } }
+], 1000);
+assert.equal(readable, "الاسم واللقب Nadia");
+
 
 console.log("AURA Vision AI layout and cue assertions passed.");
