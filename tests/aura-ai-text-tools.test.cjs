@@ -199,5 +199,18 @@ assert.equal(layout.rowCount, 3);
 assert.equal(layout.tableLikely, true);
 assert.ok(layout.lowConfidence.some((item) => item.text === "Benali"));
 assert.ok(vision.detectTextCues("Cachet et Signature : Fait le 12/04/2025").length >= 2);
+
 assert.equal(vision.detectTextCues("Texte administratif sans repères").length, 0);
+const arabicLine = vision.analyzeLayout({ words: [
+  { text: "الاسم", confidence: 92, bbox: { x0: 500, y0: 250, x1: 560, y1: 270 } },
+  { text: "واللقب", confidence: 88, bbox: { x0: 390, y0: 250, x1: 470, y1: 270 } },
+  { text: "التاريخ", confidence: 91, bbox: { x0: 260, y0: 250, x1: 340, y1: 270 } }
+]}, 800, 1000);
+assert.match(arabicLine.rows[0].text, /^الاسم واللقب التاريخ$/);
+assert.equal(arabicLine.rows[0].direction, "rtl");
+assert.equal(arabicLine.quality, "good");
+assert.equal(arabicLine.reliableWordCount, 3);
+assert.equal(layout.quality, "review");
+assert.ok(layout.lowConfidenceCount >= 1);
+
 console.log("AURA Vision AI layout and cue assertions passed.");
