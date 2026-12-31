@@ -52,12 +52,25 @@
       else group.push(candidate);
     });
     return groups.map(function (group) {
+      var arabicCandidates = group.filter(function (item) {
+        return item.pass === "ara" && isArabicText(item.word.text) && Number(item.word.confidence || 0) >= 45;
+      });
+      if (arabicCandidates.length) {
+        arabicCandidates.sort(function (a, b) {
+          return Number(b.word.confidence || 0) - Number(a.word.confidence || 0);
+        });
+        return arabicCandidates[0].word;
+      }
+      var latinCandidates = group.filter(function (item) {
+        return item.pass === "latin" && !isArabicText(item.word.text) && Number(item.word.confidence || 0) >= 45;
+      });
+      if (latinCandidates.length) {
+        latinCandidates.sort(function (a, b) {
+          return Number(b.word.confidence || 0) - Number(a.word.confidence || 0);
+        });
+        return latinCandidates[0].word;
+      }
       group.sort(function (a, b) {
-        var aArabic = isArabicText(a.word.text);
-        var bArabic = isArabicText(b.word.text);
-        var aMatch = (a.pass === "ara") === aArabic;
-        var bMatch = (b.pass === "ara") === bArabic;
-        if (aMatch !== bMatch) return aMatch ? -1 : 1;
         return Number(b.word.confidence || 0) - Number(a.word.confidence || 0);
       });
       return group[0].word;
