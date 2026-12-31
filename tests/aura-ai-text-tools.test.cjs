@@ -148,10 +148,10 @@ vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname, "..", "a
 const checker = checkerWindow.AURA_FILE_CHECKER;
 assert.ok(checker, "AURA File Checker API should be exposed");
 const checklistReport = checker.checkDocuments(
-  ["شهادة مدرسية", "شهادة إقامة", "بطاقة التعريف"],
+  ["شهادة مدرسية", "شهادة إقامة بلدية", "بطاقة التعريف"],
   [
     { type: "شهادة مدرسية", text: "Certificat de scolarité\nNom et prénom : Nadia Benali\nDate de délivrance : 12/04/2025" },
-    { type: "وثيقة غير مصنفة", text: "Attestation de résidence" }
+    { type: "وثيقة غير مصنفة", text: "شهادة إقامة" }
   ],
   documentAI.extractDocumentFields
 );
