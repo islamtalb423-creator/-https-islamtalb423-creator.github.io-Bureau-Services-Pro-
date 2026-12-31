@@ -51,3 +51,22 @@
 .aura-doc-field small{font-size:10px;color:#78879a;overflow-wrap:anywhere}
 #auraAiUseWriter{width:100%;min-height:42px}
 @media(max-width:420px){.aura-doc-fields-list{grid-template-columns:1fr}}
+
+/* AURA File Checker — mobile-first local checklist review */
+.aura-file-checker{margin:14px 0;padding:13px;border:1px solid #d6e2f2;border-radius:15px;background:#f8faff;color:#20334f}
+.aura-file-checker h3{margin:0 0 7px;color:#244b91;font-size:14px}
+.aura-file-checker>label{display:block;margin:10px 0 5px;color:#344863;font-size:11px;font-weight:800}
+.aura-file-note{margin:6px 0;color:#66778e;font-size:10px;line-height:1.7}
+.aura-checker-input{display:block;width:100%;box-sizing:border-box;margin:0 0 5px;padding:10px;border:1px solid #d5dfed;border-radius:10px;background:#fff;color:#17243a;font:inherit;font-size:12px;line-height:1.6}
+.aura-file-checker textarea{resize:vertical}
+.aura-checker-primary,.aura-checker-secondary{width:100%;min-height:42px;margin-top:9px;padding:10px 12px;border:1px solid #2457d6;border-radius:10px;background:#2457d6;color:#fff;font-size:12px;font-weight:800}
+.aura-checker-secondary{background:#fff;color:#31517c;border-color:#d5dfed}
+.aura-checker-documents{display:grid;gap:7px;margin-top:10px}
+.aura-checker-doc{display:flex;flex-direction:column;gap:4px;padding:9px 10px;border:1px solid #dce5f1;border-radius:10px;background:#fff}
+.aura-checker-doc strong{font-size:11px;color:#244b91}
+.aura-checker-doc small{font-size:10px;color:#74839a;overflow-wrap:anywhere}
+.aura-checker-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aura-checker-result{margin-top:11px;padding:11px;border:1px solid #dce5f1;border-radius:11px;background:#fff;color:#263b58;font-size:11px;line-height:1.8;overflow-wrap:anywhere}
+.aura-checker-result ul{margin:7px 0;padding-inline-start:20px}
+.aura-checker-result li{margin:4px 0}
+@media(max-width:420px){.aura-checker-actions{grid-template-columns:1fr}}
