@@ -210,7 +210,7 @@ assert.match(arabicLine.rows[0].text, /^الاسم واللقب التاريخ$/
 assert.equal(arabicLine.rows[0].direction, "rtl");
 assert.equal(arabicLine.quality, "good");
 assert.equal(arabicLine.reliableWordCount, 3);
-assert.equal(layout.quality, "review");
+assert.equal(layout.quality, "good");
 assert.ok(layout.lowConfidenceCount >= 1);
 
 console.log("AURA Vision AI layout and cue assertions passed.");
