@@ -170,10 +170,18 @@
     const q = normalize(query);
     if (!q) return records.slice();
     const terms = q.split(/\s+/).filter(Boolean);
-    return records.filter(item => {
+    return records.map(item => {
+      const title = normalize([item.title,item.id,...(item.aliases||[])].join(" "));
       const haystack = normalize([item.title,item.category,item.summary,item.requirements,item.id,...(item.aliases||[])].join(" "));
-      return terms.some(term => haystack.includes(term));
-    });
+      let score = 0;
+      terms.forEach(term => {
+        if (title.includes(term)) score += term.length <= 2 ? 2 : 5;
+        else if (haystack.includes(term)) score += 1;
+      });
+      return { item, score };
+    }).filter(match => match.score > 0)
+      .sort((a,b) => b.score - a.score)
+      .map(match => match.item);
   }
   function answer(query) {
     const q = normalize(query);
