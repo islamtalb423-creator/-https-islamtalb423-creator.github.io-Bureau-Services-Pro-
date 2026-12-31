@@ -268,14 +268,14 @@
   window.AURA_AI_CONVERTER={escapeWordXml,buildWordDocumentXml};
   function normalizeDocumentText(value){
     return String(value||"").toLowerCase()
-      .normalize("NFD").replace(/[\\u0300-\\u036f]/g,"")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
       .replace(/[أإآٱ]/g,"ا").replace(/[ىي]/g,"ي")
       .replace(/ة/g,"ه").replace(/[ـًٌٍَُِّْٰ]/g,"")
-      .replace(/[^\\p{L}\\p{N}]+/gu," ").replace(/\\s+/g," ").trim();
+      .replace(/[^\p{L}\p{N}]+/gu," ").replace(/\s+/g," ").trim();
   }
   function classifyDocument(text){
     const normalized=normalizeDocumentText(text);
-    const compact=normalized.replace(/\\s/g,"");
+    const compact=normalized.replace(/\s/g,"");
     const rules=[
       {name:"شهادة طبية لطب الأمراض الصدرية (Phtisiologie)",strong:["certificat medical de phtisiologie","certificat medical phtisiologie","certificat de phtisiologie","phtisiologie"],support:["tuberculose","medecin","affection","examine","etablissement public de sante de proximite"]},
       {name:"شهادة طبية",strong:["certificat medical","attestation medicale","شهادة طبية"],support:["medecin","examine","maladie","infirmité","emploi","etablissement public de sante"]},
@@ -292,7 +292,7 @@
       let score=0, evidence=[], strongHit=false;
       for(const key of rule.strong){
         const k=normalizeDocumentText(key);
-        if(normalized.includes(k)||compact.includes(k.replace(/\\s/g,""))){score+=6;strongHit=true;evidence.push(key);}
+        if(normalized.includes(k)||compact.includes(k.replace(/\s/g,""))){score+=6;strongHit=true;evidence.push(key);}
       }
       for(const key of rule.support){
         const k=normalizeDocumentText(key);
@@ -384,7 +384,7 @@
     const status=$("auraAiFileStatus"), out=$("auraAiResult"), doc=$("auraAiDocument");
     if(!selectedDocument){if(status)status.textContent="اختَر صورة أو ملف PDF أولاً.";return;}
     if(selectedDocument.size>10*1024*1024){status.textContent="حجم الملف أكبر من 10 MB. اختَر ملفاً أصغر.";return;}
-    const file=selectedDocument, isPdf=file.type==="application/pdf"||/\\.pdf$/i.test(file.name);
+    const file=selectedDocument, isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
     status.textContent="جارٍ تجهيز محرك القراءة المحلي...";
     out.textContent="جارٍ تحليل الملف... لا تغلق الصفحة.";
     try{
@@ -398,7 +398,7 @@
         let needsVisionOcr=false;
         for(let n=1;n<=pageCount;n++){
           const page=await pdf.getPage(n), content=await page.getTextContent();
-          const pageText=(content.items||[]).map(x=>x.str||"").join(" ").replace(/\\s+/g," ").trim();
+          const pageText=(content.items||[]).map(x=>x.str||"").join(" ").replace(/\s+/g," ").trim();
           nativePages.push(pageText);
           if(!hasUsablePdfText(pageText)) needsVisionOcr=true;
         }
@@ -416,7 +416,7 @@
             if(visionText.length>pageText.length) pageText=visionText;
             if(visionPage) visionQuality.push("الصفحة "+(i+1)+": جودة OCR "+(visionPage.textQuality||"غير محددة"));
           }
-          extracted+="\\n[الصفحة "+(i+1)+"]\\n"+pageText;
+          extracted+="\n[الصفحة "+(i+1)+"]\n"+pageText;
         }
         if(pdf.numPages>2) pageLimitNote=" تمت قراءة أول صفحتين فقط من أصل "+pdf.numPages+" صفحات.";
       }else if(file.type.startsWith("image/")){
@@ -430,19 +430,19 @@
       if(!extracted.trim()) throw new Error("لم يستخرج OCR أي نص. جرّب صورة أوضح، مستقيمة، وبإضاءة جيدة؛ أو ألصق النص يدوياً.");
       doc.value=extracted;
       renderExtractedFields(extractDocumentFields(extracted));
-      const dates=extracted.match(/\\b(?:\\d{1,2}[\\/.-]){2}\\d{2,4}\\b/g)||[];
+      const dates=extracted.match(/\b(?:\d{1,2}[\/.-]){2}\d{2,4}\b/g)||[];
       const classification=classifyDocument(extracted);
-      const schoolYear=(extracted.match(/\\b(?:19|20)\\d{2}\\s*[\\/-]\\s*(?:19|20)\\d{2}\\b/)||[])[0]||"لم يُستخرج";
+      const schoolYear=(extracted.match(/\b(?:19|20)\d{2}\s*[\/-]\s*(?:19|20)\d{2}\b/)||[])[0]||"لم يُستخرج";
       const signals=classification.evidence.length?classification.evidence.join("، "):"لم تظهر مؤشرات كافية";
-      const readWarning=visionQuality.length?"\\n"+visionQuality.join("\\n"):"";
-      out.textContent="نتيجة القراءة الأولية\\n\\nنوع الوثيقة المحتمل: "+classification.name+
-        (classification.confidence?"\\nقوة المؤشرات التقريبية: "+classification.confidence+"%":"\\nالتصنيف غير محسوم")+
-        "\\nسبب الترشيح: "+(classification.reason||"لا توجد مؤشرات تصنيف كافية")+
-        "\\nمؤشرات التصنيف: "+signals+
-        (classification.name==="شهادة مدرسية"?"\\nالسنة الدراسية المحتملة: "+schoolYear:"")+
-        "\\nالتواريخ التي ظهرت: "+(dates.length?dates.slice(0,8).join("، "):"لم يُتعرف على تاريخ واضح")+
+      const readWarning=visionQuality.length?"\n"+visionQuality.join("\n"):"";
+      out.textContent="نتيجة القراءة الأولية\n\nنوع الوثيقة المحتمل: "+classification.name+
+        (classification.confidence?"\nقوة المؤشرات التقريبية: "+classification.confidence+"%":"\nالتصنيف غير محسوم")+
+        "\nسبب الترشيح: "+(classification.reason||"لا توجد مؤشرات تصنيف كافية")+
+        "\nمؤشرات التصنيف: "+signals+
+        (classification.name==="شهادة مدرسية"?"\nالسنة الدراسية المحتملة: "+schoolYear:"")+
+        "\nالتواريخ التي ظهرت: "+(dates.length?dates.slice(0,8).join("، "):"لم يُتعرف على تاريخ واضح")+
         readWarning+
-        "\\n\\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\\nدرجة القوة مؤشر آلي تقريبي وليست احتمالاً إحصائياً. هذه النتيجة غير رسمية ولا تثبت صحة الوثيقة.";
+        "\n\nالنص المستخرج متاح في خانة «نص الوثيقة» للمراجعة والتصحيح.\nدرجة القوة مؤشر آلي تقريبي وليست احتمالاً إحصائياً. هذه النتيجة غير رسمية ولا تثبت صحة الوثيقة.";
       status.textContent="اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه في سجلات المكتب."+pageLimitNote;
     }catch(err){
       status.textContent=err.message||"تعذر تحليل الملف.";
