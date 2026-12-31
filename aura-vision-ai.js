@@ -175,6 +175,45 @@
     };
   }
 
+  function extractFields(text) {
+    var lines = String(text || "").split(/\r?\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    var fields = [];
+    var definitions = [
+      { key: "name", label: "الاسم", pattern: /(?:الاسم\s*(?:الكامل)?|اسم\s*المعني|nom\s*(?:et|&)\s*pr[ée]nom|pr[ée]nom)\s*[:：\-]?\s*(.{2,70})/i },
+      { key: "surname", label: "اللقب", pattern: /(?:اللقب|اسم\s*العائلة|nom\s*de\s*famille)\s*[:：\-]?\s*(.{2,60})/i },
+      { key: "birthDate", label: "تاريخ الميلاد", pattern: /(?:تاريخ\s*الميلاد|تاريخ\s*الازدياد|date\s*de\s*naissance)\s*[:：\-]?\s*(.{4,35})/i },
+      { key: "birthPlace", label: "مكان الميلاد", pattern: /(?:مكان\s*الميلاد|مكان\s*الازدياد|lieu\s*de\s*naissance)\s*[:：\-]?\s*(.{2,60})/i },
+      { key: "institution", label: "المؤسسة", pattern: /(?:المؤسسة|المؤسسة\s*التعليمية|الجامعة|المدرسة|établissement|universit[ée]|lyc[ée]e|coll[èe]ge)\s*[:：\-]?\s*(.{2,80})/i },
+      { key: "schoolYear", label: "السنة الدراسية", pattern: /(?:السنة\s*الدراسية|السنة\s*التعليمية|ann[ée]e\s*scolaire|ann[ée]e\s*universitaire)\s*[:：\-]?\s*(.{4,30})/i },
+      { key: "issueDate", label: "تاريخ الإصدار", pattern: /(?:حرر\s*في|تاريخ\s*الإصدار|تاريخ\s*التسليم|d[ée]livr[ée]\s*le|fait\s*le|date\s*d['’]?[ée]mission)\s*[:：\-]?\s*(.{4,35})/i },
+      { key: "registrationNumber", label: "رقم التسجيل", pattern: /(?:رقم\s*التسجيل|رقم\s*الملف|matricule|n[°ºo]\s*(?:d['’]?)?inscription|num[ée]ro\s*de\s*dossier)\s*[:：\-]?\s*([A-Z0-9\/\-]{3,35})/i }
+    ];
+    definitions.forEach(function (definition) {
+      for (var i = 0; i < lines.length; i++) {
+        var match = lines[i].match(definition.pattern);
+        if (match && match[1]) {
+          var value = match[1].replace(/^[\s:：\-]+|[\s;،]+$/g, "").trim();
+          if (value && value.length <= 100) {
+            fields.push({ key: definition.key, label: definition.label, value: value, source: "label-match" });
+            break;
+          }
+        }
+      }
+    });
+    var datePattern = /\b(?:0?[1-9]|[12]\d|3[01])[\/.-](?:0?[1-9]|1[0-2])[\/.-](?:19|20)\d{2}\b/g;
+    var seenDates = new Set(fields.filter(function (field) { return /date/i.test(field.key); }).map(function (field) { return field.value; }));
+    lines.forEach(function (line) {
+      var dates = line.match(datePattern) || [];
+      dates.forEach(function (date) {
+        if (!seenDates.has(date)) {
+          fields.push({ key: "date", label: "تاريخ ظاهر", value: date, source: "date-pattern" });
+          seenDates.add(date);
+        }
+      });
+    });
+    return fields.slice(0, 12);
+  }
+
   function detectTextCues(text) {
     var value = String(text || "").toLocaleLowerCase();
     var cues = [];
@@ -184,7 +223,7 @@
     return cues;
   }
 
-  function render(panel, report, cues, recognizedText) {
+  function render(panel, report, cues, recognizedText, fields) {
     panel.textContent = "";
     function add(tag, className, value) {
       var node = document.createElement(tag);
@@ -234,6 +273,16 @@
       }
     });
     panel.appendChild(copyButton);
+    add("strong", "", "الحقول التي أمكن التعرف عليها");
+    if (fields && fields.length) {
+      fields.forEach(function (field) {
+        add("p", "aura-vision-row", field.label + ": " + field.value + (field.source === "date-pattern" ? " · تاريخ مرشح يحتاج تأكيداً" : ""));
+      });
+    } else {
+      add("p", "aura-vision-summary", "لم يتم العثور على حقول معنونة بثقة كافية. قد تكون تسميات الحقول غير مقروءة أو غير موجودة في الوثيقة.");
+    }
+    add("strong", "", "توزيع الصفحة");
+    add("p", "aura-vision-summary", "أعلى الصفحة: " + report.regions.header + " أسطر · المحتوى: " + report.regions.body + " · أسفل الصفحة: " + report.regions.footer + " · أعمدة محتملة: " + report.columns);
     add("strong", "", "مؤشرات إدارية");
     if (cues.length) cues.forEach(function (cue) { add("p", "aura-vision-row", cue); });
     else add("p", "aura-vision-summary", "لم تظهر كلمات تشير إلى ختم أو إمضاء أو تاريخ.");
@@ -305,12 +354,12 @@
   async function analyzeFile(file, onProgress) {
     if (!file) throw new Error("اختَر صورة أو PDF أولاً.");
     if (file.size > 10 * 1024 * 1024) throw new Error("الحد الأقصى للملف 10 MB.");
-    if (!(file.type.startsWith("image/") || file.type === "application/pdf" || /\\.pdf$/i.test(file.name))) {
+    if (!(file.type.startsWith("image/") || file.type === "application/pdf" || /\.pdf$/i.test(file.name))) {
       throw new Error("الصيغة المدعومة هي الصور وPDF فقط.");
     }
     var T = await loadScript("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", "Tesseract");
     var pdfjs = null;
-    if (file.type === "application/pdf" || /\\.pdf$/i.test(file.name)) {
+    if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
       pdfjs = await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js", "pdfjsLib");
       pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
@@ -346,6 +395,7 @@
         text: text,
         layout: layout,
         cues: detectTextCues(text),
+        fields: extractFields(text),
         textQuality: layout.quality,
         passes: ["ara", "fra+eng"]
       });
@@ -404,7 +454,7 @@
           var pageTitle = document.createElement("h4");
           pageTitle.textContent = "الصفحة " + page.page;
           pagePanel.appendChild(pageTitle);
-          render(pagePanel, page.layout, page.cues, page.text);
+          render(pagePanel, page.layout, page.cues, page.text, page.fields);
           output.appendChild(pagePanel);
         });
         status.textContent = "اكتمل التحليل محلياً. لم يتم رفع الملف أو حفظه. " +
@@ -420,6 +470,7 @@
   window.AURA_VISION_AI = {
     analyzeLayout: analyzeLayout,
     detectTextCues: detectTextCues,
+    extractFields: extractFields,
     mergeLanguageWords: mergeLanguageWords,
     buildReadableText: buildReadableText,
     analyzeFile: analyzeFile
