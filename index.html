@@ -386,6 +386,90 @@ main{max-width:1120px;padding:17px 15px 28px}
   </div>
   <p class="muted" style="font-size:11px;margin-top:10px">تنبيه أمني: لا تطلب من الزبون كلمة المرور أو رمز SMS/OTP ولا تحتفظ بهما. خليه يدخل بياناته السرية بنفسه، وراجع دائماً الإعلانات الرسمية لأن الروابط وشروط التسجيل قد تتغير.</p>
  </details>
+
+ <section class="card" id="digitalRegistrationCenter" style="margin:16px 0">
+  <div class="row" style="align-items:flex-start;gap:10px;flex-wrap:wrap">
+   <div><strong style="font-size:17px">📡 مركز التسجيلات الرقمية</strong><p class="muted" style="margin:5px 0">متابعة التسجيلات والمنصات والمسابقات في مكان واحد.</p></div>
+   <span class="tag purple">AURA DIGITAL</span>
+  </div>
+  <div class="notice-banner info" style="margin-top:10px">حالة «تحتاج تأكيد» تعني أن المنشور المتداول ذكر فتح الخدمة، لكنها لم تُثبت آلياً من المنصة الرسمية. لا تعتمد حالة الفتح أو الآجال قبل مراجعة الإعلان الرسمي في يوم استقبال الزبون.</div>
+  <div class="stats" style="margin:10px 0">
+   <div class="stat"><strong id="drcTotal">0</strong><span>إجمالي الخدمات</span></div>
+   <div class="stat"><strong id="drcOpenClaims">0</strong><span>ورد أنها مفتوحة – تحقق</span></div>
+   <div class="stat"><strong id="drcUpcoming">0</strong><span>مرتقبة حسب المنشور</span></div>
+   <div class="stat"><strong id="drcNeedLink">0</strong><span>روابط تحتاج تأكيد</span></div>
+  </div>
+  <div class="toolbar">
+   <input class="search" id="drcSearch" style="margin:0" placeholder="🔎 ابحث عن خدمة، منصة، ملف..." oninput="filterDigitalRegistrations()">
+   <select class="search" id="drcCategory" style="margin:0" onchange="filterDigitalRegistrations()">
+    <option value="">كل المجالات</option><option>التعليم والامتحانات</option><option>السكن</option><option>الضرائب والضمان</option><option>النقل والرياضة</option><option>المسابقات والانتخابات</option>
+   </select>
+   <select class="search" id="drcStatus" style="margin:0" onchange="filterDigitalRegistrations()">
+    <option value="">كل الحالات</option><option value="verify">تحتاج تأكيد</option><option value="upcoming">مرتقبة</option>
+   </select>
+  </div>
+  <div id="drcList" class="catalog-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
+  <p id="drcEmpty" class="empty" style="display:none">ما لقيناش خدمات مطابقة للبحث.</p>
+  <p class="muted" style="font-size:11px;line-height:1.7;margin-top:10px">ملاحظة تشغيلية: هذه الوحدة دليل متابعة داخلي وليست منصة تسجيل رسمية. لا تدخل كلمات المرور أو رموز OTP نيابة عن الزبون، ولا تحتفظ بها. الروابط غير المؤكدة لا تُفتح حتى يتم التحقق منها وإضافتها.</p>
+ </section>
+ <style>
+ #digitalRegistrationCenter .drc-card{background:#fbfcff;border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}
+ #digitalRegistrationCenter .drc-card strong{display:block;font-size:13px;line-height:1.55;color:var(--navy)}
+ #digitalRegistrationCenter .drc-meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+ #digitalRegistrationCenter .drc-card p{font-size:11px;line-height:1.6;color:var(--muted);margin:5px 0}
+ #digitalRegistrationCenter .drc-card .drc-link{display:inline-flex;margin-top:7px;font-size:11px;font-weight:bold;color:var(--blue);text-decoration:none}
+ #digitalRegistrationCenter .drc-card .drc-no-link{display:inline-block;margin-top:7px;font-size:11px;color:#92400e}
+ </style>
+ <script>
+ const DIGITAL_REGISTRATION_ITEMS = [
+  {n:"منحة جامعية – الطلبة القدامى",c:"التعليم والامتحانات",s:"verify",d:"ورد في المنشور أنها مفتوحة؛ تحقق من رزنامة وخدمة المنح الجامعية الرسمية.",u:"https://www.mesrs.dz/",l:"موقع وزارة التعليم العالي"},
+  {n:"منحة جامعية – الطلبة الجدد",c:"التعليم والامتحانات",s:"verify",d:"تسجيل ومتابعة ملف المنحة حسب وضعية الطالب والإعلان الرسمي.",u:"https://www.mesrs.dz/",l:"موقع وزارة التعليم العالي"},
+  {n:"قسيمة السيارات Vignette",c:"الضرائب والضمان",s:"verify",d:"خدمة جبائية موسمية؛ تحقق من فترة البيع والدفع والرابط المعتمد قبل استقبال الطلب.",u:"",l:"الرابط يحتاج تأكيد"},
+  {n:"استدعاء اختبارات المراسلة",c:"التعليم والامتحانات",s:"verify",d:"مساعدة المتمدرس في الوصول إلى الاستدعاء وتحميله من فضاء الديوان.",u:"https://www.onefd.edu.dz/",l:"موقع ONEFD"},
+  {n:"التنازل عن سكن AADL 3",c:"السكن",s:"verify",d:"ورد أنه متاح؛ لا تُنجز أي إجراء قبل التأكد من شروط الوكالة وأهلية المكتتب.",u:"https://www.aadl.com.dz/",l:"وكالة عدل"},
+  {n:"الطعن في AADL 3",c:"السكن",s:"verify",d:"الطعن متاح لفئات محددة فقط حسب المنشور؛ تحقق من أهلية المكتتب والآجال.",u:"https://www.aadl.com.dz/",l:"وكالة عدل"},
+  {n:"التسجيل في سكنات LPA",c:"السكن",s:"verify",d:"الفتح يختلف حسب الولاية والبرنامج؛ تحقق من إعلان الولاية والجهة المكلفة.",u:"https://www.mhuv.gov.dz/",l:"وزارة السكن"},
+  {n:"تذاكر مباريات البطولة الوطنية وكأس الجمهورية",c:"النقل والرياضة",s:"verify",d:"تحقق من النادي المنظم والملعب ومنصة البيع المعتمدة لكل مباراة.",u:"",l:"الرابط يحتاج تأكيد"},
+  {n:"تصحيح الفرض الذاتي الأول – ONEFD",c:"التعليم والامتحانات",s:"verify",d:"خدمة متابعة وتصحيح الفرض وفق تعليمات الديوان؛ لا نقدم أجوبة نيابة عن المتمدرس.",u:"https://www.onefd.edu.dz/",l:"موقع ONEFD"},
+  {n:"الفرض الذاتي الأول – ONEFD",c:"التعليم والامتحانات",s:"verify",d:"مساعدة في معرفة التعليمات ومواعيد الإيداع والدخول للفضاء الرسمي.",u:"https://www.onefd.edu.dz/",l:"موقع ONEFD"},
+  {n:"الفرض الإلكتروني – ONEFD",c:"التعليم والامتحانات",s:"verify",d:"متابعة الفرض الإلكتروني حسب المستوى والرزنامة الرسمية.",u:"https://www.onefd.edu.dz/",l:"موقع ONEFD"},
+  {n:"تصريح ودفع CASNOS",c:"الضرائب والضمان",s:"verify",d:"خدمات غير الأجراء؛ راجع نوع التصريح والآجال والمبالغ في الحساب الرسمي.",u:"https://damancom.casnos.dz/",l:"ضمانكم CASNOS"},
+  {n:"تسجيلات التكوين المهني",c:"التعليم والامتحانات",s:"verify",d:"التسجيل متاح في بعض التخصصات حسب المقاعد والدورة؛ تحقق من العروض المتاحة.",u:"https://takwin.dz/",l:"منصة تكوين"},
+  {n:"الطعن في عدد الغرف – AADL 3",c:"السكن",s:"verify",d:"تحقق من شروط الطعن والوثائق والآجال المعلنة من الوكالة.",u:"https://www.aadl.com.dz/",l:"وكالة عدل"},
+  {n:"دفع المرحلة الأولى من الشطر الأول – AADL 3",c:"السكن",s:"verify",d:"ورد أنه يخص المقبولين في الطعن بعد 30 مارس 2026؛ يجب التأكد من الحساب الشخصي والإعلان.",u:"https://www.aadl.com.dz/",l:"وكالة عدل"},
+  {n:"مسابقة وزارة التربية – الإداريون",c:"المسابقات والانتخابات",s:"upcoming",d:"مرتقبة حسب المنشور؛ ننتظر الإعلان الرسمي وشروط المشاركة والآجال.",u:"https://www.education.gov.dz/",l:"وزارة التربية"},
+  {n:"استدعاء أمين محفوظات – مديرية التربية",c:"المسابقات والانتخابات",s:"upcoming",d:"مرتقب حسب المنشور؛ تحقق من إعلان مديرية التربية المعنية.",u:"https://www.education.gov.dz/",l:"وزارة التربية"},
+  {n:"استدعاء عون مكتب – مديرية التربية",c:"المسابقات والانتخابات",s:"upcoming",d:"مرتقب حسب المنشور؛ لا يُعتمد موعد قبل صدور الاستدعاء الرسمي.",u:"https://www.education.gov.dz/",l:"وزارة التربية"},
+  {n:"نتائج مسابقة توظيف الأساتذة",c:"المسابقات والانتخابات",s:"upcoming",d:"مرتقبة حسب المنشور؛ النتائج النهائية تؤخذ من الجهة المنظمة فقط.",u:"https://www.education.gov.dz/",l:"وزارة التربية"},
+  {n:"استدعاء بكالوريا رياضة للأحرار",c:"التعليم والامتحانات",s:"upcoming",d:"مرتقب حسب المنشور؛ تحقق من رزنامة الديوان والاستدعاء الشخصي.",u:"https://www.education.gov.dz/",l:"وزارة التربية"},
+  {n:"استدعاء BEM رياضة للأحرار",c:"التعليم والامتحانات",s:"upcoming",d:"مرتقب حسب المنشور؛ تحقق من رزنامة الديوان والاستدعاء الشخصي.",u:"https://www.education.gov.dz/",l:"وزارة التربية"},
+  {n:"مسابقة وزارة التضامن الوطني",c:"المسابقات والانتخابات",s:"upcoming",d:"مرتقبة حسب المنشور؛ ننتظر الإعلان الرسمي عن الرتب والولايات والآجال.",u:"https://www.msnfcf.gov.dz/",l:"وزارة التضامن"},
+  {n:"الفرض الذاتي الثاني – ONEFD",c:"التعليم والامتحانات",s:"upcoming",d:"مرتقب حسب المنشور؛ يتم تحديث الحالة عند إعلان الديوان.",u:"https://www.onefd.edu.dz/",l:"موقع ONEFD"},
+  {n:"تصحيح الفرض الذاتي الثاني – ONEFD",c:"التعليم والامتحانات",s:"upcoming",d:"مرتقب حسب المنشور؛ تابع تعليمات الديوان وتاريخ التصحيح.",u:"https://www.onefd.edu.dz/",l:"موقع ONEFD"},
+  {n:"التسجيل في القوائم الانتخابية",c:"المسابقات والانتخابات",s:"upcoming",d:"مرتقب حسب المنشور؛ يجب تأكيد فتح المراجعة الاستثنائية أو العادية لدى السلطة المختصة.",u:"https://ina-elections.dz/",l:"السلطة الوطنية المستقلة للانتخابات"},
+  {n:"التسجيل في قوائم تأطير الانتخابات",c:"المسابقات والانتخابات",s:"upcoming",d:"مرتقب حسب المنشور؛ تحقق من فتح المنصة وشروط التسجيل.",u:"https://ina-elections.dz/",l:"السلطة الانتخابية"},
+  {n:"G12 للتجار والحرفيين والمقاولين الذاتيين",c:"الضرائب والضمان",s:"upcoming",d:"مرتقب حسب المنشور؛ تحقق من النموذج والفترة والجهة الجبائية المختصة.",u:"",l:"الرابط يحتاج تأكيد"},
+  {n:"دفع المرحلة الثانية من الشطر الأول – AADL 3",c:"السكن",s:"upcoming",d:"مرتقب حسب المنشور؛ لا تُسجل موعداً أو مبلغاً حتى يصدر إعلان الوكالة.",u:"https://www.aadl.com.dz/",l:"وكالة عدل"}
+ ];
+ function renderDigitalRegistrations(){
+  const list=document.getElementById("drcList");if(!list)return;
+  const q=(document.getElementById("drcSearch")?.value||"").trim().toLowerCase();
+  const cat=document.getElementById("drcCategory")?.value||"";
+  const st=document.getElementById("drcStatus")?.value||"";
+  const rows=DIGITAL_REGISTRATION_ITEMS.filter(x=>(!q||(x.n+" "+x.c+" "+x.d).toLowerCase().includes(q))&&(!cat||x.c===cat)&&(!st||x.s===st));
+  list.innerHTML=rows.map(x=>'<article class="drc-card"><strong>'+x.n+'</strong><div class="drc-meta"><span class="tag">'+x.c+'</span><span class="tag '+(x.s==="verify"?"orange":"purple")+'">'+(x.s==="verify"?"تحتاج تأكيد الفتح":"مرتقبة حسب المنشور")+'</span></div><p>'+x.d+'</p>'+(x.u?'<a class="drc-link" href="'+x.u+'" target="_blank" rel="noopener noreferrer">🌐 '+x.l+'</a>':'<span class="drc-no-link">⚠️ '+x.l+'</span>')+'</article>').join("");
+  document.getElementById("drcEmpty").style.display=rows.length?"none":"block";
+ }
+ function filterDigitalRegistrations(){renderDigitalRegistrations();}
+ document.addEventListener("DOMContentLoaded",function(){
+  const t=document.getElementById("drcTotal");if(!t)return;
+  t.textContent=DIGITAL_REGISTRATION_ITEMS.length;
+  document.getElementById("drcOpenClaims").textContent=DIGITAL_REGISTRATION_ITEMS.filter(x=>x.s==="verify").length;
+  document.getElementById("drcUpcoming").textContent=DIGITAL_REGISTRATION_ITEMS.filter(x=>x.s==="upcoming").length;
+  document.getElementById("drcNeedLink").textContent=DIGITAL_REGISTRATION_ITEMS.filter(x=>!x.u).length;
+  renderDigitalRegistrations();
+ });
+ </script>
  <div class="card">
   <div class="field"><label>اسم صاحب الملف</label><input id="fileName" placeholder="الاسم واللقب"></div>
   <div class="field"><label>نوع الطلب</label><select id="fileType"><option>طلب إداري</option><option>شهادة عمل</option><option>ملف توظيف</option><option>وثائق شخصية</option><option>خدمات مكتبية</option><option>أخرى</option></select></div>
