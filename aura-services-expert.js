@@ -190,6 +190,7 @@
     if (!matches.length) return "";
     return "AURA SERVICES EXPERT · معلومات مرجعية محلية\n\n" + matches.slice(0,3).map(item =>
       item.title + "\n" + item.summary + "\nالحالة: " + item.statusLabel +
+      "\nخطوات عامة:\n" + (item.steps || []).map((step,index) => (index+1) + ". " + step).join("\n") +
       "\nالشروط/الوثائق: " + item.requirements +
       "\nالمصدر: " + item.sourceLabel + " — " + item.sourceUrl +
       (item.urlNote ? "\nتنبيه الرابط: " + item.urlNote : "")
