@@ -20,3 +20,5 @@ jobs:
           node-version: 20
       - name: Run AURA AI tests
         run: node tests/aura-ai-text-tools.test.cjs
+      - name: Run AURA Document Studio tests
+        run: node tests/aura-document-studio.test.cjs
