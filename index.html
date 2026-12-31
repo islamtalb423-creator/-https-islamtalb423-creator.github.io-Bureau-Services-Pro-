@@ -397,15 +397,16 @@ main{max-width:1120px;padding:17px 15px 28px}
    <div class="stat"><strong id="drcTotal">0</strong><span>إجمالي الخدمات</span></div>
    <div class="stat"><strong id="drcOpenClaims">0</strong><span>ورد أنها مفتوحة – تحقق</span></div>
    <div class="stat"><strong id="drcUpcoming">0</strong><span>مرتقبة حسب المنشور</span></div>
+   <div class="stat"><strong id="drcActive">0</strong><span>تعمل حالياً</span></div>
    <div class="stat"><strong id="drcNeedLink">0</strong><span>روابط تحتاج تأكيد</span></div>
   </div>
   <div class="toolbar">
    <input class="search" id="drcSearch" style="margin:0" placeholder="🔎 ابحث عن خدمة، منصة، ملف..." oninput="filterDigitalRegistrations()">
    <select class="search" id="drcCategory" style="margin:0" onchange="filterDigitalRegistrations()">
-    <option value="">كل المجالات</option><option>التعليم والامتحانات</option><option>السكن</option><option>الضرائب والضمان</option><option>النقل والرياضة</option><option>المسابقات والانتخابات</option>
+    <option value="">كل المجالات</option><option>التعليم والامتحانات</option><option>السكن</option><option>الضرائب والضمان</option><option>النقل والرياضة</option><option>المسابقات والانتخابات</option><option>الإدارة والوثائق</option>
    </select>
    <select class="search" id="drcStatus" style="margin:0" onchange="filterDigitalRegistrations()">
-    <option value="">كل الحالات</option><option value="verify">تحتاج تأكيد</option><option value="upcoming">مرتقبة</option>
+    <option value="">كل الحالات</option><option value="verify">تحتاج تأكيد</option><option value="upcoming">مرتقبة</option><option value="active">تعمل حالياً</option>
    </select>
   </div>
   <div id="drcList" class="catalog-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))"></div>
@@ -449,7 +450,8 @@ main{max-width:1120px;padding:17px 15px 28px}
   {n:"التسجيل في القوائم الانتخابية",c:"المسابقات والانتخابات",s:"upcoming",d:"مرتقب حسب المنشور؛ يجب تأكيد فتح المراجعة الاستثنائية أو العادية لدى السلطة المختصة.",u:"https://www.ina-elections.dz/",l:"السلطة الوطنية المستقلة للانتخابات"},
   {n:"التسجيل في قوائم تأطير الانتخابات",c:"المسابقات والانتخابات",s:"upcoming",d:"مرتقب حسب المنشور؛ تحقق من فتح المنصة وشروط التسجيل.",u:"https://www.ina-elections.dz/",l:"السلطة الانتخابية"},
   {n:"G12 للتجار والحرفيين والمقاولين الذاتيين",c:"الضرائب والضمان",s:"upcoming",d:"مرتقب حسب المنشور؛ تحقق من النموذج والفترة والجهة الجبائية المختصة.",u:"",l:"الرابط يحتاج تأكيد"},
-  {n:"دفع المرحلة الثانية من الشطر الأول – AADL 3",c:"السكن",s:"upcoming",d:"مرتقب حسب المنشور؛ لا تُسجل موعداً أو مبلغاً حتى يصدر إعلان الوكالة.",u:"https://www.aadl.com.dz/",l:"وكالة عدل"}
+  {n:"دفع المرحلة الثانية من الشطر الأول – AADL 3",c:"السكن",s:"upcoming",d:"مرتقب حسب المنشور؛ لا تُسجل موعداً أو مبلغاً حتى يصدر إعلان الوكالة.",u:"https://www.aadl.com.dz/",l:"وكالة عدل"},
+  {n:"التصريح الإلكتروني بضياع أو سرقة أو تلف الوثائق",c:"الإدارة والوثائق",s:"active",d:"منصة المديرية العامة للأمن الوطني للتصريح عن بعد. الخدمة تعمل حسب المعلومة الميدانية المقدمة؛ المواطن يراجع بياناته ويؤكد رمز SMS بنفسه، وتتم معالجة التصريح من الجهة المختصة.",u:"https://www.dgsn.dz/e-declaration/",l:"منصة التصريح الإلكتروني – DGSN"}
  ];
  function renderDigitalRegistrations(){
   const list=document.getElementById("drcList");if(!list)return;
@@ -457,7 +459,7 @@ main{max-width:1120px;padding:17px 15px 28px}
   const cat=document.getElementById("drcCategory")?.value||"";
   const st=document.getElementById("drcStatus")?.value||"";
   const rows=DIGITAL_REGISTRATION_ITEMS.filter(x=>(!q||(x.n+" "+x.c+" "+x.d).toLowerCase().includes(q))&&(!cat||x.c===cat)&&(!st||x.s===st));
-  list.innerHTML=rows.map(x=>'<article class="drc-card"><strong>'+x.n+'</strong><div class="drc-meta"><span class="tag">'+x.c+'</span><span class="tag '+(x.s==="verify"?"orange":"purple")+'">'+(x.s==="verify"?"تحتاج تأكيد الفتح":"مرتقبة حسب المنشور")+'</span></div><p>'+x.d+'</p>'+(x.u?'<a class="drc-link" href="'+x.u+'" target="_blank" rel="noopener noreferrer">🌐 '+x.l+'</a>':'<span class="drc-no-link">⚠️ '+x.l+'</span>')+'</article>').join("");
+  list.innerHTML=rows.map(x=>'<article class="drc-card"><strong>'+x.n+'</strong><div class="drc-meta"><span class="tag">'+x.c+'</span><span class="tag '+(x.s==="verify"?"orange":"purple")+'">'+(x.s==="verify"?"تحتاج تأكيد الفتح":x.s==="active"?"تعمل حالياً":"مرتقبة حسب المنشور")+'</span></div><p>'+x.d+'</p>'+(x.u?'<a class="drc-link" href="'+x.u+'" target="_blank" rel="noopener noreferrer">🌐 '+x.l+'</a>':'<span class="drc-no-link">⚠️ '+x.l+'</span>')+'</article>').join("");
   document.getElementById("drcEmpty").style.display=rows.length?"none":"block";
  }
  function filterDigitalRegistrations(){renderDigitalRegistrations();}
@@ -466,6 +468,7 @@ main{max-width:1120px;padding:17px 15px 28px}
   t.textContent=DIGITAL_REGISTRATION_ITEMS.length;
   document.getElementById("drcOpenClaims").textContent=DIGITAL_REGISTRATION_ITEMS.filter(x=>x.s==="verify").length;
   document.getElementById("drcUpcoming").textContent=DIGITAL_REGISTRATION_ITEMS.filter(x=>x.s==="upcoming").length;
+  document.getElementById("drcActive").textContent=DIGITAL_REGISTRATION_ITEMS.filter(x=>x.s==="active").length;
   document.getElementById("drcNeedLink").textContent=DIGITAL_REGISTRATION_ITEMS.filter(x=>!x.u).length;
   renderDigitalRegistrations();
  });
