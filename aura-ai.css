@@ -86,3 +86,9 @@
 .aura-vision-page strong{display:block;margin:8px 0 4px;color:#344863;font-size:11px}
 .aura-vision-summary,.aura-vision-row{margin:3px 0;padding:7px 8px;border-radius:8px;background:#f6f8fc;color:#465a74;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
 .aura-vision-warning{margin:8px 0 0;padding:8px;border-radius:8px;background:#fff8e8;color:#805b16;font-size:10px;line-height:1.7}
+
+/* AURA Vision AI — RTL, mixed-script and OCR confidence review */
+.aura-vision-ai,.aura-vision-page{direction:rtl;text-align:start}
+.aura-vision-summary,.aura-vision-row{direction:auto;unicode-bidi:plaintext;text-align:start}
+.aura-vision-warning{direction:rtl;text-align:start}
+.aura-vision-page [dir="ltr"]{direction:ltr;unicode-bidi:plaintext}
