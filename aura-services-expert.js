@@ -82,6 +82,84 @@
       sourceUrl: "https://www.aps.dz/fr/algerie/actualite-nationale/my1snfo7-hattab-annonce-l-approbation-du-president-de-la-republique-pour-le-lancement-de-la-2eme-tranche-de-l-aide-au-logement-rural",
       sourceNote: "يؤكد الخبر الإطار العام وموعداً أسبوعياً تقريبياً فقط، ولا يحدد اليوم أو الملف النهائي أو رابط التسجيل."
     }
+
+    {
+      id: "onefd-distance-learning",
+      title: "التعليم عن بعد — ONEFD",
+      aliases: ["onefd","المراسلة","التعليم عن بعد","متعلم جديد","إعادة التسجيل","كشف النقاط","شهادة إثبات المستوى","الفروض الإلكترونية","استدعاء امتحان المستوى","معلام"],
+      category: "التعليم والتكوين",
+      summary: "خدمات الديوان الوطني للتعليم والتكوين عن بعد: التسجيل وإعادة التسجيل، متابعة الملف، فضاء الفروض الإلكترونية، تحميل الموارد والوثائق، والولوج إلى منصة التسجيل لاستخراج الوثائق المتاحة حسب الموسم الدراسي.",
+      steps: [
+        "ابدأ من الموقع الرسمي للديوان، ثم انتقل إلى منصة التسجيل أو الخدمة التي يعلن عنها الديوان.",
+        "اختر صفة المتعلم الجديد أو السابق حسب وضعية صاحب الملف، وراجع البيانات قبل التأكيد.",
+        "للفروض الإلكترونية استعمل الفضاء الرسمي المخصص؛ توفر الخدمة ومواعيدها يتغير حسب الموسم.",
+        "لكشف النقاط وشهادة إثبات المستوى والاستدعاءات، راجع منصة التسجيل والإعلانات الرسمية عند فتح الخدمة.",
+        "إذا تعذر الدخول، وجّه المتعلم إلى قنوات مركز ONEFD الولائي الرسمية؛ لا تطلب كلمة المرور أو رمز التحقق ولا تحتفظ بهما."
+      ],
+      requirements: "لا توجد قائمة موحدة ثابتة هنا؛ الوثائق والآجال تختلف حسب السنة الدراسية، صفة المتعلم، والخدمة المفتوحة. «المراقبة الذاتية» لم يتم تثبيت رابط مستقل لها في هذه البطاقة.",
+      status: "official-domain-dynamic",
+      statusLabel: "نطاق الديوان الرسمي؛ توفر الخدمات موسمي",
+      url: "https://inscriptic.onefd.edu.dz/",
+      links: [
+        { label: "الموقع الرسمي ONEFD", url: "https://www.onefd.edu.dz/" },
+        { label: "الفروض الإلكترونية", url: "https://www.onefd.edu.dz/devoir-electronique/" },
+        { label: "فضاء التحميل", url: "https://www.onefd.edu.dz/telechargement.html" },
+        { label: "دليل المتعلم", url: "https://www.onefd.edu.dz/guide_apprenant.html" }
+      ],
+      sourceLabel: "الموقع الرسمي للديوان الوطني للتعليم والتكوين عن بعد",
+      sourceUrl: "https://www.onefd.edu.dz/",
+      sourceNote: "اعتمدنا روابط ضمن نطاق onefd.edu.dz وinscriptic.onefd.edu.dz. بعض الروابط والخدمات لا تظهر إلا خلال فترات يحددها الديوان؛ تحقق من الصفحة قبل استقبال الملف."
+    },
+    {
+      id: "google-gmail-account",
+      title: "إنشاء واسترجاع حساب Google / Gmail",
+      aliases: ["gmail","جيميل","google","إنشاء بريد إلكتروني","استرجاع حساب","تفعيل البريد","حساب غوغل"],
+      category: "الحسابات الرقمية",
+      summary: "مساعدة صاحب الحساب على إنشاء حساب Google جديد، ضبط معلومات الاسترداد، أو بدء مسار الاسترداد الرسمي عند فقدان الوصول. لا يمكن للمكتب تجاوز تحقق Google أو ضمان استرجاع الحساب.",
+      steps: [
+        "إنشاء الحساب يتم من صفحة Google الرسمية، ويُدخل صاحب الحساب بياناته بنفسه.",
+        "ساعده على إضافة رقم هاتف وبريد استرداد يملكهما فعلاً، إذا كانت الخيارات متاحة.",
+        "عند فقدان الوصول، افتح صفحة استرداد الحساب واتبع أسئلة إثبات الملكية.",
+        "صاحب الحساب وحده يُدخل كلمة المرور ورموز SMS أو التحقق؛ لا تطلبها ولا تسجلها ولا تحفظها في ملفات المكتب."
+      ],
+      requirements: "يلزم أن تكون معلومات الاسترداد متاحة لصاحب الحساب. قد لا تنجح الاستعادة إذا تعذر على Google إثبات الملكية؛ لا توجد طريقة مضمونة أو تجاوز للتحقق.",
+      status: "official-google-guidance",
+      statusLabel: "إرشادات Google الرسمية",
+      url: "https://accounts.google.com/signup",
+      links: [
+        { label: "شرح إنشاء حساب Google", url: "https://support.google.com/accounts/answer/27441?hl=ar" },
+        { label: "استرداد حساب Google أو Gmail", url: "https://accounts.google.com/signin/recovery" },
+        { label: "مساعدة الاسترداد الرسمية", url: "https://support.google.com/accounts/answer/7682439?hl=ar" }
+      ],
+      sourceLabel: "مركز مساعدة حساب Google",
+      sourceUrl: "https://support.google.com/accounts/answer/7682439?hl=ar",
+      sourceNote: "Google تنصح بعدم مشاركة كلمات المرور أو رموز التحقق مع أي جهة أو خدمة لاسترداد الحساب."
+    },
+    {
+      id: "edahabia-card-order",
+      title: "طلب ومتابعة البطاقة الذهبية — بريد الجزائر",
+      aliases: ["البطاقة الذهبية","edahabia","ذهبية","بريدي موب","baridinet","طلب البطاقة","متابعة البطاقة"],
+      category: "الخدمات البريدية",
+      summary: "توجيه صاحب الحساب إلى فضاء BaridiNet عبر موقع بريد الجزائر لطلب بطاقة EDAHABIA عند توفر الخدمة، ومتابعة إشعار المعالجة والاستلام عبر القنوات التي يحددها بريد الجزائر.",
+      steps: [
+        "افتح موقع بريد الجزائر الرسمي poste.dz ثم انتقل إلى فضاء BaridiNet.",
+        "اختر خدمة طلب البطاقة الذهبية إذا كانت متاحة، وأكمل صاحب الحساب بياناته بنفسه.",
+        "رمز SMS أو OTP يُدخل من طرف صاحب الحساب فقط؛ لا تطلب تصوير البطاقة أو إرسال الرمز.",
+        "بعد معالجة الطلب، اتبع رسالة بريد الجزائر بشأن مكتب الاستلام والوثائق المطلوبة.",
+        "إذا لم يظهر وضع الطلب أو تعذر الإجراء، استعمل قنوات بريد الجزائر الرسمية أو الرقم 1530."
+      ],
+      requirements: "بيانات الطلب وشروطه تظهر داخل الفضاء الرسمي وقد تتغير. لا تحتفظ برقم CCP أو بيانات البطاقة أو الرمز السري أو OTP في ملفات المكتب.",
+      status: "official-poste-guide-dynamic",
+      statusLabel: "إجراء موثق رسمياً؛ الواجهة الحالية يلزم التحقق منها",
+      url: "https://www.poste.dz/",
+      links: [
+        { label: "دليل بريد الجزائر لطلب البطاقة الذهبية", url: "https://www.poste.dz/uploads/pressfile/588f3368329eb.pdf" },
+        { label: "موقع بريد الجزائر الرسمي", url: "https://www.poste.dz/" }
+      ],
+      sourceLabel: "بريد الجزائر — دليل BaridiNet وطلب بطاقة EDAHABIA",
+      sourceUrl: "https://www.poste.dz/uploads/pressfile/588f3368329eb.pdf",
+      sourceNote: "الدليل الرسمي يشرح الطلب عبر poste.dz ثم BaridiNet. لم نثبت رابطاً مباشراً مستقلاً لتتبع الطلب؛ اعتمد إشعارات بريد الجزائر والقنوات الرسمية."
+    },
   ];
   function normalize(value) {
     return String(value || "").toLocaleLowerCase("ar")
@@ -94,13 +172,13 @@
     if (!q) return records.slice();
     const terms = q.split(/\s+/).filter(Boolean);
     return records.filter(item => {
-      const haystack = normalize([item.title,item.category,item.summary,item.requirements,item.id].join(" "));
+      const haystack = normalize([item.title,item.category,item.summary,item.requirements,item.id,...(item.aliases||[])].join(" "));
       return terms.some(term => haystack.includes(term));
     });
   }
   function answer(query) {
     const q = normalize(query);
-    if (!/(منحه|بطاله|anem|minha|cnas|casnos|ضمان|حاله مدنيه|ميلاد|زواج|وفاه|fnpos|سكن ريفي|السكن الريفي)/.test(q)) return "";
+    if (!/(منحه|بطاله|anem|minha|cnas|casnos|ضمان|حاله مدنيه|ميلاد|زواج|وفاه|fnpos|سكن ريفي|السكن الريفي|onefd|مراسله|تعليم عن بعد|كشف النقاط|اثبات المستوى|gmail|جيميل|google|البطاقه الذهبيه|edahabia|baridinet)/.test(q)) return "";
     const matches = search(query);
     if (!matches.length) return "";
     return "AURA SERVICES EXPERT · معلومات مرجعية محلية\n\n" + matches.slice(0,3).map(item =>
