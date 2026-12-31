@@ -116,6 +116,14 @@
       checkerScript.onerror = () => { window.__AURA_FILE_CHECKER_LOAD_ERROR__ = true; };
       document.head.appendChild(checkerScript);
     }
+    if (!window.__AURA_VISION_AI_LOADER__) {
+      window.__AURA_VISION_AI_LOADER__ = true;
+      const visionScript = document.createElement("script");
+      visionScript.src = "./aura-vision-ai.js";
+      visionScript.async = true;
+      visionScript.onerror = () => { window.__AURA_VISION_AI_LOAD_ERROR__ = true; };
+      document.head.appendChild(visionScript);
+    }
 
     host.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-aura-action]");
