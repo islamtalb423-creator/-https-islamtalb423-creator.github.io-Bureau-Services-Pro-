@@ -88,7 +88,7 @@ assert.equal((wordXml.match(/<w:p>/g)||[]).length, 2);
 const documentAI = window.AURA_AI_DOCUMENT;
 assert.ok(documentAI, "AURA Document AI should be exposed for local unit tests");
 const extractedFields = documentAI.extractDocumentFields(
-  "Nom et prénom : Nadia Benali\\nDate de délivrance : 12/04/2025\\nÉtablissement : Lycée El Nour\\nAnnée scolaire : 2024/2025\\nCertificat de scolarité"
+  "Nom et prénom : Nadia Benali\nDate de délivrance : 12/04/2025\nÉtablissement : Lycée El Nour\nAnnée scolaire : 2024/2025\nCertificat de scolarité"
 );
 assert.ok(extractedFields.some(x => x.key === "name" && x.value === "Nadia Benali"));
 assert.ok(extractedFields.some(x => x.key === "issueDate" && x.value === "12/04/2025"));
