@@ -118,7 +118,7 @@
       tableRows: tableLikely ? rowCandidates.slice(0, 12).map(function (row) { return row.text; }) : [],
       lowConfidence: lowConfidence,
       regions: regions,
-      rows: rows.slice(0, 80).map(function (row) { return { y: row.y, text: row.text }; })
+      rows: rows.slice(0, 80).map(function (row) { return { y: row.y, text: row.text, direction: row.direction }; })
     };
   }
 
