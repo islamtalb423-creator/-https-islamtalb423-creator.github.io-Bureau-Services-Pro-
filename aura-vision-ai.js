@@ -25,7 +25,7 @@
   }
 
   function isArabicText(value) {
-    return /[\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF]/.test(String(value || ""));
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(String(value || ""));
   }
 
   function groupRows(words, height) {
@@ -240,15 +240,23 @@
     var results = [];
     for (var i = 0; i < pages.length; i++) {
       if (onProgress) onProgress("تحليل الصفحة " + (i + 1) + " من " + pages.length + "...");
-      var result = await T.recognize(pages[i], "ara+fra+eng");
+      var result = await T.recognize(pages[i], "ara+fra+eng", {
+        logger: function (message) {
+          if (onProgress && message && message.status) {
+            var percent = Number.isFinite(message.progress) ? Math.round(message.progress * 100) + "%" : "";
+            onProgress("قراءة الصفحة " + (i + 1) + ": " + message.status + " " + percent);
+          }
+        }
+      });
       var data = result && result.data || {};
       var text = String(data.text || "").trim();
+      var layout = analyzeLayout(data, pages[i].width, pages[i].height);
       results.push({
         page: i + 1,
         text: text,
-        layout: analyzeLayout(data, pages[i].width, pages[i].height),
+        layout: layout,
         cues: detectTextCues(text),
-        textQuality: (analyzeLayout(data, pages[i].width, pages[i].height).quality)
+        textQuality: layout.quality
       });
       pages[i].width = pages[i].height = 1;
     }
