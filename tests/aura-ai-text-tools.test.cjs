@@ -75,6 +75,16 @@ assert.ok(incompleteDraft.text.includes("[الاسم واللقب]"));
 assert.ok(incompleteDraft.text.includes("[موضوع الطلب]"));
 
 
+const converter = window.AURA_AI_CONVERTER;
+assert.ok(converter, "PDF-to-Word converter helpers should be exposed for local unit tests");
+assert.equal(converter.escapeWordXml("A&B <C>"), "A&amp;B &lt;C&gt;");
+const wordXml = converter.buildWordDocumentXml("طلب إداري & مراجعة\nEnglish paragraph");
+assert.match(wordXml, /طلب إداري &amp; مراجعة/);
+assert.match(wordXml, /<w:bidi\/>/);
+assert.match(wordXml, /English paragraph/);
+assert.equal((wordXml.match(/<w:p>/g)||[]).length, 2);
+
+
 const documentAI = window.AURA_AI_DOCUMENT;
 assert.ok(documentAI, "AURA Document AI should be exposed for local unit tests");
 const extractedFields = documentAI.extractDocumentFields(
@@ -100,12 +110,18 @@ vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname, "..", "a
 });
 const expert = expertWindow.AURA_SERVICES_EXPERT;
 assert.ok(expert, "AURA Services Expert should expose its local knowledge API");
-assert.ok(expert.records.length >= 5, "the initial knowledge pack should include reviewed service cards");
+assert.ok(expert.records.length >= 8, "the knowledge pack should include existing and newly reviewed service cards");
 assert.ok(expert.records.some(x => x.id === "anem-unemployment" && x.status === "official-law-portal-unverified"));
 assert.match(expert.answer("منحة البطالة ANEM"), /المرسوم التنفيذي 26-87/);
 assert.ok(expert.records.some(x => x.id === "cnas-elhanaa" && x.url === "https://elhanaa.cnas.dz/"));
 assert.ok(expert.records.some(x => x.id === "fnpos-rural-2027" && x.status === "pending-official-details"));
 assert.match(expert.answer("كيف نعاون في ملف FNPOS السكن الريفي؟"), /تفاصيل الدورة تنتظر الإعلان الرسمي/);
+assert.ok(expert.records.some(x => x.id === "onefd-distance-learning" && x.url === "https://inscriptic.onefd.edu.dz/"));
+assert.match(expert.answer("خدمات ONEFD والتسجيل في المراسلة"), /الفروض الإلكترونية/);
+assert.ok(expert.records.some(x => x.id === "google-gmail-account" && x.status === "official-google-guidance"));
+assert.match(expert.answer("إنشاء Gmail واسترجاع حساب Google"), /لا تطلبها ولا تسجلها/);
+assert.ok(expert.records.some(x => x.id === "edahabia-card-order" && x.status === "official-poste-guide-dynamic"));
+assert.match(expert.answer("طلب البطاقة الذهبية EDAHABIA"), /OTP/);
 assert.equal(expert.answer("اكتب طلب خطي عام"), "");
 
 console.log("AURA AI text tools, Core, Writer and Document AI assertions passed.");
