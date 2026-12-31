@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243e"><title>AURA AI — قارئ الوثائق الجزائرية</title>
+<style>
+:root{--navy:#10243e;--blue:#2563eb;--bg:#f3f6fb;--line:#e3e9f2;--text:#17243a;--muted:#718096;--green:#16845e;--amber:#a86a08}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Tahoma,sans-serif;color:var(--text)}header{background:linear-gradient(125deg,#10243e,#214d7b);color:white;padding:22px max(16px,calc((100% - 980px)/2)) 24px}header small{color:#cbd8e8}h1{font-size:23px;margin:8px 0}header p{font-size:13px;color:#d9e5f2;margin:0;line-height:1.7}main{max-width:980px;margin:auto;padding:16px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.muted{color:var(--muted);font-size:12px;line-height:1.7}.pill{font-size:11px;padding:5px 9px;border-radius:30px;background:#eaf1ff;color:#2454a3}.pill.amber{background:#fff4dc;color:#8a5a0a}.pill.green{background:#e7f7ef;color:#13734e}h2{font-size:17px;margin:0 0 12px}.drop{border:2px dashed #b9c9df;background:#f8fbff;border-radius:13px;text-align:center;padding:24px 12px}.drop strong{display:block;margin-bottom:7px}.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:white;font-weight:bold;cursor:pointer}.btn.light{background:#eaf1ff;color:#2454a3}.btn:disabled{opacity:.45;cursor:not-allowed}input[type=file]{display:none}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:6px}.field select,.field input{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--text)}.switchline{padding:12px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px}.switchline:last-child{border:0}.switchline input{width:19px;height:19px}.notice{border-right:4px solid #d69a2c;background:#fff9eb;padding:11px 13px;border-radius:9px;font-size:12px;line-height:1.8}.fileinfo{margin-top:12px;padding:10px;background:#f5f7fa;border-radius:9px;display:none;font-size:13px}.cats{display:flex;gap:7px;flex-wrap:wrap}.cats span{padding:7px 10px;background:#f1f5fa;border-radius:8px;font-size:12px}.footer{font-size:11px;color:var(--muted);text-align:center;padding:10px}@media(max-width:520px){header{padding:20px 16px}main{padding:12px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header><small>BUREAU SERVICES PRO · INTERNAL WORKSPACE</small><h1>مركز تحكم AURA AI</h1><p>قارئ ومحلّل الوثائق الجزائرية — تشغيل هجين، مجاني فقط، وتحت موافقتك.</p></header>
+<main>
+<section class="card"><div class="row"><h2>1. إدخال وثيقة للتحليل</h2><span class="pill green">المعالجة المحلية أولاً</span></div>
+<div class="drop" id="drop"><strong>حمّل صورة أو ملف PDF</strong><div class="muted">الوثيقة تبقى في هذه الصفحة التجريبية؛ لا يتم رفعها إلى خادم.</div><br><label class="btn" for="file">اختيار وثيقة</label><input id="file" type="file" accept="image/*,.pdf,application/pdf"><div id="fileinfo" class="fileinfo"></div></div>
+</section>
+<section class="card"><h2>2. مجال الوثائق الجزائرية</h2><p class="muted">قاعدة معرفة منظمة وقابلة للتحديث. لا ندّعي أنها تحتوي كل النماذج الرسمية الحالية قبل جمع المصادر والتحقق منها.</p><div class="cats"><span>الحالة المدنية والهوية</span><span>التعليم والجامعة</span><span>ANEM ومنحة البطالة</span><span>CNAS وCASNOS</span><span>AADL وLPA والسكن</span><span>البلدية والولاية</span><span>العدالة والوثائق القضائية</span><span>الضرائب والتجارة</span><span>السيارات والجباية</span><span>إيصالات الدفع</span><span>وثائق مخصصة</span></div></section>
+<section class="card"><h2>3. إعدادات التحكم والخصوصية</h2>
+<div class="switchline"><div><b>السماح بتحليل AI</b><div class="muted">إيقافه يمنع بدء أي تحليل ذكي.</div></div><input type="checkbox" checked id="ai"></div>
+<div class="switchline"><div><b>السماح بالمعالجة السحابية</b><div class="muted">مغلقة افتراضياً؛ لا تفتح إلا بموافقة مستقلة لكل وثيقة.</div></div><input type="checkbox" id="cloud"></div>
+<div class="switchline"><div><b>الحفظ التلقائي في ملفات الزبائن</b><div class="muted">معطّل دائماً في هذا التصميم؛ الحفظ يحتاج موافقتك الصريحة.</div></div><input type="checkbox" disabled></div>
+<div class="notice" style="margin-top:12px">قبل أي معالجة سحابية، يجب عرض اسم مزود الخدمة والبيانات التي ستُرسل وطلب موافقتك. لا توجد حالياً أي خدمة AI أو OCR متصلة بهذه المعاينة.</div>
+</section>
+<section class="card"><div class="row"><h2>4. محرك قراءة الوثائق</h2><span class="pill amber">قيد الربط</span></div>
+<div class="grid"><div class="field"><label>لغة الوثيقة</label><select id="lang"><option>تلقائي: العربية والفرنسية</option><option>العربية</option><option>Français</option><option>عربية + Français</option></select></div><div class="field"><label>نوع التحليل</label><select id="task"><option>التعرّف على الوثيقة واستخراج النص</option><option>استخراج المعلومات والحقول</option><option>شرح محتوى الوثيقة</option><option>مقارنة الوثائق المطلوبة لخدمة</option><option>مراجعة جودة الصورة والنص</option></select></div></div>
+<button class="btn" id="analyse" disabled>بدء التحليل التجريبي</button> <span class="muted" id="status">اختر وثيقة أولاً.</span>
+</section>
+<section class="card"><h2>5. النتيجة التي يجب أن يعرضها المحرك</h2><div class="grid"><div><b>التصنيف المقترح</b><p class="muted">اسم الوثيقة + بدائل محتملة + سبب الاختيار.</p></div><div><b>النص المستخرج</b><p class="muted">النص الأصلي حسب الصفحة مع إمكانية التصحيح.</p></div><div><b>الحقول</b><p class="muted">الاسم، اللقب، التواريخ، الأرقام، الجهة المصدرة.</p></div><div><b>الثقة والأخطاء</b><p class="muted">درجة منفصلة للتعرّف وOCR واستخراج الحقول.</p></div><div><b>شرح الوثيقة</b><p class="muted">شرح واضح دون اختلاق معلومات غير موجودة.</p></div><div><b>قائمة النواقص</b><p class="muted">مقارنة مع متطلبات الخدمة ومصدرها وتاريخ التحقق.</p></div></div></section>
+<div class="footer">AURA AI Control Center · واجهة أولية فقط · لا يوجد اتصال بقاعدة البيانات أو OCR أو نموذج ذكاء اصطناعي حتى الآن.</div>
+</main>
+<script>
+const file=document.getElementById('file'), info=document.getElementById('fileinfo'), btn=document.getElementById('analyse'), status=document.getElementById('status'), cloud=document.getElementById('cloud');
+file.addEventListener('change',()=>{const f=file.files&&file.files[0];if(!f){info.style.display='none';btn.disabled=true;return}info.style.display='block';info.textContent='الملف: '+f.name+' · الحجم: '+(f.size/1024/1024).toFixed(2)+' MB · النوع: '+(f.type||'غير معروف')+' — تم اختياره محلياً فقط.';btn.disabled=false;status.textContent='الملف جاهز للربط بمحرك OCR/AI.'});
+cloud.addEventListener('change',()=>{if(cloud.checked){alert('هذا النموذج لا يرسل أي ملف إلى السحابة. تفعيل الخيار هنا توضيحي فقط، وستضاف موافقة منفصلة بعد ربط مزود مجاني.');cloud.checked=false;}});
+document.getElementById('ai').addEventListener('change',e=>{btn.disabled=!e.target.checked||!file.files.length;});
+btn.addEventListener('click',()=>{status.textContent='المحرك غير موصول بعد. هذه معاينة للواجهة فقط، ولم تتم قراءة الملف أو رفعه.';});
+</script>
+</body></html>
