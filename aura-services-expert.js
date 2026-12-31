@@ -3,7 +3,7 @@
  */
 (function () {
   "use strict";
-  const reviewedAt = "2026-12-30";
+  const reviewedAt = "2026-12-31";
   const records = [
     {
       id: "cnas-elhanaa",
@@ -159,6 +159,26 @@
       sourceUrl: "https://www.poste.dz/uploads/pressfile/588f3368329eb.pdf",
       sourceNote: "الدليل الرسمي يشرح الطلب عبر poste.dz ثم BaridiNet. لم نثبت رابطاً مباشراً مستقلاً لتتبع الطلب؛ اعتمد إشعارات بريد الجزائر والقنوات الرسمية."
     },
+    {
+      id: "justice-remote-vpn",
+      title: "بوابة الدخول المهني عن بُعد — وزارة العدل (SSL VPN)",
+      aliases: ["وزارة العدل","mjustice","portail mjustice","بوابة العدل","الدخول عن بعد","ssl vpn","vpn justice","permission denied"],
+      category: "بوابات مهنية — وصول مقيّد",
+      summary: "الرابط المرسل يفتح صفحة دخول عن بُعد من نوع SSL VPN. هذه ليست بوابة مواطن لاستخراج الوثائق أو متابعة الملفات؛ تُستخدم فقط من طرف الأشخاص الذين منحتهم وزارة العدل صلاحية الوصول.",
+      steps: [
+        "استعمل الرابط فقط إذا كان لديك حساب مهني وصلاحية دخول ممنوحة من الجهة المختصة.",
+        "إذا ظهرت رسالة SSLVPN_LOGIN_PERMISSION_DENIED أو Permission Denied، تحقق من أن الحساب مخوّل ومن إعدادات الوصول عبر الإدارة أو الدعم التقني الرسمي.",
+        "لا تحاول تجاوز قيود الدخول، ولا تطلب من الزبون بيانات اعتماد موظف أو كلمة مرور أو رمز تحقق.",
+        "وجّه المواطن إلى خدمات وزارة العدل المخصصة للجمهور بدلاً من بوابة الدخول المهني."
+      ],
+      requirements: "يلزم حساب مهني مخوّل وصلاحية وصول من الجهة المسؤولة. لم يتم التحقق من إجراءات منح الصلاحية أو من وجود خدمات مواطن داخل هذه البوابة.",
+      status: "restricted-professional-access",
+      statusLabel: "وصول مهني مقيّد — ليس خدمة مواطن",
+      url: "https://portail.mjustice.dz/remote/login?lang=fr",
+      sourceLabel: "رابط بوابة وزارة العدل الذي زوّد به صاحب المشروع",
+      sourceUrl: "https://portail.mjustice.dz/remote/login?lang=fr",
+      sourceNote: "تم تسجيل الرابط كما أُرسل، مع رسالة الخطأ err=sslvpn_login_permission_denied. لم يُفترض أن البوابة تتيح خدمات عامة."
+    },
   ];
   function normalize(value) {
     return String(value || "").toLocaleLowerCase("ar")
@@ -185,7 +205,7 @@
   }
   function answer(query) {
     const q = normalize(query);
-    if (!/(منحه|بطاله|anem|minha|cnas|casnos|ضمان|حاله مدنيه|ميلاد|زواج|وفاه|fnpos|سكن ريفي|السكن الريفي|onefd|مراسله|تعليم عن بعد|كشف النقاط|اثبات المستوى|gmail|جيميل|google|البطاقه الذهبيه|edahabia|baridinet)/.test(q)) return "";
+    if (!/(منحه|بطاله|anem|minha|cnas|casnos|ضمان|حاله مدنيه|ميلاد|زواج|وفاه|fnpos|سكن ريفي|السكن الريفي|onefd|مراسله|تعليم عن بعد|كشف النقاط|اثبات المستوى|gmail|جيميل|google|البطاقه الذهبيه|edahabia|baridinet|وزاره العدل|mjustice|portail mjustice|بوابه العدل|ssl vpn|vpn justice|permission denied)/.test(q)) return "";
     const matches = search(query);
     if (!matches.length) return "";
     return "AURA SERVICES EXPERT · معلومات مرجعية محلية\n\n" + matches.slice(0,3).map(item =>
