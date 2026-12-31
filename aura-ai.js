@@ -108,6 +108,14 @@
       expertScript.onerror = () => { window.__AURA_SERVICES_EXPERT_LOAD_ERROR__ = true; };
       document.head.appendChild(expertScript);
     }
+    if (!window.__AURA_FILE_CHECKER_LOADER__) {
+      window.__AURA_FILE_CHECKER_LOADER__ = true;
+      const checkerScript = document.createElement("script");
+      checkerScript.src = "./aura-file-checker.js";
+      checkerScript.async = true;
+      checkerScript.onerror = () => { window.__AURA_FILE_CHECKER_LOAD_ERROR__ = true; };
+      document.head.appendChild(checkerScript);
+    }
 
     host.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-aura-action]");
