@@ -170,3 +170,34 @@ const conflictReport = checker.checkDocuments(
 assert.equal(conflictReport.conflicts.length, 1);
 assert.equal(checker.checkDocuments([], [], documentAI.extractDocumentFields).status, "no-checklist");
 console.log("AURA File Checker assertions passed.");
+
+const visionWindow = {};
+const visionDocument = { readyState: "loading", addEventListener() {} };
+vm.runInNewContext(fs.readFileSync(require("node:path").join(__dirname, "..", "aura-vision-ai.js"), "utf8"), {
+  window: visionWindow, document: visionDocument, Promise, Math, Number, String, Array, Set
+});
+const vision = visionWindow.AURA_VISION_AI;
+assert.ok(vision, "AURA Vision AI should expose its local analysis API");
+const syntheticWords = [];
+[
+  { y: 100, words: ["الاسم", "اللقب", "التاريخ"] },
+  { y: 140, words: ["Nadia", "Benali", "12/04/2025"] },
+  { y: 180, words: ["Amine", "Kaci", "10/05/2025"] }
+].forEach((row) => {
+  row.words.forEach((text, index) => {
+    const x = 80 + index * 180;
+    syntheticWords.push({
+      text,
+      confidence: text === "Benali" ? 42 : 91,
+      bbox: { x0: x, y0: row.y, x1: x + 70, y1: row.y + 18 }
+    });
+  });
+});
+const layout = vision.analyzeLayout({ words: syntheticWords }, 800, 1000);
+assert.equal(layout.wordCount, 9);
+assert.equal(layout.rowCount, 3);
+assert.equal(layout.tableLikely, true);
+assert.ok(layout.lowConfidence.some((item) => item.text === "Benali"));
+assert.ok(vision.detectTextCues("Cachet et Signature : Fait le 12/04/2025").length >= 2);
+assert.equal(vision.detectTextCues("Texte administratif sans repères").length, 0);
+console.log("AURA Vision AI layout and cue assertions passed.");
