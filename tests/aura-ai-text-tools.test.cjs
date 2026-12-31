@@ -44,6 +44,20 @@ assert.match(protectedValues, /01\/05\/2001/);
 assert.match(protectedValues, /2019\/2020/);
 assert.match(protectedValues, /12345678/);
 
+const glossaryArFr = tools.translateGlossary("وزارة التربية الوطنية - طلب خطي", "ar-fr");
+assert.match(glossaryArFr, /Ministère de l'Éducation nationale/);
+assert.match(glossaryArFr, /Demande manuscrite/);
+const glossaryFrAr = tools.translateGlossary("Certificat de scolarité / Nom et prénom", "fr-ar");
+assert.match(glossaryFrAr, /شهادة مدرسية/);
+assert.match(glossaryFrAr, /الاسم واللقب/);
+const translatedKeepsUnknown = tools.translateGlossary("طلب خطي XYZ 12/04/2025", "ar-fr");
+assert.match(translatedKeepsUnknown, /XYZ/);
+assert.match(translatedKeepsUnknown, /12\/04\/2025/);
+const expandedArabic = tools.correctText("المديريه الولايه البلديه", "ar");
+assert.equal(expandedArabic, "المديرية الولاية البلدية");
+const expandedFrench = tools.correctText("ETUDIANT ETUDIANTE", "fr");
+assert.equal(expandedFrench, "ÉTUDIANT ÉTUDIANTE");
+
 const formatted = tools.formatText("  عنوان الوثيقة   \n\n\nالنص   هنا  ", "ar");
 assert.equal(formatted, "عنوان الوثيقة\n\nالنص هنا");
 
