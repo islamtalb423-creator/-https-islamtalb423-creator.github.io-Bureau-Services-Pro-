@@ -312,6 +312,7 @@ main{max-width:1120px;padding:17px 15px 28px}
    <button class="btn secondary" onclick="openFinanceTab('invoices')">＋ فاتورة</button>
    <button class="btn secondary" onclick="showPage('checklists')">📋 قوائم الوثائق</button>
    <button class="btn secondary" onclick="showPage('scanner')">📷 سكانار</button>
+   <button class="btn secondary" onclick="showPage('scanner');setTimeout(()=>document.getElementById('auraDocLibrary')?.scrollIntoView({behavior:'smooth',block:'start'}),120)">🇩🇿 مكتبة الوثائق الجزائرية</button>
    <button class="btn secondary" onclick="showPage('appointments')">📅 موعد</button>
    <button class="btn secondary" onclick="openActivityTab('log')">🕘 سجل النشاطات</button>
    <button class="btn danger" onclick="openActivityTab('trash')">🗑️ سلة المحذوفات (<span id="homeTrashCount">0</span>)</button>
